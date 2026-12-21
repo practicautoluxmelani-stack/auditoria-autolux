@@ -93,7 +93,7 @@
           <i class="fa-solid fa-clipboard-check"></i>
         </div>
         <h1 class="text-xl font-extrabold text-white tracking-tight">AUTOLUX CALIDAD</h1>
-        <p class="text-xs text-slate-300 mt-1">Sistema de Auditorías Internas y Planes de Acción</p>
+        <p class="text-xs text-slate-300 mt-1">Sistema Compartido de Auditorías Internas y Planes de Acción</p>
       </div>
 
       <div class="grid grid-cols-2 border-b border-[#E2E8F0] bg-slate-50">
@@ -101,17 +101,19 @@
           <i class="fa-solid fa-right-to-bracket mr-1.5"></i>Iniciar Sesión
         </button>
         <button id="tab-btn-register" onclick="switchAuthTab('register')" class="py-3.5 text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition">
-          <i class="fa-solid fa-user-plus mr-1.5"></i>Crear Usuario
+          <i class="fa-solid fa-user-plus mr-1.5"></i>Solicitar Usuario
         </button>
       </div>
+
+      <div id="auth-status-banner" class="hidden mx-6 mt-5 p-3 rounded-xl text-xs border"></div>
 
       <!-- Login -->
       <form id="form-login" onsubmit="handleLogin(event)" class="p-6 space-y-4">
         <div>
-          <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">Usuario / Nombre Completo</label>
+          <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">Correo Electrónico</label>
           <div class="relative">
-            <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-400"><i class="fa-solid fa-user"></i></span>
-            <input id="login-username" list="saved-users-datalist" type="text" required placeholder="Escribí o seleccioná tu usuario"
+            <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-400"><i class="fa-solid fa-envelope"></i></span>
+            <input id="login-email" list="saved-users-datalist" type="email" required placeholder="tu.correo@autolux.com.ar"
               class="w-full pl-9 pr-3 py-2.5 text-sm border border-[#E2E8F0] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#DC2626]/30 focus:border-[#DC2626]" />
             <datalist id="saved-users-datalist"></datalist>
           </div>
@@ -132,9 +134,14 @@
           Recordar sesión en este equipo
         </label>
 
-        <button type="submit" class="w-full py-3 bg-[#DC2626] hover:bg-[#B91C1C] text-white font-semibold rounded-xl shadow-md transition flex items-center justify-center gap-2">
+        <button id="btn-login-submit" type="submit" class="w-full py-3 bg-[#DC2626] hover:bg-[#B91C1C] text-white font-semibold rounded-xl shadow-md transition flex items-center justify-center gap-2">
           <i class="fa-solid fa-arrow-right-to-bracket"></i> Ingresar al Sistema
         </button>
+
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-[11px] text-slate-500 leading-relaxed">
+          <i class="fa-solid fa-shield-halved text-[#0F172A] mr-1"></i>
+          El acceso requiere una cuenta aprobada por el administrador (<b>practicautoluxmelani@gmail.com</b>).
+        </div>
 
         <p class="text-center text-xs text-slate-500 pt-1">
           ¿Primera vez? <button type="button" onclick="switchAuthTab('register')" class="text-[#DC2626] font-semibold hover:underline">Creá tu usuario aquí</button>
@@ -142,31 +149,45 @@
       </form>
 
       <!-- Registro -->
-      <form id="form-register" onsubmit="handleRegister(event)" class="p-6 space-y-4 hidden">
+      <form id="form-register" onsubmit="handleRegister(event)" class="p-6 space-y-3.5 hidden">
         <div>
-          <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">Nombre Completo (Usuario) *</label>
-          <input id="reg-name" type="text" required placeholder="Ej: Nelson Calidad"
+          <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1">Correo Electrónico *</label>
+          <input id="reg-email" type="email" required placeholder="nombre@autolux.com.ar"
             class="w-full px-3.5 py-2.5 text-sm border border-[#E2E8F0] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#DC2626]/30 focus:border-[#DC2626]" />
         </div>
         <div>
-          <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">Cargo / Sucursal (Opcional)</label>
-          <input id="reg-role" type="text" placeholder="Ej: Auditor de Calidad - Autolux Salta"
+          <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1">Nombre Completo *</label>
+          <input id="reg-name" type="text" required placeholder="Ej: Melani Martínez"
             class="w-full px-3.5 py-2.5 text-sm border border-[#E2E8F0] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#DC2626]/30 focus:border-[#DC2626]" />
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">Crear Clave *</label>
+            <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1">Cargo</label>
+            <input id="reg-role" type="text" placeholder="Ej: Auditor de Calidad"
+              class="w-full px-3.5 py-2.5 text-sm border border-[#E2E8F0] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#DC2626]/30 focus:border-[#DC2626]" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1">Sucursal</label>
+            <select id="reg-branch" class="w-full px-3 py-2.5 text-sm border border-[#E2E8F0] rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-[#DC2626]/30 focus:border-[#DC2626]"></select>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1">Crear Clave *</label>
             <input id="reg-password" type="password" required minlength="4" placeholder="Mín. 4 caracteres"
               class="w-full px-3.5 py-2.5 text-sm border border-[#E2E8F0] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#DC2626]/30 focus:border-[#DC2626]" />
           </div>
           <div>
-            <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">Confirmar Clave *</label>
+            <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1">Confirmar Clave *</label>
             <input id="reg-password-confirm" type="password" required minlength="4" placeholder="Repetí tu clave"
               class="w-full px-3.5 py-2.5 text-sm border border-[#E2E8F0] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#DC2626]/30 focus:border-[#DC2626]" />
           </div>
         </div>
-        <button type="submit" class="w-full py-3 bg-[#0F172A] hover:bg-slate-800 text-white font-semibold rounded-xl shadow-md transition flex items-center justify-center gap-2">
-          <i class="fa-solid fa-user-check"></i> Guardar Usuario e Ingresar
+        <p class="text-[11px] text-slate-500">
+          Las cuentas nuevas quedan en estado <b>Pendiente</b> hasta ser aprobadas por el administrador (el correo administrador se aprueba automáticamente al crearse).
+        </p>
+        <button id="btn-register-submit" type="submit" class="w-full py-3 bg-[#0F172A] hover:bg-slate-800 text-white font-semibold rounded-xl shadow-md transition flex items-center justify-center gap-2">
+          <i class="fa-solid fa-user-check"></i> Registrar Usuario
         </button>
       </form>
     </div>
@@ -188,7 +209,7 @@
             </div>
           </div>
 
-          <!-- Nav Desktop (5 Pestañas) -->
+          <!-- Nav Desktop (6 Pestañas, Usuarios solo Admin) -->
           <nav class="hidden lg:flex items-center gap-1 bg-slate-800/80 p-1 rounded-xl">
             <button onclick="switchMainTab('dashboard')" id="nav-btn-dashboard" class="nav-tab-btn px-3 py-2 rounded-lg text-xs font-semibold transition flex items-center gap-1.5">
               <i class="fa-solid fa-chart-line"></i> Dashboard
@@ -206,6 +227,10 @@
             <button onclick="switchMainTab('sheets')" id="nav-btn-sheets" class="nav-tab-btn px-3 py-2 rounded-lg text-xs font-semibold transition flex items-center gap-1.5">
               <i class="fa-solid fa-table"></i> Sheets &amp; Mail
               <span id="nav-sheets-dot" class="w-2 h-2 rounded-full bg-slate-400"></span>
+            </button>
+            <button onclick="switchMainTab('usuarios')" id="nav-btn-usuarios" class="nav-tab-btn hidden px-3 py-2 rounded-lg text-xs font-semibold transition flex items-center gap-1.5">
+              <i class="fa-solid fa-users-gear"></i> Usuarios
+              <span id="nav-users-badge" class="ml-0.5 px-1.5 py-0.5 rounded-full text-[10px] font-extrabold bg-[#DC2626] text-white hidden">0</span>
             </button>
           </nav>
 
@@ -238,6 +263,9 @@
           </button>
           <button onclick="switchMainTab('sheets')" id="mob-nav-sheets" class="mob-tab-btn px-3 py-2 rounded-lg text-xs font-semibold whitespace-nowrap">
             <i class="fa-solid fa-table mr-1"></i>Sheets
+          </button>
+          <button onclick="switchMainTab('usuarios')" id="mob-nav-usuarios" class="mob-tab-btn hidden px-3 py-2 rounded-lg text-xs font-semibold whitespace-nowrap">
+            <i class="fa-solid fa-users-gear mr-1"></i>Usuarios <span id="mob-users-badge" class="ml-1 px-1.5 py-0.2 rounded-full text-[10px] bg-[#DC2626] text-white hidden">0</span>
           </button>
         </div>
       </div>
@@ -450,7 +478,7 @@
               <div>
                 <label class="block text-xs font-semibold text-slate-600 mb-1.5">Sucursal *</label>
                 <div class="flex gap-1.5">
-                  <select id="audit-branch" class="flex-1 px-3 py-2.5 text-sm border border-[#E2E8F0] rounded-xl bg-white focus:border-[#DC2626] focus:outline-none"></select>
+                  <select id="audit-branch" onchange="onAuditAreaChange()" class="flex-1 px-3 py-2.5 text-sm border border-[#E2E8F0] rounded-xl bg-white focus:border-[#DC2626] focus:outline-none"></select>
                   <button type="button" onclick="openAddBranchModal()" title="Agregar sucursal" class="px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-sm font-bold transition">
                     <i class="fa-solid fa-plus"></i>
                   </button>
@@ -479,6 +507,7 @@
                 <input id="audit-auditee" list="area-personnel-datalist" type="text" placeholder="Seleccioná o escribí el nombre"
                   class="w-full px-3.5 py-2.5 text-sm border border-[#E2E8F0] rounded-xl focus:border-[#DC2626] focus:outline-none" />
                 <datalist id="area-personnel-datalist"></datalist>
+                <p id="audit-personnel-hint" class="text-[11px] text-slate-400 mt-1"></p>
               </div>
 
               <div>
@@ -656,7 +685,7 @@
         <!-- Tabla de Planes -->
         <div class="bg-white rounded-2xl border border-[#E2E8F0] shadow-sm overflow-hidden">
           <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse min-w-[1100px]">
+            <table class="w-full text-left border-collapse min-w-[1280px]">
               <thead>
                 <tr class="bg-slate-50 border-b border-[#E2E8F0] text-[10px] font-bold uppercase tracking-wider text-slate-500">
                   <th class="px-3 py-3">Plan ID</th>
@@ -665,7 +694,8 @@
                   <th class="px-3 py-3">Auditado</th>
                   <th class="px-3 py-3">Criterio Incumplido</th>
                   <th class="px-3 py-3">Observación</th>
-                  <th class="px-3 py-3">Causa Raíz / Acción Correctiva</th>
+                  <th class="px-3 py-3">Causa / Acciones (Inm. y Corr.)</th>
+                  <th class="px-3 py-3">Indicador / Objetivo</th>
                   <th class="px-3 py-3">Responsable / Comp.</th>
                   <th class="px-3 py-3 text-center">Estado</th>
                   <th class="px-3 py-3 text-right">Acción</th>
@@ -679,14 +709,20 @@
 
       <!-- ==================== PESTAÑA 4: RESPONSABLES Y MAILS ==================== -->
       <section id="view-responsables" class="hidden space-y-5">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
           <div>
-            <h2 class="text-2xl font-extrabold text-[#0F172A] tracking-tight">Responsables y Mails por Área</h2>
-            <p class="text-sm text-slate-500">Cargá los correos de los encargados por área para precargarlos al auditar y enviar los reportes PDF.</p>
+            <h2 class="text-2xl font-extrabold text-[#0F172A] tracking-tight">Responsables y Mails por Sucursal y Área</h2>
+            <p class="text-sm text-slate-500">Configurá correos distintos para cada sucursal y área. Se precargan automáticamente al iniciar una auditoría y se sincronizan con Google Sheets.</p>
           </div>
-          <button onclick="saveAllResponsables()" class="px-5 py-2.5 bg-[#DC2626] hover:bg-[#B91C1C] text-white text-xs font-bold rounded-xl shadow transition flex items-center gap-2">
-            <i class="fa-solid fa-floppy-disk"></i> Guardar Configuración
-          </button>
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="flex items-center gap-2 bg-white border border-[#E2E8F0] rounded-xl px-3 py-1.5 shadow-sm">
+              <label for="resp-branch-select" class="text-xs font-bold text-slate-600"><i class="fa-solid fa-building text-[#DC2626] mr-1"></i>Sucursal:</label>
+              <select id="resp-branch-select" onchange="onRespBranchChange()" class="text-xs font-bold text-[#0F172A] bg-transparent focus:outline-none py-1 pr-2"></select>
+            </div>
+            <button onclick="saveAllResponsables()" class="px-5 py-2.5 bg-[#DC2626] hover:bg-[#B91C1C] text-white text-xs font-bold rounded-xl shadow transition flex items-center gap-2">
+              <i class="fa-solid fa-floppy-disk"></i> Guardar Configuración
+            </button>
+          </div>
         </div>
         <div id="responsables-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
       </section>
@@ -779,6 +815,64 @@
         </div>
       </section>
 
+    
+      <!-- ==================== PESTAÑA 6: USUARIOS (SOLO ADMIN) ==================== -->
+      <section id="view-usuarios" class="hidden space-y-5">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-2xl font-extrabold text-[#0F172A] tracking-tight">Administración de Cuentas de Usuario</h2>
+            <p class="text-sm text-slate-500">Panel exclusivo del administrador (<b>practicautoluxmelani@gmail.com</b>). Aprobá, creá, editá o bloqueá accesos al sistema.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="loadAdminUsers(true)" class="px-3.5 py-2 bg-white hover:bg-slate-50 text-slate-700 border border-[#E2E8F0] rounded-xl text-xs font-semibold shadow-sm transition flex items-center gap-1.5">
+              <i class="fa-solid fa-arrows-rotate text-blue-600"></i> Actualizar Lista
+            </button>
+            <button onclick="openCreateUserModal()" class="px-4 py-2 bg-[#DC2626] hover:bg-[#B91C1C] text-white rounded-xl text-xs font-bold shadow transition flex items-center gap-1.5">
+              <i class="fa-solid fa-user-plus"></i> Crear Usuario Aprobado
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div class="bg-white rounded-xl border border-[#E2E8F0] p-3.5 shadow-sm">
+            <span class="text-[10px] font-bold uppercase text-slate-400">Total Cuentas</span>
+            <div id="usr-kpi-total" class="text-2xl font-extrabold text-[#0F172A] mt-1 tabular-nums">0</div>
+          </div>
+          <div class="bg-white rounded-xl border border-[#E2E8F0] p-3.5 shadow-sm">
+            <span class="text-[10px] font-bold uppercase text-amber-600">Pendientes</span>
+            <div id="usr-kpi-pend" class="text-2xl font-extrabold text-amber-600 mt-1 tabular-nums">0</div>
+          </div>
+          <div class="bg-white rounded-xl border border-[#E2E8F0] p-3.5 shadow-sm">
+            <span class="text-[10px] font-bold uppercase text-emerald-600">Aprobados</span>
+            <div id="usr-kpi-aprob" class="text-2xl font-extrabold text-emerald-600 mt-1 tabular-nums">0</div>
+          </div>
+          <div class="bg-white rounded-xl border border-[#E2E8F0] p-3.5 shadow-sm">
+            <span class="text-[10px] font-bold uppercase text-[#DC2626]">Bloqueados</span>
+            <div id="usr-kpi-bloq" class="text-2xl font-extrabold text-[#DC2626] mt-1 tabular-nums">0</div>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-[#E2E8F0] shadow-sm overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse min-w-[900px]">
+              <thead>
+                <tr class="bg-slate-50 border-b border-[#E2E8F0] text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                  <th class="px-4 py-3">Correo</th>
+                  <th class="px-4 py-3">Nombre</th>
+                  <th class="px-4 py-3">Cargo</th>
+                  <th class="px-4 py-3">Sucursal</th>
+                  <th class="px-4 py-3">Rol</th>
+                  <th class="px-4 py-3 text-center">Estado</th>
+                  <th class="px-4 py-3">Alta</th>
+                  <th class="px-4 py-3 text-right">Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="users-table-body" class="divide-y divide-[#E2E8F0] text-xs"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
     </main>
   </div>
 
@@ -811,23 +905,37 @@
 
   <!-- Modal: Editar Plan de Acción -->
   <div id="modal-edit-plan" class="fixed inset-0 z-50 hidden bg-slate-900/60 flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-lg w-full shadow-2xl border border-[#E2E8F0] overflow-hidden">
-      <div class="bg-[#0F172A] px-6 py-4 flex items-center justify-between text-white">
+    <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[92vh] flex flex-col shadow-2xl border border-[#E2E8F0] overflow-hidden">
+      <div class="bg-[#0F172A] px-6 py-4 flex items-center justify-between text-white shrink-0">
         <div>
           <h3 class="text-base font-bold">Cargar / Editar Plan de Acción</h3>
           <p id="ep-subtitle" class="text-xs text-slate-300"></p>
         </div>
         <button onclick="closeModal('modal-edit-plan')" class="text-slate-300 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
       </div>
-      <div class="p-6 space-y-3.5 text-xs">
+      <div class="p-6 space-y-3.5 text-xs overflow-y-auto">
         <div id="ep-finding-box" class="p-3 rounded-xl bg-red-50 border border-red-100 text-slate-700"></div>
         <div>
           <label class="block font-bold text-slate-600 mb-1">Causa Raíz</label>
           <textarea id="ep-causa" rows="2" placeholder="¿Por qué ocurrió el desvío?" class="w-full px-3 py-2 border border-[#E2E8F0] rounded-xl focus:border-[#DC2626] focus:outline-none"></textarea>
         </div>
         <div>
+          <label class="block font-bold text-slate-600 mb-1">Acción Inmediata (Contención)</label>
+          <textarea id="ep-inmediata" rows="2" placeholder="¿Qué medida inmediata se aplicó para contener el desvío?" class="w-full px-3 py-2 border border-[#E2E8F0] rounded-xl focus:border-[#DC2626] focus:outline-none"></textarea>
+        </div>
+        <div>
           <label class="block font-bold text-slate-600 mb-1">Acción Correctiva</label>
           <textarea id="ep-accion" rows="2" placeholder="¿Qué se va a hacer para corregirlo y evitar recurrencia?" class="w-full px-3 py-2 border border-[#E2E8F0] rounded-xl focus:border-[#DC2626] focus:outline-none"></textarea>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block font-bold text-slate-600 mb-1">Indicador de Eficiencia</label>
+            <input id="ep-indicador" type="text" placeholder="Ej: % OR conformes / N° desvíos mensuales" class="w-full px-3 py-2 border border-[#E2E8F0] rounded-xl focus:border-[#DC2626] focus:outline-none" />
+          </div>
+          <div>
+            <label class="block font-bold text-slate-600 mb-1">Objetivo del Indicador</label>
+            <input id="ep-objetivo" type="text" placeholder="Ej: >= 90% o 0 desvíos" class="w-full px-3 py-2 border border-[#E2E8F0] rounded-xl focus:border-[#DC2626] focus:outline-none" />
+          </div>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
@@ -858,9 +966,48 @@
           <input id="ep-evidencia" type="text" placeholder="Link a foto, N° registro o detalle de verificación..." class="w-full px-3 py-2 border border-[#E2E8F0] rounded-xl focus:border-[#DC2626] focus:outline-none" />
         </div>
       </div>
-      <div class="px-6 py-3.5 bg-slate-50 border-t border-[#E2E8F0] flex justify-end gap-2">
+      <div class="px-6 py-3.5 bg-slate-50 border-t border-[#E2E8F0] flex justify-end gap-2 shrink-0">
         <button onclick="closeModal('modal-edit-plan')" class="px-4 py-2 text-xs font-semibold text-slate-600 bg-slate-200 rounded-xl">Cancelar</button>
         <button onclick="saveEditedPlan()" class="px-5 py-2 text-xs font-bold text-white bg-[#DC2626] hover:bg-[#B91C1C] rounded-xl shadow">Guardar Plan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Crear / Editar Usuario (Admin) -->
+  <div id="modal-admin-user" class="fixed inset-0 z-50 hidden bg-slate-900/60 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-[#E2E8F0] overflow-hidden">
+      <div class="bg-[#0F172A] px-6 py-4 flex items-center justify-between text-white">
+        <h3 id="mu-title" class="text-base font-bold">Crear Usuario Aprobado</h3>
+        <button onclick="closeModal('modal-admin-user')" class="text-slate-300 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="p-6 space-y-3.5 text-xs">
+        <input id="mu-mode" type="hidden" value="create" />
+        <div>
+          <label class="block font-bold text-slate-600 mb-1">Correo Electrónico *</label>
+          <input id="mu-email" type="email" placeholder="usuario@autolux.com.ar" class="w-full px-3 py-2 border border-[#E2E8F0] rounded-xl focus:border-[#DC2626] focus:outline-none" />
+        </div>
+        <div>
+          <label class="block font-bold text-slate-600 mb-1">Nombre Completo *</label>
+          <input id="mu-name" type="text" placeholder="Ej: Eric Cardozo" class="w-full px-3 py-2 border border-[#E2E8F0] rounded-xl focus:border-[#DC2626] focus:outline-none" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block font-bold text-slate-600 mb-1">Cargo</label>
+            <input id="mu-role" type="text" placeholder="Auditor de Calidad" class="w-full px-3 py-2 border border-[#E2E8F0] rounded-xl focus:border-[#DC2626] focus:outline-none" />
+          </div>
+          <div>
+            <label class="block font-bold text-slate-600 mb-1">Sucursal</label>
+            <select id="mu-branch" class="w-full px-3 py-2 border border-[#E2E8F0] rounded-xl bg-white"></select>
+          </div>
+        </div>
+        <div>
+          <label id="mu-pass-label" class="block font-bold text-slate-600 mb-1">Clave Inicial *</label>
+          <input id="mu-password" type="password" placeholder="Mín. 4 caracteres" class="w-full px-3 py-2 border border-[#E2E8F0] rounded-xl focus:border-[#DC2626] focus:outline-none" />
+        </div>
+      </div>
+      <div class="px-6 py-3.5 bg-slate-50 border-t border-[#E2E8F0] flex justify-end gap-2">
+        <button onclick="closeModal('modal-admin-user')" class="px-4 py-2 text-xs font-semibold text-slate-600 bg-slate-200 rounded-xl">Cancelar</button>
+        <button onclick="submitAdminUserModal()" class="px-5 py-2 text-xs font-bold text-white bg-[#DC2626] hover:bg-[#B91C1C] rounded-xl shadow">Guardar Usuario</button>
       </div>
     </div>
   </div>
@@ -1226,25 +1373,98 @@
 
     const AREA_NAMES = Object.keys(AREAS_DATA);
 
+    // ==================== CONFIGURACIÓN COMPARTIDA Y PERSONAL POR SUCURSAL ====================
+    const ADMIN_EMAIL = 'practicautoluxmelani@gmail.com';
+    const DEFAULT_SHEETS_CFG = {
+      sheetUrl: 'https://docs.google.com/spreadsheets/d/1Cqu2xxZQW-7do7E8HfCd_9beEjfxMTRH02tJsBnTlVs/edit',
+      scriptUrl: 'https://script.google.com/macros/s/AKfycbymB1hpdvbyI_4SV5TkHBt2O4gzBK8xPqgqtG4wAJwhhkqb_aAC7Qn14hFrw2Ji_7Zl/exec',
+      autoEmail: false
+    };
+
+    const BRANCH_PERSONNEL = {
+      "Autolux Jujuy": {
+        "Taller": [
+          "Víctor Condorí", "Javier Mamaní", "Víctor Chiliguay", "Augusto Fasciano",
+          "Federico Fehleisen", "Carlos Calderón", "Ángel Contreras", "Manuel Zapana",
+          "Luis Velasquez", "Raúl Mamaní", "Mariano Guzmán", "David Rios"
+        ],
+        "Servicio": [
+          "Facundo Gutierrez", "Exequiel Cuevas", "Julieta Nieva", "Leandro Montero"
+        ],
+        "Citas Presencial": ["Miriam Martínez"],
+        "Citas Call": ["Miriam Martínez"],
+        "Control Documental OR": [
+          "Facundo Gutierrez", "Exequiel Cuevas", "Julieta Nieva", "Leandro Montero", "Miriam Martínez"
+        ],
+        "Repuestos": ["Miguel Gutierrez"],
+        "Control Repuesto (Stock y Ubicación)": ["Miguel Gutierrez"],
+        "Gestión PVT": ["Facundo Gallardo", "Francisco Medina", "Miguel Gutierrez", "Liliana Guanuco", "Eric Cardozo"]
+      }
+    };
+
+    const JUJUY_QUALITY_CC = 'calidad@autolux.com.ar, analista.calidad@autolux.com.ar';
+    const DEFAULT_BRANCH_RESPONSABLES = {
+      "Autolux Jujuy": {
+        "Citas Presencial": { name: "Facundo Gallardo", email: "facundo.gallardo@autolux.com.ar", cc: JUJUY_QUALITY_CC },
+        "Citas Call": { name: "Facundo Gallardo", email: "facundo.gallardo@autolux.com.ar", cc: JUJUY_QUALITY_CC },
+        "Servicio": { name: "Facundo Gallardo", email: "facundo.gallardo@autolux.com.ar", cc: JUJUY_QUALITY_CC },
+        "Repuestos": { name: "Miguel Gutierrez", email: "miguel.gutierrez@autolux.com.ar", cc: JUJUY_QUALITY_CC },
+        "Taller": { name: "Francisco Medina", email: "francisco.medina@autolux.com.ar", cc: JUJUY_QUALITY_CC },
+        "Control Documental OR": { name: "Facundo Gallardo", email: "facundo.gallardo@autolux.com.ar", cc: JUJUY_QUALITY_CC },
+        "Gestión PVT": { name: "Facundo Gallardo", email: "facundo.gallardo@autolux.com.ar", cc: JUJUY_QUALITY_CC },
+        "Lavadero": { name: "Facundo Gallardo", email: "facundo.gallardo@autolux.com.ar", cc: JUJUY_QUALITY_CC },
+        "Comercial": { name: "", email: "", cc: JUJUY_QUALITY_CC },
+        "Control Repuesto (Stock y Ubicación)": { name: "Miguel Gutierrez", email: "miguel.gutierrez@autolux.com.ar", cc: JUJUY_QUALITY_CC }
+      }
+    };
+
     // ==================== CÓDIGO GOOGLE APPS SCRIPT EMBEBIDO ====================
     const APPS_SCRIPT_CODE = `// =========================================================================
-// AUTOLUX CALIDAD — GOOGLE APPS SCRIPT (Code.gs)
-// Sincronización bidireccional de Auditorías, Planes de Acción y Mail PDF
+// AUTOLUX CALIDAD v3 — GOOGLE APPS SCRIPT (Code.gs)
+// Usuarios con aprobación Admin + Sitio Compartido + Planes Ampliados
+// + Responsables por Sucursal + Envío Real de Mail con PDF
 // =========================================================================
 
-function getOrCreateSheet_(ss, name, headers) {
+var ADMIN_EMAIL = 'practicautoluxmelani@gmail.com';
+
+function normEmail_(email) {
+  return String(email || '').trim().toLowerCase();
+}
+
+function getOrCreateSheet_(ss, name, requiredHeaders) {
   var sh = ss.getSheetByName(name);
   if (!sh) {
     sh = ss.insertSheet(name);
-    sh.appendRow(headers);
-    sh.getRange(1, 1, 1, headers.length)
+    sh.appendRow(requiredHeaders);
+    sh.getRange(1, 1, 1, requiredHeaders.length)
       .setBackground('#0F172A')
       .setFontColor('#FFFFFF')
       .setFontWeight('bold');
     sh.setFrozenRows(1);
-  } else if (sh.getLastRow() === 0) {
-    sh.appendRow(headers);
+    return sh;
   }
+  if (sh.getLastRow() === 0) {
+    sh.appendRow(requiredHeaders);
+    sh.getRange(1, 1, 1, requiredHeaders.length)
+      .setBackground('#0F172A')
+      .setFontColor('#FFFFFF')
+      .setFontWeight('bold');
+    sh.setFrozenRows(1);
+    return sh;
+  }
+  var map = getHeaderMap_(sh);
+  var nextCol = sh.getLastColumn() + 1;
+  requiredHeaders.forEach(function(h) {
+    if (!map[h]) {
+      sh.getRange(1, nextCol)
+        .setValue(h)
+        .setBackground('#0F172A')
+        .setFontColor('#FFFFFF')
+        .setFontWeight('bold');
+      map[h] = nextCol;
+      nextCol++;
+    }
+  });
   return sh;
 }
 
@@ -1254,28 +1474,77 @@ function getHeaderMap_(sh) {
   var row = sh.getRange(1, 1, 1, lastCol).getValues()[0];
   var map = {};
   for (var i = 0; i < row.length; i++) {
-    map[String(row[i]).trim()] = i + 1;
+    var key = String(row[i] || '').trim();
+    if (key) map[key] = i + 1;
   }
   return map;
 }
 
+function appendRowByMap_(sh, obj) {
+  var map = getHeaderMap_(sh);
+  var lastCol = sh.getLastColumn();
+  var row = new Array(lastCol);
+  for (var i = 0; i < lastCol; i++) row[i] = '';
+  Object.keys(obj).forEach(function(k) {
+    if (map[k]) row[map[k] - 1] = obj[k];
+  });
+  sh.appendRow(row);
+}
+
+function setFieldsByMap_(sh, rowNum, obj) {
+  var map = getHeaderMap_(sh);
+  Object.keys(obj).forEach(function(k) {
+    if (map[k] && obj[k] !== undefined) {
+      sh.getRange(rowNum, map[k]).setValue(obj[k]);
+    }
+  });
+}
+
+function readSheetObjects_(sh) {
+  var values = sh.getDataRange().getValues();
+  if (values.length < 2) return [];
+  var headers = values[0].map(function(h) { return String(h || '').trim(); });
+  var out = [];
+  for (var r = 1; r < values.length; r++) {
+    var obj = {};
+    var hasVal = false;
+    for (var c = 0; c < headers.length; c++) {
+      if (!headers[c]) continue;
+      var v = values[r][c];
+      if (v instanceof Date) {
+        v = Utilities.formatDate(v, Session.getScriptTimeZone(), 'yyyy-MM-dd');
+      }
+      if (v !== '' && v !== null && v !== undefined) hasVal = true;
+      obj[headers[c]] = v;
+    }
+    if (hasVal) out.push(obj);
+  }
+  return out;
+}
+
 function ensureAllSheets_(ss) {
   var shAud = getOrCreateSheet_(ss, 'Auditorias', [
-    'Audit_ID', 'Fecha', 'Sucursal', 'Area', 'Auditado', 'Auditor', 'OR_Ref',
-    'Evaluables', 'Cumplidos', 'Desvios', 'NA', 'Porcentaje', 'Obs_General', 'Destinatarios'
+    'Audit_ID', 'Fecha', 'Sucursal', 'Area', 'Auditado', 'Auditor', 'OR_Referencia',
+    'Cumple_1', 'Desvios_0', 'No_Aplica', 'Evaluables', 'Porcentaje_Cumplimiento',
+    'Email_Responsable', 'Email_CC', 'Observacion_General', 'Fecha_Registro'
   ]);
   var shDet = getOrCreateSheet_(ss, 'Detalle_Items', [
-    'Audit_ID', 'Fecha', 'Sucursal', 'Area', 'Auditado', 'Item_ID', 'Referencia', 'Criterio', 'Estado', 'Observacion'
+    'Audit_ID', 'Fecha', 'Sucursal', 'Area', 'Auditado', 'Item_ID', 'Referencia',
+    'Actividad', 'Criterio', 'Resultado', 'Observacion'
   ]);
   var shPlan = getOrCreateSheet_(ss, 'Planes_de_Accion', [
     'Plan_ID', 'Audit_ID', 'Fecha', 'Sucursal', 'Area', 'Auditado', 'Item_ID', 'Criterio',
-    'Observacion', 'Causa_Raiz', 'Accion_Correctiva', 'Responsable', 'Fecha_Compromiso',
-    'Estado_Plan', 'Fecha_Cierre', 'Evidencia'
+    'Observacion', 'Causa_Raiz', 'Accion_Inmediata', 'Accion_Correctiva',
+    'Indicador_Eficiencia', 'Objetivo_Indicador', 'Responsable', 'Fecha_Compromiso',
+    'Estado_Plan', 'Fecha_Cierre', 'Evidencia', 'Ultima_Actualizacion'
   ]);
   var shResp = getOrCreateSheet_(ss, 'Responsables_Areas', [
-    'Area', 'Nombre', 'Email', 'CC'
+    'Sucursal', 'Area', 'Nombre', 'Email', 'CC'
   ]);
-  return { shAud: shAud, shDet: shDet, shPlan: shPlan, shResp: shResp };
+  var shUsers = getOrCreateSheet_(ss, 'Usuarios', [
+    'User_ID', 'Email', 'Nombre', 'Cargo', 'Sucursal', 'Rol', 'Estado', 'Password_Hash', 'Fecha_Alta'
+  ]);
+  return { shAud: shAud, shDet: shDet, shPlan: shPlan, shResp: shResp, shUsers: shUsers };
 }
 
 function jsonOut_(obj) {
@@ -1286,9 +1555,49 @@ function jsonOut_(obj) {
 function decodePdfBlob_(pdfBase64, fileName) {
   var raw = String(pdfBase64 || '');
   var idx = raw.indexOf(',');
-  var clean = (idx !== -1 ? raw.substring(idx + 1) : raw).replace(/\s+/g, '');
+  var clean = (idx !== -1 ? raw.substring(idx + 1) : raw).replace(/\\s+/g, '');
   var bytes = Utilities.base64Decode(clean);
   return Utilities.newBlob(bytes, 'application/pdf', fileName || 'Reporte_Auditoria.pdf');
+}
+
+function findUserRow_(shUsers, email) {
+  var target = normEmail_(email);
+  var map = getHeaderMap_(shUsers);
+  var emailCol = (map['Email'] || 2) - 1;
+  var values = shUsers.getDataRange().getValues();
+  for (var r = 1; r < values.length; r++) {
+    if (normEmail_(values[r][emailCol]) === target) {
+      var obj = {};
+      Object.keys(map).forEach(function(k) {
+        var v = values[r][map[k] - 1];
+        if (v instanceof Date) v = Utilities.formatDate(v, Session.getScriptTimeZone(), 'yyyy-MM-dd');
+        obj[k] = v;
+      });
+      return { rowNum: r + 1, user: obj };
+    }
+  }
+  return null;
+}
+
+function isValidAdmin_(shUsers, adminEmail, adminPasswordHash) {
+  if (normEmail_(adminEmail) !== ADMIN_EMAIL) return false;
+  var found = findUserRow_(shUsers, ADMIN_EMAIL);
+  if (!found) return false;
+  return String(found.user.Password_Hash || '') === String(adminPasswordHash || '') &&
+         String(found.user.Estado || '') === 'Aprobado';
+}
+
+function sanitizeUser_(u) {
+  return {
+    userId: String(u.User_ID || ''),
+    email: normEmail_(u.Email),
+    name: String(u.Nombre || ''),
+    roleTitle: String(u.Cargo || ''),
+    branch: String(u.Sucursal || ''),
+    rol: String(u.Rol || 'Auditor'),
+    estado: String(u.Estado || 'Pendiente'),
+    createdAt: String(u.Fecha_Alta || '')
+  };
 }
 
 function doGet(e) {
@@ -1303,41 +1612,30 @@ function doGet(e) {
         ok: true,
         sheetName: ss.getName(),
         sheetUrl: ss.getUrl(),
+        adminEmail: ADMIN_EMAIL,
         emailQuota: quota,
         remainingEmailQuota: quota
       });
     }
 
     if (action === 'getAll') {
-      var readRows = function(sh) {
-        var values = sh.getDataRange().getValues();
-        if (values.length < 2) return [];
-        var headers = values[0].map(function(h) { return String(h).trim(); });
-        var out = [];
-        for (var r = 1; r < values.length; r++) {
-          var obj = {};
-          var hasVal = false;
-          for (var c = 0; c < headers.length; c++) {
-            var v = values[r][c];
-            if (v instanceof Date) {
-              v = Utilities.formatDate(v, Session.getScriptTimeZone(), 'yyyy-MM-dd');
-            }
-            if (v !== '' && v !== null && v !== undefined) hasVal = true;
-            obj[headers[c]] = v;
-          }
-          if (hasVal) out.push(obj);
-        }
-        return out;
-      };
-
+      var auds = readSheetObjects_(sheets.shAud);
+      var dets = readSheetObjects_(sheets.shDet);
+      var pls = readSheetObjects_(sheets.shPlan);
+      var resps = readSheetObjects_(sheets.shResp);
       return jsonOut_({
         ok: true,
+        sheetName: ss.getName(),
+        sheetUrl: ss.getUrl(),
         emailQuota: quota,
         remainingEmailQuota: quota,
-        auditorias: readRows(sheets.shAud),
-        detalles: readRows(sheets.shDet),
-        planes: readRows(sheets.shPlan),
-        responsables: readRows(sheets.shResp)
+        auditorias: auds,
+        audits: auds,
+        detalles: dets,
+        details: dets,
+        planes: pls,
+        plans: pls,
+        responsables: resps
       });
     }
 
@@ -1348,14 +1646,95 @@ function doGet(e) {
 }
 
 function doPost(e) {
+  var lock = LockService.getScriptLock();
   try {
+    lock.waitLock(15000);
     var raw = (e && e.postData && e.postData.contents) ? e.postData.contents : '{}';
     var data = JSON.parse(raw);
     var action = data.action || '';
     var ss = SpreadsheetApp.getActiveSpreadsheet();
     var sheets = ensureAllSheets_(ss);
+    var today = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd');
 
-    // 1. TEST EMAIL
+    if (action === 'registerUser') {
+      var email = normEmail_(data.email);
+      var name = String(data.name || '').trim();
+      var roleTitle = String(data.roleTitle || 'Auditor de Calidad').trim();
+      var branch = String(data.branch || 'Autolux Jujuy').trim();
+      var hash = String(data.passwordHash || '').trim();
+      if (!email || !name || !hash) return jsonOut_({ ok: false, error: 'Completá correo, nombre y clave.' });
+      if (findUserRow_(sheets.shUsers, email)) return jsonOut_({ ok: false, error: 'Ya existe una cuenta registrada con ese correo.' });
+      var isAdmin = (email === ADMIN_EMAIL);
+      var estado = isAdmin ? 'Aprobado' : 'Pendiente';
+      var rol = isAdmin ? 'Admin' : 'Auditor';
+      var userId = 'u_' + new Date().getTime();
+      appendRowByMap_(sheets.shUsers, {
+        User_ID: userId, Email: email, Nombre: name, Cargo: roleTitle,
+        Sucursal: branch, Rol: rol, Estado: estado, Password_Hash: hash, Fecha_Alta: today
+      });
+      if (!isAdmin) {
+        try {
+          MailApp.sendEmail({
+            to: ADMIN_EMAIL,
+            subject: 'Autolux Calidad — Nueva solicitud de usuario: ' + name,
+            htmlBody: '<div style="font-family:Arial,sans-serif;padding:16px;border:1px solid #E2E8F0;border-radius:10px">' +
+              '<h3 style="margin-top:0;color:#0F172A">Nueva solicitud de acceso</h3>' +
+              '<p><b>Nombre:</b> ' + name + '<br><b>Correo:</b> ' + email + '<br><b>Cargo:</b> ' + roleTitle + '<br><b>Sucursal:</b> ' + branch + '</p>' +
+              '<p>Ingresá a la pestaña <b>Usuarios</b> de la app para aprobar o rechazar esta cuenta.</p></div>'
+          });
+        } catch (mailErr) {}
+      }
+      return jsonOut_({ ok: true, status: estado, user: { userId: userId, email: email, name: name, roleTitle: roleTitle, branch: branch, rol: rol, estado: estado, createdAt: today } });
+    }
+
+    if (action === 'loginUser') {
+      var lEmail = normEmail_(data.email);
+      var lHash = String(data.passwordHash || '').trim();
+      var found = findUserRow_(sheets.shUsers, lEmail);
+      if (!found) return jsonOut_({ ok: false, code: 'NOT_FOUND', error: 'Correo no registrado. Creá tu usuario primero.' });
+      if (String(found.user.Password_Hash || '') !== lHash) return jsonOut_({ ok: false, code: 'BAD_PASS', error: 'Clave incorrecta.' });
+      var st = String(found.user.Estado || 'Pendiente');
+      if (st === 'Pendiente') return jsonOut_({ ok: false, code: 'PENDING', error: 'Tu cuenta está pendiente de aprobación por el administrador (' + ADMIN_EMAIL + ').' });
+      if (st === 'Bloqueado') return jsonOut_({ ok: false, code: 'BLOCKED', error: 'Tu cuenta se encuentra bloqueada. Contactá al administrador.' });
+      return jsonOut_({ ok: true, user: sanitizeUser_(found.user) });
+    }
+
+    if (action === 'listUsers') {
+      if (!isValidAdmin_(sheets.shUsers, data.adminEmail, data.adminPasswordHash)) return jsonOut_({ ok: false, error: 'Solo el administrador autorizado puede gestionar usuarios.' });
+      return jsonOut_({ ok: true, users: readSheetObjects_(sheets.shUsers).map(sanitizeUser_) });
+    }
+
+    if (action === 'manageUser') {
+      if (!isValidAdmin_(sheets.shUsers, data.adminEmail, data.adminPasswordHash)) return jsonOut_({ ok: false, error: 'Acción restringida al administrador.' });
+      var op = String(data.operation || '');
+      var targetEmail = normEmail_(data.targetEmail);
+      if (!targetEmail) return jsonOut_({ ok: false, error: 'Falta el correo del usuario.' });
+      if (op === 'create') {
+        if (findUserRow_(sheets.shUsers, targetEmail)) return jsonOut_({ ok: false, error: 'Ese correo ya está registrado.' });
+        appendRowByMap_(sheets.shUsers, {
+          User_ID: 'u_' + new Date().getTime(), Email: targetEmail, Nombre: String(data.name || '').trim(),
+          Cargo: String(data.roleTitle || 'Auditor de Calidad').trim(), Sucursal: String(data.branch || 'Autolux Jujuy').trim(),
+          Rol: targetEmail === ADMIN_EMAIL ? 'Admin' : String(data.rol || 'Auditor'), Estado: 'Aprobado',
+          Password_Hash: String(data.passwordHash || ''), Fecha_Alta: today
+        });
+        return jsonOut_({ ok: true, users: readSheetObjects_(sheets.shUsers).map(sanitizeUser_) });
+      }
+      var targetFound = findUserRow_(sheets.shUsers, targetEmail);
+      if (!targetFound) return jsonOut_({ ok: false, error: 'Usuario no encontrado.' });
+      if (targetEmail === ADMIN_EMAIL && (op === 'delete' || op === 'block')) return jsonOut_({ ok: false, error: 'No se puede bloquear ni eliminar la cuenta administradora.' });
+      if (op === 'approve') setFieldsByMap_(sheets.shUsers, targetFound.rowNum, { Estado: 'Aprobado' });
+      else if (op === 'block') setFieldsByMap_(sheets.shUsers, targetFound.rowNum, { Estado: 'Bloqueado' });
+      else if (op === 'update') {
+        var upd = {};
+        if (data.name) upd.Nombre = String(data.name).trim();
+        if (data.roleTitle !== undefined) upd.Cargo = String(data.roleTitle).trim();
+        if (data.branch !== undefined) upd.Sucursal = String(data.branch).trim();
+        if (data.passwordHash) upd.Password_Hash = String(data.passwordHash);
+        setFieldsByMap_(sheets.shUsers, targetFound.rowNum, upd);
+      } else if (op === 'delete') sheets.shUsers.deleteRow(targetFound.rowNum);
+      return jsonOut_({ ok: true, users: readSheetObjects_(sheets.shUsers).map(sanitizeUser_) });
+    }
+
     if (action === 'testEmail') {
       if (!data.to) return jsonOut_({ ok: false, error: 'Falta destinatario' });
       MailApp.sendEmail({
@@ -1370,14 +1749,11 @@ function doPost(e) {
       return jsonOut_({ ok: true, emailQuota: qTest, remainingEmailQuota: qTest });
     }
 
-    // 1B. SEND EMAIL DIRECTO (CON PDF ADJUNTO)
     if (action === 'sendEmail') {
       var toAddr = String(data.to || '').trim();
       if (!toAddr) return jsonOut_({ ok: false, error: 'Falta destinatario' });
       var attachmentsDirect = [];
-      if (data.pdfBase64) {
-        attachmentsDirect.push(decodePdfBlob_(data.pdfBase64, data.pdfFileName || 'Reporte_Auditoria.pdf'));
-      }
+      if (data.pdfBase64) attachmentsDirect.push(decodePdfBlob_(data.pdfBase64, data.pdfFileName || 'Reporte_Auditoria.pdf'));
       var mDirect = data.metrics || {};
       var htmlDirect = '<div style="font-family:Arial,sans-serif;max-width:640px;margin:auto;border:1px solid #E2E8F0;border-radius:12px;overflow:hidden">' +
         '<div style="background:#0F172A;color:#FFF;padding:18px 22px;border-bottom:4px solid #DC2626">' +
@@ -1389,82 +1765,63 @@ function doPost(e) {
         (data.body ? '<pre style="white-space:pre-wrap;font-family:Arial,sans-serif;background:#F8FAFC;padding:12px;border-radius:8px;border:1px solid #E2E8F0;font-size:12px">' + String(data.body) + '</pre>' : '') +
         '<div style="margin-top:18px"><a href="' + ss.getUrl() + '" style="display:inline-block;background:#DC2626;color:#FFF;text-decoration:none;padding:10px 18px;border-radius:8px;font-weight:bold">Cargar Plan de Acción en Google Sheets</a></div>' +
         '<p style="font-size:11px;color:#64748B;margin-top:18px">Se adjunta el reporte completo en formato PDF.</p></div></div>';
-
-      var optsDirect = {
-        to: toAddr,
-        subject: data.subject || ('Auditoría Interna - ' + (data.area || '') + ' - ' + (data.auditee || '')),
-        htmlBody: htmlDirect,
-        attachments: attachmentsDirect
-      };
+      var optsDirect = { to: toAddr, subject: data.subject || ('Auditoría Interna - ' + (data.area || '') + ' - ' + (data.auditee || '')), htmlBody: htmlDirect, attachments: attachmentsDirect };
       if (data.cc) optsDirect.cc = String(data.cc).trim();
       MailApp.sendEmail(optsDirect);
       var qSend = MailApp.getRemainingDailyQuota();
       return jsonOut_({ ok: true, emailSent: true, emailQuota: qSend, remainingEmailQuota: qSend });
     }
 
-    // 2. SAVE AUDIT + PLANES + EMAIL CON PDF
     if (action === 'saveAudit') {
       var a = data.audit;
       var m = a.metrics || {};
-
-      // Registrar en Auditorias (evitar duplicado por Audit_ID)
       var audMap = getHeaderMap_(sheets.shAud);
       var audVals = sheets.shAud.getDataRange().getValues();
       var existsAud = false;
       for (var i = 1; i < audVals.length; i++) {
-        if (String(audVals[i][(audMap['Audit_ID'] || 1) - 1]) === String(a.id)) {
-          existsAud = true; break;
-        }
+        if (String(audVals[i][(audMap['Audit_ID'] || 1) - 1]) === String(a.id)) { existsAud = true; break; }
       }
       if (!existsAud) {
-        sheets.shAud.appendRow([
-          a.id, a.date, a.branch, a.area, a.auditee, a.auditor, a.ref || 'N/A',
-          m.evaluated || 0, m.pass || 0, m.fail || 0, m.na || 0,
-          (m.percent || 0) + '%', a.generalObs || '', a.respEmail || ''
-        ]);
-        // Detalle_Items
-        var items = data.detailItems || [];
-        items.forEach(function(it) {
-          sheets.shDet.appendRow([
-            a.id, a.date, a.branch, a.area, a.auditee, it.id, it.ref, it.criterio, it.estado, it.obs || ''
-          ]);
+        appendRowByMap_(sheets.shAud, {
+          Audit_ID: a.id, Fecha: a.date, Sucursal: a.branch, Area: a.area, Auditado: a.auditee, Auditor: a.auditor,
+          OR_Referencia: a.ref || 'N/A', OR_Ref: a.ref || 'N/A', Cumple_1: m.pass || 0, Cumplidos: m.pass || 0,
+          Desvios_0: m.fail || 0, Desvios: m.fail || 0, No_Aplica: m.na || 0, NA: m.na || 0, Evaluables: m.evaluated || 0,
+          Porcentaje_Cumplimiento: m.percent || 0, Porcentaje: (m.percent || 0) + '%',
+          Email_Responsable: a.respEmail || '', Destinatarios: a.respEmail || '', Email_CC: a.respCC || '',
+          Observacion_General: a.generalObs || '', Obs_General: a.generalObs || '', Fecha_Registro: today
+        });
+        (data.detailItems || []).forEach(function(it) {
+          appendRowByMap_(sheets.shDet, {
+            Audit_ID: a.id, Fecha: a.date, Sucursal: a.branch, Area: a.area, Auditado: a.auditee,
+            Item_ID: it.id, Referencia: it.ref || '', Actividad: it.act || it.ref || '',
+            Criterio: it.criterio || '', Resultado: it.estado || '', Estado: it.estado || '', Observacion: it.obs || ''
+          });
         });
       }
-
-      // Planes_de_Accion (evitar duplicados por Plan_ID)
       var planMap = getHeaderMap_(sheets.shPlan);
       var planVals = sheets.shPlan.getDataRange().getValues();
       var existingPlanIds = {};
-      for (var p = 1; p < planVals.length; p++) {
-        existingPlanIds[String(planVals[p][(planMap['Plan_ID'] || 1) - 1])] = true;
-      }
+      for (var p = 1; p < planVals.length; p++) existingPlanIds[String(planVals[p][(planMap['Plan_ID'] || 1) - 1])] = true;
       (data.plans || []).forEach(function(pl) {
         if (!existingPlanIds[String(pl.planId)]) {
-          sheets.shPlan.appendRow([
-            pl.planId, pl.auditId, pl.fecha, pl.sucursal, pl.area, pl.auditado,
-            pl.itemId, pl.criterio, pl.observacion || '', pl.causaRaiz || '',
-            pl.accionCorrectiva || '', pl.responsable || '', pl.fechaCompromiso || '',
-            pl.estado || 'Pendiente', pl.fechaCierre || '', pl.evidencia || ''
-          ]);
+          appendRowByMap_(sheets.shPlan, {
+            Plan_ID: pl.planId, Audit_ID: pl.auditId, Fecha: pl.fecha, Sucursal: pl.sucursal, Area: pl.area, Auditado: pl.auditado,
+            Item_ID: pl.itemId, Criterio: pl.criterio, Observacion: pl.observacion || '', Causa_Raiz: pl.causaRaiz || '',
+            Accion_Inmediata: pl.accionInmediata || '', Accion_Correctiva: pl.accionCorrectiva || '',
+            Indicador_Eficiencia: pl.indicadorEficiencia || '', Objetivo_Indicador: pl.objetivoIndicador || '',
+            Responsable: pl.responsable || '', Fecha_Compromiso: pl.fechaCompromiso || '',
+            Estado_Plan: pl.estado || 'Pendiente', Fecha_Cierre: pl.fechaCierre || '', Evidencia: pl.evidencia || '', Ultima_Actualizacion: today
+          });
         }
       });
-
-      // Envío de Mail con PDF adjunto
-      var emailSent = false;
-      var emailError = '';
+      var emailSent = false, emailError = '';
       if (data.sendEmail && data.mailTo) {
         try {
           var attachments = [];
-          if (data.pdfBase64) {
-            attachments.push(decodePdfBlob_(data.pdfBase64, data.pdfFileName || 'Reporte_Auditoria.pdf'));
-          }
-
+          if (data.pdfBase64) attachments.push(decodePdfBlob_(data.pdfBase64, data.pdfFileName || 'Reporte_Auditoria.pdf'));
           var desviosHtml = (data.plans && data.plans.length)
-            ? '<ul>' + data.plans.map(function(pl) {
-                return '<li><b>Ítem ' + pl.itemId + ':</b> ' + pl.criterio + (pl.observacion ? ' — <i>' + pl.observacion + '</i>' : '') + '</li>';
-              }).join('') + '</ul>'
+            ? '<ul>' + data.plans.map(function(pl) { return '<li><b>Ítem ' + pl.itemId + ':</b> ' + pl.criterio + (pl.observacion ? ' — <i>' + pl.observacion + '</i>' : '') + '</li>'; }).join('') + '</ul>'
             : '<p style="color:#059669"><b>Sin desvíos detectados (100% cumplimiento).</b></p>';
-
           var htmlBody = '<div style="font-family:Arial,sans-serif;max-width:640px;margin:auto;border:1px solid #E2E8F0;border-radius:12px;overflow:hidden">' +
             '<div style="background:#0F172A;color:#FFF;padding:18px 22px;border-bottom:4px solid #DC2626">' +
             '<h2 style="margin:0;font-size:18px">Autolux — Reporte de Auditoría Interna</h2>' +
@@ -1476,63 +1833,43 @@ function doPost(e) {
             (a.generalObs ? '<p><b>Observación General:</b> ' + a.generalObs + '</p>' : '') +
             '<div style="margin-top:18px"><a href="' + ss.getUrl() + '" style="display:inline-block;background:#DC2626;color:#FFF;text-decoration:none;padding:10px 18px;border-radius:8px;font-weight:bold">Cargar Plan de Acción en Google Sheets</a></div>' +
             '<p style="font-size:11px;color:#64748B;margin-top:18px">Se adjunta el reporte completo en formato PDF.</p></div></div>';
-
-          MailApp.sendEmail({
-            to: data.mailTo,
-            cc: data.mailCc || '',
-            subject: data.mailSubject || ('Auditoría Interna - ' + a.area + ' - ' + a.auditee),
-            htmlBody: htmlBody,
-            attachments: attachments
-          });
+          MailApp.sendEmail({ to: data.mailTo, cc: data.mailCc || '', subject: data.mailSubject || ('Auditoría Interna - ' + a.area + ' - ' + a.auditee), htmlBody: htmlBody, attachments: attachments });
           emailSent = true;
-        } catch (mErr) {
-          emailError = String(mErr);
-        }
+        } catch (mErr) { emailError = String(mErr); }
       }
-
       return jsonOut_({ ok: true, emailSent: emailSent, emailError: emailError });
     }
 
-    // 3. UPDATE ACTION PLAN
     if (action === 'updateActionPlan') {
       var pl = data.plan;
       var hMap = getHeaderMap_(sheets.shPlan);
       var rows = sheets.shPlan.getDataRange().getValues();
       var idCol = (hMap['Plan_ID'] || 1) - 1;
       var updated = false;
+      var fields = {
+        Causa_Raiz: pl.causaRaiz || '', Accion_Inmediata: pl.accionInmediata || '', Accion_Correctiva: pl.accionCorrectiva || '',
+        Indicador_Eficiencia: pl.indicadorEficiencia || '', Objetivo_Indicador: pl.objetivoIndicador || '',
+        Responsable: pl.responsable || '', Fecha_Compromiso: pl.fechaCompromiso || '',
+        Estado_Plan: pl.estado || 'Pendiente', Fecha_Cierre: pl.fechaCierre || '', Evidencia: pl.evidencia || '', Ultima_Actualizacion: today
+      };
       for (var r = 1; r < rows.length; r++) {
-        if (String(rows[r][idCol]) === String(pl.planId)) {
-          var rowNum = r + 1;
-          if (hMap['Causa_Raiz']) sheets.shPlan.getRange(rowNum, hMap['Causa_Raiz']).setValue(pl.causaRaiz || '');
-          if (hMap['Accion_Correctiva']) sheets.shPlan.getRange(rowNum, hMap['Accion_Correctiva']).setValue(pl.accionCorrectiva || '');
-          if (hMap['Responsable']) sheets.shPlan.getRange(rowNum, hMap['Responsable']).setValue(pl.responsable || '');
-          if (hMap['Fecha_Compromiso']) sheets.shPlan.getRange(rowNum, hMap['Fecha_Compromiso']).setValue(pl.fechaCompromiso || '');
-          if (hMap['Estado_Plan']) sheets.shPlan.getRange(rowNum, hMap['Estado_Plan']).setValue(pl.estado || 'Pendiente');
-          if (hMap['Fecha_Cierre']) sheets.shPlan.getRange(rowNum, hMap['Fecha_Cierre']).setValue(pl.fechaCierre || '');
-          if (hMap['Evidencia']) sheets.shPlan.getRange(rowNum, hMap['Evidencia']).setValue(pl.evidencia || '');
-          updated = true;
-          break;
-        }
+        if (String(rows[r][idCol]) === String(pl.planId)) { setFieldsByMap_(sheets.shPlan, r + 1, fields); updated = true; break; }
       }
       if (!updated) {
-        sheets.shPlan.appendRow([
-          pl.planId, pl.auditId, pl.fecha, pl.sucursal, pl.area, pl.auditado,
-          pl.itemId, pl.criterio, pl.observacion || '', pl.causaRaiz || '',
-          pl.accionCorrectiva || '', pl.responsable || '', pl.fechaCompromiso || '',
-          pl.estado || 'Pendiente', pl.fechaCierre || '', pl.evidencia || ''
-        ]);
+        fields.Plan_ID = pl.planId; fields.Audit_ID = pl.auditId; fields.Fecha = pl.fecha; fields.Sucursal = pl.sucursal;
+        fields.Area = pl.area; fields.Auditado = pl.auditado; fields.Item_ID = pl.itemId; fields.Criterio = pl.criterio; fields.Observacion = pl.observacion || '';
+        appendRowByMap_(sheets.shPlan, fields);
       }
       return jsonOut_({ ok: true, updated: updated });
     }
 
-    // 4. SAVE RESPONSABLES
     if (action === 'saveResponsables') {
       var list = data.responsables || [];
       if (sheets.shResp.getLastRow() > 1) {
-        sheets.shResp.getRange(2, 1, sheets.shResp.getLastRow() - 1, 4).clearContent();
+        sheets.shResp.getRange(2, 1, sheets.shResp.getLastRow() - 1, sheets.shResp.getLastColumn()).clearContent();
       }
       list.forEach(function(item) {
-        sheets.shResp.appendRow([item.area, item.name || '', item.email || '', item.cc || '']);
+        appendRowByMap_(sheets.shResp, { Sucursal: item.branch || item.sucursal || 'Autolux Salta', Area: item.area || '', Nombre: item.name || '', Email: item.email || '', CC: item.cc || '' });
       });
       return jsonOut_({ ok: true });
     }
@@ -1540,18 +1877,23 @@ function doPost(e) {
     return jsonOut_({ ok: false, error: 'Acción POST no reconocida: ' + action });
   } catch (err) {
     return jsonOut_({ ok: false, error: String(err) });
+  } finally {
+    try { lock.releaseLock(); } catch (e) {}
   }
 }`;
 
     // ==================== ESTADO GLOBAL ====================
     let state = {
       currentUser: null,
+      authHash: '',
+      adminUsers: [],
       users: [],
       branches: [...DEFAULT_BRANCHES],
       responsables: {},
+      selectedRespBranch: 'Autolux Jujuy',
       audits: [],
       plans: [],
-      sheetsCfg: { sheetUrl: '', scriptUrl: '', autoEmail: false },
+      sheetsCfg: { ...DEFAULT_SHEETS_CFG },
       activeAudit: null,
       pendingPhotoItemTag: 'General',
       mailAuditId: null,
@@ -1568,7 +1910,33 @@ function doPost(e) {
       el.className = `toast-enter pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-lg text-xs font-semibold ${colors[type] || colors.info}`;
       el.innerHTML = `<i class="fa-solid ${icons[type] || icons.info} text-sm"></i><span class="flex-1">${msg}</span>`;
       container.appendChild(el);
-      setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity 0.25s'; setTimeout(() => el.remove(), 250); }, 3400);
+      setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity 0.25s'; setTimeout(() => el.remove(), 250); }, 3600);
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function normEmail(e) { return String(e || '').trim().toLowerCase(); }
+    function isAdminUser() { return normEmail(state.currentUser?.email) === ADMIN_EMAIL; }
+
+    function showAuthBanner(msg, type = 'info') {
+      const el = document.getElementById('auth-status-banner');
+      if (!el) return;
+      if (!msg) { el.classList.add('hidden'); el.innerHTML = ''; return; }
+      const styles = {
+        success: 'bg-emerald-50 border-emerald-200 text-emerald-800',
+        error: 'bg-red-50 border-red-200 text-red-800',
+        warning: 'bg-amber-50 border-amber-200 text-amber-800',
+        info: 'bg-blue-50 border-blue-200 text-blue-800'
+      };
+      el.className = `mx-6 mt-5 p-3 rounded-xl text-xs border ${styles[type] || styles.info}`;
+      el.innerHTML = msg;
+      el.classList.remove('hidden');
     }
 
     async function hashPassword(str) {
@@ -1606,6 +1974,72 @@ function doPost(e) {
       ta.remove();
     }
 
+    function getPersonnelForBranchArea(branch, area) {
+      if (BRANCH_PERSONNEL[branch] && Array.isArray(BRANCH_PERSONNEL[branch][area])) {
+        return BRANCH_PERSONNEL[branch][area];
+      }
+      return AREAS_DATA[area]?.personnel || [];
+    }
+
+    function ensureResponsablesBranch(branch) {
+      if (!branch) return;
+      if (!state.responsables[branch] || typeof state.responsables[branch] !== 'object') {
+        state.responsables[branch] = {};
+      }
+      AREA_NAMES.forEach(area => {
+        if (!state.responsables[branch][area]) {
+          const def = DEFAULT_BRANCH_RESPONSABLES[branch]?.[area] || {};
+          state.responsables[branch][area] = {
+            branch,
+            area,
+            name: def.name || '',
+            email: def.email || '',
+            cc: def.cc || ''
+          };
+        }
+      });
+    }
+
+    function normalizeResponsablesMap(raw) {
+      const normalized = {};
+      // Detectar formato viejo (clave directa = nombre de área) y migrar a Autolux Salta
+      if (raw && typeof raw === 'object') {
+        const keys = Object.keys(raw);
+        const isLegacy = keys.length > 0 && keys.every(k => AREA_NAMES.includes(k));
+        if (isLegacy) {
+          normalized['Autolux Salta'] = {};
+          keys.forEach(area => {
+            const r = raw[area] || {};
+            normalized['Autolux Salta'][area] = { branch: 'Autolux Salta', area, name: r.name || '', email: r.email || '', cc: r.cc || '' };
+          });
+        } else {
+          keys.forEach(branch => {
+            if (raw[branch] && typeof raw[branch] === 'object') {
+              normalized[branch] = {};
+              Object.keys(raw[branch]).forEach(area => {
+                const r = raw[branch][area] || {};
+                normalized[branch][area] = { branch, area, name: r.name || '', email: r.email || '', cc: r.cc || '' };
+              });
+            }
+          });
+        }
+      }
+      state.responsables = normalized;
+      state.branches.forEach(b => ensureResponsablesBranch(b));
+    }
+
+    function getRespFor(branch, area) {
+      const b = branch || state.branches[0] || 'Autolux Jujuy';
+      ensureResponsablesBranch(b);
+      return state.responsables[b]?.[area] || { branch: b, area, name: '', email: '', cc: '' };
+    }
+
+    function setRespFor(branch, area, patch) {
+      const b = branch || state.branches[0] || 'Autolux Jujuy';
+      ensureResponsablesBranch(b);
+      state.responsables[b][area] = { ...state.responsables[b][area], ...patch, branch: b, area };
+    }
+
     window.closeModal = function(id) { document.getElementById(id).classList.add('hidden'); };
 
     // ==================== BOOTSTRAP ====================
@@ -1614,21 +2048,20 @@ function doPost(e) {
       document.getElementById('apps-script-code').textContent = APPS_SCRIPT_CODE;
 
       state.users = safeLSGet(LS_KEYS.USERS, []);
-      const fbU = await fbLoadCollection('audit_users');
-      if (fbU && fbU.length) {
-        const m = new Map(state.users.map(u => [u.name.toLowerCase(), u]));
-        fbU.forEach(u => m.set(u.name.toLowerCase(), u));
-        state.users = Array.from(m.values());
-        safeLSSet(LS_KEYS.USERS, state.users);
-      }
-
       state.branches = safeLSGet(LS_KEYS.BRANCHES, [...DEFAULT_BRANCHES]);
-      state.responsables = safeLSGet(LS_KEYS.RESP, {});
-      AREA_NAMES.forEach(a => { if (!state.responsables[a]) state.responsables[a] = { area: a, name: '', email: '', cc: '' }; });
+      DEFAULT_BRANCHES.forEach(b => { if (!state.branches.includes(b)) state.branches.push(b); });
 
+      const savedCfg = safeLSGet(LS_KEYS.SHEETS, null) || {};
+      state.sheetsCfg = {
+        sheetUrl: savedCfg.sheetUrl || DEFAULT_SHEETS_CFG.sheetUrl,
+        scriptUrl: savedCfg.scriptUrl || DEFAULT_SHEETS_CFG.scriptUrl,
+        autoEmail: !!savedCfg.autoEmail
+      };
+      safeLSSet(LS_KEYS.SHEETS, state.sheetsCfg);
+
+      normalizeResponsablesMap(safeLSGet(LS_KEYS.RESP, {}));
       state.audits = safeLSGet(LS_KEYS.AUDITS, []);
       state.plans = safeLSGet(LS_KEYS.PLANS, []);
-      state.sheetsCfg = safeLSGet(LS_KEYS.SHEETS, { sheetUrl: '', scriptUrl: '', autoEmail: false });
 
       populateUserDatalist();
       populateStaticSelectors();
@@ -1636,21 +2069,61 @@ function doPost(e) {
       updateNavBadges();
 
       const savedSession = safeLSGet(LS_KEYS.SESSION, null);
-      if (savedSession && savedSession.name) enterApp(savedSession);
+      if (savedSession && savedSession.email && savedSession.passwordHash) {
+        // Revalidar cuenta contra Google Sheets para respetar bloqueos o bajas del administrador
+        if (state.sheetsCfg.scriptUrl) {
+          try {
+            const res = await postToAppsScript({
+              action: 'loginUser',
+              email: savedSession.email,
+              passwordHash: savedSession.passwordHash
+            });
+            if (res.ok && res.user) {
+              enterApp(res.user, savedSession.passwordHash);
+              return;
+            } else {
+              localStorage.removeItem(LS_KEYS.SESSION);
+              if (res.error) showAuthBanner(res.error, 'warning');
+            }
+          } catch {
+            // Si no hay red momentánea, ingresar con sesión guardada y reintentar sync
+            enterApp(savedSession, savedSession.passwordHash);
+          }
+        } else {
+          enterApp(savedSession, savedSession.passwordHash);
+        }
+      }
     }
 
     function populateUserDatalist() {
-      document.getElementById('saved-users-datalist').innerHTML = state.users.map(u => `<option value="${u.name}"></option>`).join('');
+      const emails = Array.from(new Set(state.users.map(u => u.email).filter(Boolean)));
+      document.getElementById('saved-users-datalist').innerHTML = emails.map(e => `<option value="${escapeHtml(e)}"></option>`).join('');
       const hint = document.getElementById('saved-users-hint');
-      if (state.users.length) {
-        hint.textContent = `Usuarios guardados: ${state.users.map(u => u.name).join(', ')}`;
+      if (emails.length) {
+        hint.textContent = `Últimos correos en este equipo: ${emails.slice(0, 4).join(', ')}`;
         hint.classList.remove('hidden');
       }
     }
 
     function populateStaticSelectors() {
-      document.getElementById('audit-branch').innerHTML = state.branches.map(b => `<option value="${b}">${b}</option>`).join('');
-      document.getElementById('audit-area').innerHTML = AREA_NAMES.map(a => `<option value="${a}">${a}</option>`).join('');
+      const branchOpts = state.branches.map(b => `<option value="${escapeHtml(b)}">${escapeHtml(b)}</option>`).join('');
+      document.getElementById('audit-branch').innerHTML = branchOpts;
+      const regBranch = document.getElementById('reg-branch');
+      if (regBranch) {
+        regBranch.innerHTML = branchOpts;
+        if (state.branches.includes('Autolux Jujuy')) regBranch.value = 'Autolux Jujuy';
+      }
+      const muBranch = document.getElementById('mu-branch');
+      if (muBranch) {
+        muBranch.innerHTML = branchOpts;
+        if (state.branches.includes('Autolux Jujuy')) muBranch.value = 'Autolux Jujuy';
+      }
+      const respBranchSel = document.getElementById('resp-branch-select');
+      if (respBranchSel) {
+        respBranchSel.innerHTML = branchOpts;
+        respBranchSel.value = state.branches.includes(state.selectedRespBranch) ? state.selectedRespBranch : state.branches[0];
+      }
+      document.getElementById('audit-area').innerHTML = AREA_NAMES.map(a => `<option value="${escapeHtml(a)}">${escapeHtml(a)}</option>`).join('');
       document.getElementById('audit-date').value = getTodayISO();
       onAuditAreaChange();
     }
@@ -1662,6 +2135,14 @@ function doPost(e) {
         if (!el) return;
         el.textContent = openPlans;
         el.classList.toggle('hidden', openPlans === 0);
+      });
+
+      const pendingUsers = state.adminUsers.filter(u => u.estado === 'Pendiente').length;
+      ['nav-users-badge', 'mob-users-badge'].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.textContent = pendingUsers;
+        el.classList.toggle('hidden', pendingUsers === 0);
       });
 
       const connected = !!(state.sheetsCfg && state.sheetsCfg.scriptUrl);
@@ -1678,9 +2159,10 @@ function doPost(e) {
       }
     }
 
-    // ==================== AUTENTICACIÓN ====================
+    // ==================== AUTENTICACIÓN (CON APROBACIÓN ADMIN) ====================
     window.switchAuthTab = function(tab) {
       const isLogin = tab === 'login';
+      showAuthBanner('');
       document.getElementById('form-login').classList.toggle('hidden', !isLogin);
       document.getElementById('form-register').classList.toggle('hidden', isLogin);
       document.getElementById('tab-btn-login').className = isLogin
@@ -1693,122 +2175,392 @@ function doPost(e) {
 
     window.handleRegister = async function(e) {
       e.preventDefault();
+      showAuthBanner('');
+      const email = normEmail(document.getElementById('reg-email').value);
       const name = document.getElementById('reg-name').value.trim();
-      const role = document.getElementById('reg-role').value.trim() || 'Auditor de Calidad';
+      const roleTitle = document.getElementById('reg-role').value.trim() || 'Auditor de Calidad';
+      const branch = document.getElementById('reg-branch').value || 'Autolux Jujuy';
       const pass = document.getElementById('reg-password').value;
       const confirm = document.getElementById('reg-password-confirm').value;
-      if (!name) return showToast('Ingresá tu nombre completo', 'error');
+
+      if (!email || !name) return showToast('Completá correo y nombre completo', 'error');
       if (pass !== confirm) return showToast('Las claves no coinciden', 'error');
-      if (state.users.some(u => u.name.toLowerCase() === name.toLowerCase())) {
-        return showToast('Ese usuario ya existe. Iniciá sesión.', 'warning');
+      if (!state.sheetsCfg.scriptUrl) return showToast('No hay URL de Apps Script configurada', 'error');
+
+      const btn = document.getElementById('btn-register-submit');
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Registrando...';
+
+      try {
+        const passwordHash = await hashPassword(pass);
+        const res = await postToAppsScript({
+          action: 'registerUser',
+          email, name, roleTitle, branch, passwordHash
+        });
+        if (!res.ok) {
+          showAuthBanner(res.error || 'No se pudo registrar el usuario.', 'error');
+          showToast(res.error || 'Error al registrar', 'error');
+        } else if (res.status === 'Aprobado') {
+          if (!state.users.some(u => normEmail(u.email) === email)) {
+            state.users.push({ email, name });
+            safeLSSet(LS_KEYS.USERS, state.users);
+            populateUserDatalist();
+          }
+          safeLSSet(LS_KEYS.SESSION, { ...res.user, passwordHash });
+          showToast(`¡Cuenta administradora creada! Bienvenida, ${name}`, 'success');
+          enterApp(res.user, passwordHash);
+        } else {
+          document.getElementById('form-register').reset();
+          switchAuthTab('login');
+          document.getElementById('login-email').value = email;
+          showAuthBanner(
+            `<b>¡Solicitud enviada!</b> Tu usuario (<b>${escapeHtml(email)}</b>) quedó <b>Pendiente de aprobación</b>. ` +
+            `Se notificó al administrador (<b>${ADMIN_EMAIL}</b>); una vez aprobado podrás iniciar sesión.`,
+            'warning'
+          );
+          showToast('Solicitud enviada al administrador', 'info');
+        }
+      } catch (err) {
+        showAuthBanner('Error de conexión con Google Apps Script: ' + escapeHtml(err.message), 'error');
+        showToast('Error al conectar con el servidor', 'error');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fa-solid fa-user-check"></i> Registrar Usuario';
       }
-      const passwordHash = await hashPassword(pass);
-      const userObj = { id: 'u_' + Date.now(), name, role, passwordHash, createdAt: new Date().toISOString() };
-      state.users.push(userObj);
-      safeLSSet(LS_KEYS.USERS, state.users);
-      await fbSaveDoc('audit_users', userObj.id, userObj);
-      populateUserDatalist();
-      safeLSSet(LS_KEYS.SESSION, { name: userObj.name, role: userObj.role });
-      showToast(`¡Bienvenido/a, ${userObj.name}!`, 'success');
-      enterApp(userObj);
     };
 
     window.handleLogin = async function(e) {
       e.preventDefault();
-      const name = document.getElementById('login-username').value.trim();
+      showAuthBanner('');
+      const email = normEmail(document.getElementById('login-email').value);
       const pass = document.getElementById('login-password').value;
       const remember = document.getElementById('login-remember').checked;
-      const user = state.users.find(u => u.name.toLowerCase() === name.toLowerCase());
-      if (!user) return showToast('Usuario no encontrado. Creá tu usuario primero.', 'error');
-      if ((await hashPassword(pass)) !== user.passwordHash) return showToast('Clave incorrecta', 'error');
-      if (remember) safeLSSet(LS_KEYS.SESSION, { name: user.name, role: user.role });
-      showToast(`Sesión iniciada como ${user.name}`, 'success');
-      enterApp(user);
+      if (!email || !pass) return showToast('Ingresá tu correo y clave', 'error');
+
+      const btn = document.getElementById('btn-login-submit');
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Verificando acceso...';
+
+      try {
+        const passwordHash = await hashPassword(pass);
+        const res = await postToAppsScript({ action: 'loginUser', email, passwordHash });
+        if (!res.ok) {
+          const bType = res.code === 'PENDING' ? 'warning' : 'error';
+          showAuthBanner(escapeHtml(res.error || 'Acceso denegado'), bType);
+          showToast(res.error || 'No se pudo iniciar sesión', bType);
+        } else {
+          if (!state.users.some(u => normEmail(u.email) === email)) {
+            state.users.push({ email, name: res.user.name });
+            safeLSSet(LS_KEYS.USERS, state.users);
+            populateUserDatalist();
+          }
+          if (remember) safeLSSet(LS_KEYS.SESSION, { ...res.user, passwordHash });
+          else localStorage.removeItem(LS_KEYS.SESSION);
+          showToast(`Sesión iniciada como ${res.user.name}`, 'success');
+          enterApp(res.user, passwordHash);
+        }
+      } catch (err) {
+        showAuthBanner('Error al validar credenciales con Google Sheets: ' + escapeHtml(err.message), 'error');
+        showToast('Error de red al iniciar sesión', 'error');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fa-solid fa-arrow-right-to-bracket"></i> Ingresar al Sistema';
+      }
     };
 
-    function enterApp(user) {
+    async function enterApp(user, passwordHash) {
       state.currentUser = user;
-      document.getElementById('header-user-name').textContent = user.name;
-      document.getElementById('header-user-role').textContent = user.role || 'Auditor';
-      document.getElementById('audit-auditor').value = user.name;
+      state.authHash = passwordHash || '';
+      const admin = isAdminUser();
+
+      document.getElementById('header-user-name').textContent = user.name || user.email;
+      document.getElementById('header-user-role').textContent = `${user.roleTitle || user.role || 'Auditor'}${user.branch ? ' · ' + user.branch : ''}${admin ? ' (Admin)' : ''}`;
+      document.getElementById('audit-auditor').value = user.name || user.email;
+
+      if (user.branch && state.branches.includes(user.branch)) {
+        document.getElementById('audit-branch').value = user.branch;
+        state.selectedRespBranch = user.branch;
+      }
+
+      // Mostrar pestaña Usuarios solo al administrador
+      document.getElementById('nav-btn-usuarios').classList.toggle('hidden', !admin);
+      document.getElementById('mob-nav-usuarios').classList.toggle('hidden', !admin);
+
       document.getElementById('auth-screen').classList.add('hidden');
       document.getElementById('main-app').classList.remove('hidden');
+
+      populateStaticSelectors();
       renderResponsablesView();
       switchMainTab('dashboard');
+
+      // Sincronizar automáticamente desde Google Sheets para que todo el equipo vea los datos compartidos
+      if (state.sheetsCfg.scriptUrl) {
+        await syncFromGoogleSheets(true);
+        if (admin) await loadAdminUsers(false);
+      }
     }
 
     window.handleLogout = function() {
       localStorage.removeItem(LS_KEYS.SESSION);
       state.currentUser = null;
+      state.authHash = '';
+      state.adminUsers = [];
       document.getElementById('main-app').classList.add('hidden');
       document.getElementById('auth-screen').classList.remove('hidden');
       document.getElementById('login-password').value = '';
+      showAuthBanner('');
       showToast('Sesión cerrada', 'info');
+    };
+
+    // ==================== ADMINISTRACIÓN DE USUARIOS (SOLO ADMIN) ====================
+    window.loadAdminUsers = async function(showFeedback = false) {
+      if (!isAdminUser()) return;
+      try {
+        const res = await postToAppsScript({
+          action: 'listUsers',
+          adminEmail: state.currentUser.email,
+          adminPasswordHash: state.authHash
+        });
+        if (!res.ok) {
+          if (showFeedback) showToast(res.error || 'Error al cargar usuarios', 'error');
+          return;
+        }
+        state.adminUsers = res.users || [];
+        updateNavBadges();
+        renderAdminUsersTable();
+        if (showFeedback) showToast(`Lista de usuarios actualizada (${state.adminUsers.length})`, 'success');
+      } catch (err) {
+        if (showFeedback) showToast('Error al cargar usuarios: ' + err.message, 'error');
+      }
+    };
+
+    function renderAdminUsersTable() {
+      const list = state.adminUsers || [];
+      document.getElementById('usr-kpi-total').textContent = list.length;
+      document.getElementById('usr-kpi-pend').textContent = list.filter(u => u.estado === 'Pendiente').length;
+      document.getElementById('usr-kpi-aprob').textContent = list.filter(u => u.estado === 'Aprobado').length;
+      document.getElementById('usr-kpi-bloq').textContent = list.filter(u => u.estado === 'Bloqueado').length;
+
+      const tbody = document.getElementById('users-table-body');
+      if (!list.length) {
+        tbody.innerHTML = `<tr><td colspan="8" class="px-4 py-10 text-center text-slate-400">No hay usuarios cargados todavía.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = list.map(u => {
+        const isAdm = normEmail(u.email) === ADMIN_EMAIL;
+        const badge = u.estado === 'Aprobado'
+          ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+          : u.estado === 'Bloqueado'
+            ? 'bg-red-50 text-[#DC2626] border-red-200'
+            : 'bg-amber-50 text-amber-700 border-amber-200';
+        const safeEmail = escapeHtml(u.email);
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="px-4 py-3 font-mono text-[11px] font-semibold text-[#0F172A]">${safeEmail}</td>
+            <td class="px-4 py-3 font-semibold">${escapeHtml(u.name)}</td>
+            <td class="px-4 py-3 text-slate-600">${escapeHtml(u.roleTitle || '—')}</td>
+            <td class="px-4 py-3">${escapeHtml(u.branch || '—')}</td>
+            <td class="px-4 py-3"><span class="px-2 py-0.5 rounded-md text-[10px] font-bold ${isAdm ? 'bg-[#0F172A] text-white' : 'bg-slate-100 text-slate-700'}">${escapeHtml(u.rol)}</span></td>
+            <td class="px-4 py-3 text-center"><span class="px-2.5 py-1 rounded-full text-[10px] font-bold border ${badge}">${escapeHtml(u.estado)}</span></td>
+            <td class="px-4 py-3 whitespace-nowrap text-slate-500">${formatDateDDMMYYYY(u.createdAt)}</td>
+            <td class="px-4 py-3 text-right whitespace-nowrap space-x-1">
+              ${u.estado !== 'Aprobado' ? `<button onclick="adminUserAction('approve','${safeEmail}')" title="Aprobar acceso" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold"><i class="fa-solid fa-check mr-1"></i>Aprobar</button>` : ''}
+              ${(!isAdm && u.estado !== 'Bloqueado') ? `<button onclick="adminUserAction('block','${safeEmail}')" title="Bloquear acceso" class="px-2.5 py-1 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-[11px] font-bold"><i class="fa-solid fa-ban mr-1"></i>Bloquear</button>` : ''}
+              <button onclick="openEditUserModal('${safeEmail}')" title="Editar / Resetear clave" class="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700"><i class="fa-solid fa-pen"></i></button>
+              ${!isAdm ? `<button onclick="adminUserAction('delete','${safeEmail}')" title="Eliminar usuario" class="p-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-[#DC2626]"><i class="fa-solid fa-trash"></i></button>` : ''}
+            </td>
+          </tr>`;
+      }).join('');
+    }
+
+    window.openCreateUserModal = function() {
+      document.getElementById('mu-mode').value = 'create';
+      document.getElementById('mu-title').textContent = 'Crear Usuario Aprobado';
+      document.getElementById('mu-email').value = '';
+      document.getElementById('mu-email').disabled = false;
+      document.getElementById('mu-name').value = '';
+      document.getElementById('mu-role').value = 'Auditor de Calidad';
+      document.getElementById('mu-branch').value = state.branches.includes('Autolux Jujuy') ? 'Autolux Jujuy' : state.branches[0];
+      document.getElementById('mu-pass-label').textContent = 'Clave Inicial *';
+      document.getElementById('mu-password').value = '';
+      document.getElementById('modal-admin-user').classList.remove('hidden');
+    };
+
+    window.openEditUserModal = function(email) {
+      const u = state.adminUsers.find(x => normEmail(x.email) === normEmail(email));
+      if (!u) return;
+      document.getElementById('mu-mode').value = 'update';
+      document.getElementById('mu-title').textContent = 'Editar Usuario / Resetear Clave';
+      document.getElementById('mu-email').value = u.email;
+      document.getElementById('mu-email').disabled = true;
+      document.getElementById('mu-name').value = u.name || '';
+      document.getElementById('mu-role').value = u.roleTitle || '';
+      document.getElementById('mu-branch').value = state.branches.includes(u.branch) ? u.branch : state.branches[0];
+      document.getElementById('mu-pass-label').textContent = 'Nueva Clave (dejar vacío para no cambiar)';
+      document.getElementById('mu-password').value = '';
+      document.getElementById('modal-admin-user').classList.remove('hidden');
+    };
+
+    window.submitAdminUserModal = async function() {
+      const mode = document.getElementById('mu-mode').value;
+      const targetEmail = normEmail(document.getElementById('mu-email').value);
+      const name = document.getElementById('mu-name').value.trim();
+      const roleTitle = document.getElementById('mu-role').value.trim();
+      const branch = document.getElementById('mu-branch').value;
+      const pass = document.getElementById('mu-password').value;
+
+      if (!targetEmail || !name) return showToast('Completá correo y nombre', 'error');
+      if (mode === 'create' && pass.length < 4) return showToast('La clave inicial debe tener al menos 4 caracteres', 'error');
+      if (mode === 'update' && pass && pass.length < 4) return showToast('La nueva clave debe tener al menos 4 caracteres', 'error');
+
+      const passwordHash = pass ? await hashPassword(pass) : '';
+      try {
+        const res = await postToAppsScript({
+          action: 'manageUser',
+          operation: mode,
+          adminEmail: state.currentUser.email,
+          adminPasswordHash: state.authHash,
+          targetEmail, name, roleTitle, branch, passwordHash
+        });
+        if (!res.ok) return showToast(res.error || 'No se pudo guardar', 'error');
+        state.adminUsers = res.users || [];
+        closeModal('modal-admin-user');
+        updateNavBadges();
+        renderAdminUsersTable();
+        showToast(mode === 'create' ? 'Usuario creado y aprobado' : 'Usuario actualizado', 'success');
+      } catch (err) {
+        showToast('Error al guardar usuario: ' + err.message, 'error');
+      }
+    };
+
+    window.adminUserAction = async function(operation, targetEmail) {
+      if (operation === 'delete' && !confirm(`¿Eliminar definitivamente la cuenta ${targetEmail}?`)) return;
+      try {
+        const res = await postToAppsScript({
+          action: 'manageUser',
+          operation,
+          adminEmail: state.currentUser.email,
+          adminPasswordHash: state.authHash,
+          targetEmail
+        });
+        if (!res.ok) return showToast(res.error || 'Error en la operación', 'error');
+        state.adminUsers = res.users || [];
+        updateNavBadges();
+        renderAdminUsersTable();
+        const msgs = { approve: 'Usuario aprobado', block: 'Usuario bloqueado', delete: 'Usuario eliminado' };
+        showToast(msgs[operation] || 'Actualizado', 'success');
+      } catch (err) {
+        showToast('Error: ' + err.message, 'error');
+      }
     };
 
     // ==================== NAVEGACIÓN ====================
     window.switchMainTab = function(tab) {
-      ['dashboard', 'nueva', 'planes', 'responsables', 'sheets'].forEach(t => {
-        document.getElementById('view-' + t).classList.toggle('hidden', t !== tab);
+      const tabs = ['dashboard', 'nueva', 'planes', 'responsables', 'sheets', 'usuarios'];
+      if (tab === 'usuarios' && !isAdminUser()) tab = 'dashboard';
+      tabs.forEach(t => {
+        const viewEl = document.getElementById('view-' + t);
+        if (viewEl) viewEl.classList.toggle('hidden', t !== tab);
         const dBtn = document.getElementById('nav-btn-' + t);
         const mBtn = document.getElementById('mob-nav-' + t);
-        if (dBtn) dBtn.className = t === tab
+        const hiddenAdmin = (t === 'usuarios' && !isAdminUser()) ? ' hidden' : '';
+        if (dBtn) dBtn.className = (t === tab
           ? 'nav-tab-btn px-3 py-2 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 bg-[#DC2626] text-white shadow'
-          : 'nav-tab-btn px-3 py-2 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 text-slate-300 hover:text-white hover:bg-slate-700';
-        if (mBtn) mBtn.className = t === tab
+          : 'nav-tab-btn px-3 py-2 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 text-slate-300 hover:text-white hover:bg-slate-700') + hiddenAdmin;
+        if (mBtn) mBtn.className = (t === tab
           ? 'mob-tab-btn px-3 py-2 rounded-lg text-xs font-semibold whitespace-nowrap bg-[#DC2626] text-white'
-          : 'mob-tab-btn px-3 py-2 rounded-lg text-xs font-semibold whitespace-nowrap bg-slate-800 text-slate-300';
+          : 'mob-tab-btn px-3 py-2 rounded-lg text-xs font-semibold whitespace-nowrap bg-slate-800 text-slate-300') + hiddenAdmin;
       });
       if (tab === 'dashboard') { populateDashboardFilterOptions(); renderDashboard(); }
       else if (tab === 'planes') { populatePlansFilterOptions(); renderPlansView(); }
       else if (tab === 'responsables') renderResponsablesView();
       else if (tab === 'sheets') populateSheetsConfigUI();
+      else if (tab === 'usuarios') loadAdminUsers(false);
     };
 
-    // ==================== RESPONSABLES ====================
+    // ==================== RESPONSABLES POR SUCURSAL Y ÁREA ====================
+    window.onRespBranchChange = function() {
+      // Guardar edición actual en memoria antes de cambiar de sucursal
+      captureVisibleResponsablesIntoState();
+      state.selectedRespBranch = document.getElementById('resp-branch-select').value;
+      renderResponsablesView();
+    };
+
+    function captureVisibleResponsablesIntoState() {
+      const branch = state.selectedRespBranch;
+      if (!branch) return;
+      ensureResponsablesBranch(branch);
+      AREA_NAMES.forEach((area, idx) => {
+        const nEl = document.getElementById(`resp-name-${idx}`);
+        const eEl = document.getElementById(`resp-email-${idx}`);
+        const cEl = document.getElementById(`resp-cc-${idx}`);
+        if (nEl && eEl && cEl) {
+          setRespFor(branch, area, {
+            name: nEl.value.trim(),
+            email: eEl.value.trim(),
+            cc: cEl.value.trim()
+          });
+        }
+      });
+    }
+
     function renderResponsablesView() {
+      const sel = document.getElementById('resp-branch-select');
+      if (sel) {
+        sel.innerHTML = state.branches.map(b => `<option value="${escapeHtml(b)}">${escapeHtml(b)}</option>`).join('');
+        if (!state.branches.includes(state.selectedRespBranch)) state.selectedRespBranch = state.branches[0];
+        sel.value = state.selectedRespBranch;
+      }
+      const branch = state.selectedRespBranch || state.branches[0];
+      ensureResponsablesBranch(branch);
+
       document.getElementById('responsables-grid').innerHTML = AREA_NAMES.map((area, idx) => {
-        const r = state.responsables[area] || { name: '', email: '', cc: '' };
+        const r = getRespFor(branch, area);
         return `
           <div class="bg-white rounded-2xl border border-[#E2E8F0] p-4 shadow-sm space-y-2.5">
-            <h3 class="text-sm font-bold text-[#0F172A] flex items-center gap-2 border-b border-slate-100 pb-2">
-              <span class="w-6 h-6 rounded-lg bg-red-50 text-[#DC2626] text-xs font-extrabold flex items-center justify-center">${idx + 1}</span>${area}
+            <h3 class="text-sm font-bold text-[#0F172A] flex items-center justify-between border-b border-slate-100 pb-2">
+              <span class="flex items-center gap-2">
+                <span class="w-6 h-6 rounded-lg bg-red-50 text-[#DC2626] text-xs font-extrabold flex items-center justify-center">${idx + 1}</span>
+                ${escapeHtml(area)}
+              </span>
+              <span class="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-slate-100 text-slate-500">${escapeHtml(branch)}</span>
             </h3>
             <div>
               <label class="block text-[11px] font-semibold text-slate-500 mb-1">Nombre del Responsable</label>
-              <input id="resp-name-${idx}" type="text" value="${r.name || ''}" placeholder="Ej: Juan Pérez" class="w-full px-3 py-2 text-xs border border-[#E2E8F0] rounded-xl" />
+              <input id="resp-name-${idx}" type="text" value="${escapeHtml(r.name)}" placeholder="Ej: Facundo Gallardo" class="w-full px-3 py-2 text-xs border border-[#E2E8F0] rounded-xl" />
             </div>
             <div>
               <label class="block text-[11px] font-semibold text-slate-500 mb-1">Email Principal (separar con coma)</label>
-              <input id="resp-email-${idx}" type="text" value="${r.email || ''}" placeholder="responsable@autolux.com.ar" class="w-full px-3 py-2 text-xs border border-[#E2E8F0] rounded-xl" />
+              <input id="resp-email-${idx}" type="text" value="${escapeHtml(r.email)}" placeholder="responsable@autolux.com.ar" class="w-full px-3 py-2 text-xs border border-[#E2E8F0] rounded-xl" />
             </div>
             <div>
               <label class="block text-[11px] font-semibold text-slate-500 mb-1">CC (Opcional)</label>
-              <input id="resp-cc-${idx}" type="text" value="${r.cc || ''}" placeholder="gerencia@autolux.com.ar" class="w-full px-3 py-2 text-xs border border-[#E2E8F0] rounded-xl" />
+              <input id="resp-cc-${idx}" type="text" value="${escapeHtml(r.cc)}" placeholder="calidad@autolux.com.ar" class="w-full px-3 py-2 text-xs border border-[#E2E8F0] rounded-xl" />
             </div>
           </div>`;
       }).join('');
     }
 
     window.saveAllResponsables = async function() {
-      const list = [];
-      AREA_NAMES.forEach((area, idx) => {
-        const obj = {
-          area,
-          name: document.getElementById(`resp-name-${idx}`).value.trim(),
-          email: document.getElementById(`resp-email-${idx}`).value.trim(),
-          cc: document.getElementById(`resp-cc-${idx}`).value.trim()
-        };
-        state.responsables[area] = obj;
-        list.push(obj);
-        fbSaveDoc('audit_responsables', 'resp_' + idx, obj);
+      captureVisibleResponsablesIntoState();
+      const flatList = [];
+      Object.keys(state.responsables).forEach(branch => {
+        AREA_NAMES.forEach(area => {
+          const r = getRespFor(branch, area);
+          if (r.name || r.email || r.cc) flatList.push(r);
+        });
       });
       safeLSSet(LS_KEYS.RESP, state.responsables);
       onAuditAreaChange();
       if (state.sheetsCfg.scriptUrl) {
-        postToAppsScript({ action: 'saveResponsables', responsables: list }).catch(() => {});
+        try {
+          await postToAppsScript({ action: 'saveResponsables', responsables: flatList });
+          showToast(`Responsables y mails de ${state.selectedRespBranch} guardados en Google Sheets`, 'success');
+          return;
+        } catch {}
       }
-      showToast('Responsables y correos guardados', 'success');
+      showToast(`Responsables de ${state.selectedRespBranch} guardados`, 'success');
     };
 
     // ==================== NUEVA AUDITORÍA ====================
@@ -1821,19 +2573,30 @@ function doPost(e) {
       if (!name) return showToast('Escribí el nombre de la sucursal', 'warning');
       if (!state.branches.includes(name)) {
         state.branches.push(name);
+        ensureResponsablesBranch(name);
         safeLSSet(LS_KEYS.BRANCHES, state.branches);
+        safeLSSet(LS_KEYS.RESP, state.responsables);
         populateStaticSelectors();
         document.getElementById('audit-branch').value = name;
+        onAuditAreaChange();
         showToast(`Sucursal "${name}" agregada`, 'success');
       }
       closeModal('modal-branch');
     };
 
     window.onAuditAreaChange = function() {
-      const area = document.getElementById('audit-area').value;
+      const branch = document.getElementById('audit-branch')?.value || state.branches[0];
+      const area = document.getElementById('audit-area')?.value || AREA_NAMES[0];
+      const personnel = getPersonnelForBranchArea(branch, area);
       const dl = document.getElementById('area-personnel-datalist');
-      dl.innerHTML = (AREAS_DATA[area]?.personnel || []).map(p => `<option value="${p}"></option>`).join('');
-      const r = state.responsables[area] || {};
+      if (dl) dl.innerHTML = personnel.map(p => `<option value="${escapeHtml(p)}"></option>`).join('');
+      const hint = document.getElementById('audit-personnel-hint');
+      if (hint) {
+        hint.textContent = personnel.length
+          ? `Personal sugerido (${branch} · ${area}): ${personnel.length} cargado(s)`
+          : '';
+      }
+      const r = getRespFor(branch, area);
       document.getElementById('audit-resp-email').value = r.email || '';
       document.getElementById('audit-resp-cc').value = r.cc || '';
     };
@@ -1851,7 +2614,7 @@ function doPost(e) {
       if (!auditor || !date || !auditee) return showToast('Completá Auditor, Fecha y Auditado', 'error');
 
       if (respEmail || respCC) {
-        state.responsables[area] = { ...(state.responsables[area] || { area, name: '' }), email: respEmail, cc: respCC };
+        setRespFor(branch, area, { email: respEmail, cc: respCC });
         safeLSSet(LS_KEYS.RESP, state.responsables);
       }
 
@@ -2123,7 +2886,7 @@ function doPost(e) {
 
     // ==================== GENERAR PLANES DE ACCIÓN ====================
     function buildPlansForAudit(a) {
-      const resp = state.responsables[a.area] || {};
+      const resp = getRespFor(a.branch, a.area);
       const plans = [];
       if (a.isStockAudit) {
         (a.stockParts || []).forEach((p, i) => {
@@ -2132,7 +2895,8 @@ function doPost(e) {
               planId: `${a.id}_P${i+1}Q`, auditId: a.id, fecha: a.date, sucursal: a.branch, area: a.area, auditado: a.auditee,
               itemId: `Pieza #${i+1}`, criterio: `Diferencia Cantidad: ${p.code} ${p.name}`,
               observacion: `Fís: ${p.qtyPhys || '-'} vs Sist: ${p.qtySys || '-'}`,
-              causaRaiz: '', accionCorrectiva: '', responsable: resp.name || a.auditee, fechaCompromiso: '', estado: 'Pendiente', fechaCierre: '', evidencia: ''
+              causaRaiz: '', accionInmediata: '', accionCorrectiva: '', indicadorEficiencia: '', objetivoIndicador: '',
+              responsable: resp.name || a.auditee, fechaCompromiso: '', estado: 'Pendiente', fechaCierre: '', evidencia: ''
             });
           }
           if (p.scoreLoc === '0') {
@@ -2140,7 +2904,8 @@ function doPost(e) {
               planId: `${a.id}_P${i+1}L`, auditId: a.id, fecha: a.date, sucursal: a.branch, area: a.area, auditado: a.auditee,
               itemId: `Pieza #${i+1}`, criterio: `Diferencia Ubicación: ${p.code} ${p.name}`,
               observacion: `Fís: ${p.locPhys || '-'} vs Sist: ${p.locSys || '-'}`,
-              causaRaiz: '', accionCorrectiva: '', responsable: resp.name || a.auditee, fechaCompromiso: '', estado: 'Pendiente', fechaCierre: '', evidencia: ''
+              causaRaiz: '', accionInmediata: '', accionCorrectiva: '', indicadorEficiencia: '', objetivoIndicador: '',
+              responsable: resp.name || a.auditee, fechaCompromiso: '', estado: 'Pendiente', fechaCierre: '', evidencia: ''
             });
           }
         });
@@ -2149,7 +2914,8 @@ function doPost(e) {
           plans.push({
             planId: `${a.id}_ID${r.id}`, auditId: a.id, fecha: a.date, sucursal: a.branch, area: a.area, auditado: a.auditee,
             itemId: String(r.id), criterio: `${r.act} — ${r.preg}`, observacion: r.obs || 'No cumple',
-            causaRaiz: '', accionCorrectiva: '', responsable: resp.name || a.auditee, fechaCompromiso: '', estado: 'Pendiente', fechaCierre: '', evidencia: ''
+            causaRaiz: '', accionInmediata: '', accionCorrectiva: '', indicadorEficiencia: '', objetivoIndicador: '',
+            responsable: resp.name || a.auditee, fechaCompromiso: '', estado: 'Pendiente', fechaCierre: '', evidencia: ''
           });
         });
       }
@@ -2199,7 +2965,7 @@ function doPost(e) {
         }
         const detailItems = a.isStockAudit
           ? (a.stockParts || []).map((p, i) => ({ id: i+1, ref: p.code, criterio: p.name, estado: `C:${p.scoreQty||'-'} U:${p.scoreLoc||'-'}`, obs: p.obs || '' }))
-          : (a.responses || []).map(r => ({ id: r.id, ref: r.ref, criterio: r.preg, estado: r.score || '-', obs: r.obs || '' }));
+          : (a.responses || []).map(r => ({ id: r.id, ref: r.ref, act: r.act || r.ref, criterio: r.preg, estado: r.score || '-', obs: r.obs || '' }));
 
         try {
           const res = await postToAppsScript({
@@ -2268,7 +3034,7 @@ function doPost(e) {
       pdf.text(`${a.branch || 'Autolux'}  |  Área: ${a.area || '-'}  |  Control Interno Postventa`, 14, 20.5);
 
       // Metadatos 2 columnas
-      const resp = state.responsables[a.area] || {};
+      const resp = getRespFor(a.branch, a.area);
       const destList = [a.respEmail || resp.email || '', a.respCC || resp.cc || ''].map(s => s.trim()).filter(Boolean);
       const destinatarios = destList.length ? destList.join(', ') : 'Sin correos configurados';
 
@@ -2497,8 +3263,8 @@ function doPost(e) {
 
       const relPlans = state.plans.filter(p => p.auditId === a.id);
       const planRows = [
-        ["Plan_ID", "Item_ID", "Criterio", "Observacion", "Causa_Raiz", "Accion_Correctiva", "Responsable", "Fecha_Compromiso", "Estado", "Fecha_Cierre", "Evidencia"],
-        ...relPlans.map(p => [p.planId, p.itemId, p.criterio, p.observacion, p.causaRaiz, p.accionCorrectiva, p.responsable, p.fechaCompromiso, p.estado, p.fechaCierre, p.evidencia])
+        ["Plan_ID", "Item_ID", "Criterio", "Observacion", "Causa_Raiz", "Accion_Inmediata", "Accion_Correctiva", "Indicador_Eficiencia", "Objetivo_Indicador", "Responsable", "Fecha_Compromiso", "Estado", "Fecha_Cierre", "Evidencia"],
+        ...relPlans.map(p => [p.planId, p.itemId, p.criterio, p.observacion, p.causaRaiz, p.accionInmediata || '', p.accionCorrectiva, p.indicadorEficiencia || '', p.objetivoIndicador || '', p.responsable, p.fechaCompromiso, p.estado, p.fechaCierre, p.evidencia])
       ];
       XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(planRows), "Planes de Accion");
 
@@ -2601,64 +3367,153 @@ function doPost(e) {
       }
     };
 
-    window.syncFromGoogleSheets = async function() {
-      if (!state.sheetsCfg.scriptUrl) return showToast('Configurá tu URL de Apps Script en "Sheets & Mail"', 'warning');
-      showToast('Sincronizando planes de acción desde Google Sheets...', 'info');
+    window.syncFromGoogleSheets = async function(silent = false) {
+      if (!state.sheetsCfg.scriptUrl) {
+        if (!silent) showToast('Configurá tu URL de Apps Script en "Sheets & Mail"', 'warning');
+        return;
+      }
+      if (!silent) showToast('Sincronizando auditorías, planes y responsables desde Google Sheets...', 'info');
       try {
         const res = await fetch(`${state.sheetsCfg.scriptUrl}?action=getAll`);
         const json = await res.json();
         if (!json.ok) throw new Error(json.error || 'Error en getAll');
 
-        // Fusionar Planes de Acción traídos de Sheets
-        const map = new Map(state.plans.map(p => [p.planId, p]));
-        (json.planes || []).forEach(row => {
+        if (json.sheetUrl && !state.sheetsCfg.sheetUrl) {
+          state.sheetsCfg.sheetUrl = json.sheetUrl;
+          safeLSSet(LS_KEYS.SHEETS, state.sheetsCfg);
+          populateSheetsConfigUI();
+        }
+
+        // 1. Reconstruir y fusionar Auditorías + Detalle_Items (sitio 100% compartido)
+        const remoteAuds = json.auditorias || json.audits || [];
+        const remoteDets = json.detalles || json.details || [];
+        const existingAudMap = new Map(state.audits.map(a => [String(a.id), a]));
+        const mergedAudMap = new Map();
+
+        // Conservar auditorías de ejemplo o locales que aún no existan en Sheets
+        state.audits.forEach(a => { mergedAudMap.set(String(a.id), a); });
+
+        remoteAuds.forEach(row => {
+          const id = String(row.Audit_ID || '').trim();
+          if (!id) return;
+          const prev = existingAudMap.get(id) || {};
+          const branch = String(row.Sucursal || prev.branch || '').trim();
+          const area = String(row.Area || prev.area || '').trim();
+          const dets = remoteDets.filter(d => String(d.Audit_ID || '').trim() === id);
+
+          const pass = Number(row.Cumple_1 ?? row.Cumplidos ?? prev.metrics?.pass ?? 0) || 0;
+          const fail = Number(row.Desvios_0 ?? row.Desvios ?? prev.metrics?.fail ?? 0) || 0;
+          const na = Number(row.No_Aplica ?? row.NA ?? prev.metrics?.na ?? 0) || 0;
+          const evaluated = Number(row.Evaluables ?? (pass + fail)) || (pass + fail);
+          const rawPct = row.Porcentaje_Cumplimiento ?? row.Porcentaje ?? prev.metrics?.percent ?? 0;
+          const pct = Number(parseFloat(String(rawPct).replace('%', '').replace(',', '.')) || (evaluated > 0 ? (pass / evaluated) * 100 : 0));
+
+          const isStock = area === 'Control Repuesto (Stock y Ubicación)' && Array.isArray(prev.stockParts) && prev.stockParts.length > 0;
+          const mappedResponses = dets.length
+            ? dets.map(d => {
+                const rawScore = String(d.Resultado ?? d.Estado ?? '').trim();
+                const score = rawScore === 'N/A' ? 'NA' : rawScore;
+                return {
+                  id: d.Item_ID,
+                  ref: String(d.Referencia || ''),
+                  act: String(d.Actividad || d.Referencia || ''),
+                  preg: String(d.Criterio || ''),
+                  score,
+                  obs: String(d.Observacion || '')
+                };
+              })
+            : (prev.responses || []);
+
+          if (branch && !state.branches.includes(branch)) state.branches.push(branch);
+
+          mergedAudMap.set(id, {
+            ...prev,
+            id,
+            date: String(row.Fecha || prev.date || ''),
+            branch,
+            area,
+            auditee: String(row.Auditado || prev.auditee || ''),
+            auditor: String(row.Auditor || prev.auditor || ''),
+            ref: String(row.OR_Referencia ?? row.OR_Ref ?? prev.ref ?? 'N/A'),
+            generalObs: String(row.Observacion_General ?? row.Obs_General ?? prev.generalObs ?? ''),
+            respEmail: String(row.Email_Responsable ?? row.Destinatarios ?? prev.respEmail ?? ''),
+            respCC: String(row.Email_CC ?? prev.respCC ?? ''),
+            isStockAudit: isStock,
+            responses: isStock ? [] : mappedResponses,
+            stockParts: isStock ? prev.stockParts : (prev.stockParts || []),
+            photos: prev.photos || [],
+            metrics: { total: evaluated + na, answered: evaluated + na, pass, fail, na, evaluated, percent: Number(pct.toFixed(1)) }
+          });
+        });
+
+        state.audits = Array.from(mergedAudMap.values()).sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+        safeLSSet(LS_KEYS.AUDITS, state.audits);
+
+        // 2. Fusionar Planes de Acción (bidireccional con los 3 campos nuevos)
+        const remotePlans = json.planes || json.plans || [];
+        const planMap = new Map(state.plans.map(p => [String(p.planId), p]));
+        remotePlans.forEach(row => {
           const pid = String(row.Plan_ID || '').trim();
           if (!pid) return;
-          map.set(pid, {
+          const suc = String(row.Sucursal || '').trim();
+          if (suc && !state.branches.includes(suc)) state.branches.push(suc);
+          planMap.set(pid, {
             planId: pid,
             auditId: String(row.Audit_ID || ''),
             fecha: String(row.Fecha || ''),
-            sucursal: String(row.Sucursal || ''),
+            sucursal: suc,
             area: String(row.Area || ''),
             auditado: String(row.Auditado || ''),
             itemId: String(row.Item_ID || ''),
             criterio: String(row.Criterio || ''),
             observacion: String(row.Observacion || ''),
             causaRaiz: String(row.Causa_Raiz || ''),
+            accionInmediata: String(row.Accion_Inmediata || ''),
             accionCorrectiva: String(row.Accion_Correctiva || ''),
+            indicadorEficiencia: String(row.Indicador_Eficiencia || ''),
+            objetivoIndicador: String(row.Objetivo_Indicador || ''),
             responsable: String(row.Responsable || ''),
             fechaCompromiso: String(row.Fecha_Compromiso || ''),
-            estado: String(row.Estado_Plan || 'Pendiente'),
+            estado: String(row.Estado_Plan || row.Estado || 'Pendiente'),
             fechaCierre: String(row.Fecha_Cierre || ''),
-            evidencia: String(row.Evidencia || '')
+            evidencia: String(row.Evidencia || ''),
+            ultimaActualizacion: String(row.Ultima_Actualizacion || '')
           });
         });
-        state.plans = Array.from(map.values());
+        state.plans = Array.from(planMap.values()).sort((a, b) => String(b.fecha || '').localeCompare(String(a.fecha || '')));
         safeLSSet(LS_KEYS.PLANS, state.plans);
 
-        // Si Sheets trae Detalle_Items, complementar observaciones faltantes sin pisar locales
-        if (Array.isArray(json.detalles) && json.detalles.length) {
-          let changedAudits = false;
-          state.audits.forEach(a => {
-            if (a.isStockAudit || !Array.isArray(a.responses)) return;
-            const dets = json.detalles.filter(d => String(d.Audit_ID) === String(a.id));
-            dets.forEach(d => {
-              const r = a.responses.find(item => String(item.id) === String(d.Item_ID));
-              if (r && !String(r.obs || '').trim() && String(d.Observacion || '').trim()) {
-                r.obs = String(d.Observacion).trim();
-                changedAudits = true;
-              }
+        // 3. Fusionar Responsables por Sucursal y Área
+        const remoteResps = json.responsables || [];
+        if (Array.isArray(remoteResps) && remoteResps.length) {
+          remoteResps.forEach(r => {
+            const area = String(r.Area || '').trim();
+            if (!area || !AREA_NAMES.includes(area)) return;
+            const branch = String(r.Sucursal || 'Autolux Salta').trim();
+            if (branch && !state.branches.includes(branch)) state.branches.push(branch);
+            setRespFor(branch, area, {
+              name: String(r.Nombre || '').trim(),
+              email: String(r.Email || '').trim(),
+              cc: String(r.CC || '').trim()
             });
           });
-          if (changedAudits) safeLSSet(LS_KEYS.AUDITS, state.audits);
+          safeLSSet(LS_KEYS.RESP, state.responsables);
         }
 
+        safeLSSet(LS_KEYS.BRANCHES, state.branches);
+        populateStaticSelectors();
+        populateDashboardFilterOptions();
+        populatePlansFilterOptions();
         updateNavBadges();
         renderDashboard();
         renderPlansView();
-        showToast(`Sincronización completa (${state.plans.length} planes actualizados)`, 'success');
+        renderResponsablesView();
+
+        if (!silent) {
+          showToast(`Sincronización completa: ${state.audits.length} auditoría(s) y ${state.plans.length} plan(es)`, 'success');
+        }
       } catch (err) {
-        showToast('Error al sincronizar: ' + err.message, 'error');
+        if (!silent) showToast('Error al sincronizar: ' + err.message, 'error');
       }
     };
 
@@ -2668,7 +3523,7 @@ function doPost(e) {
       if (!a) return;
       state.mailAuditId = auditId;
       const m = a.metrics || calculateAuditMetrics(a);
-      const resp = state.responsables[a.area] || {};
+      const resp = getRespFor(a.branch, a.area);
 
       document.getElementById('mail-to').value = a.respEmail || resp.email || '';
       document.getElementById('mail-cc').value = a.respCC || resp.cc || '';
@@ -2771,8 +3626,8 @@ function doPost(e) {
       const aSel = document.getElementById('pl-filter-area');
       const cb = bSel.value, ca = aSel.value;
       const branches = Array.from(new Set([...state.branches, ...state.plans.map(p => p.sucursal).filter(Boolean)])).sort();
-      bSel.innerHTML = `<option value="">Todas las sucursales</option>` + branches.map(b => `<option value="${b}">${b}</option>`).join('');
-      aSel.innerHTML = `<option value="">Todas las áreas</option>` + AREA_NAMES.map(a => `<option value="${a}">${a}</option>`).join('');
+      bSel.innerHTML = `<option value="">Todas las sucursales</option>` + branches.map(b => `<option value="${escapeHtml(b)}">${escapeHtml(b)}</option>`).join('');
+      aSel.innerHTML = `<option value="">Todas las áreas</option>` + AREA_NAMES.map(a => `<option value="${escapeHtml(a)}">${escapeHtml(a)}</option>`).join('');
       bSel.value = cb; aSel.value = ca;
     }
 
@@ -2788,7 +3643,7 @@ function doPost(e) {
         if (fs === 'Vencido') { if (!isPlanOverdue(p)) return false; }
         else if (fs && p.estado !== fs) return false;
         if (q) {
-          const hay = `${p.planId} ${p.criterio} ${p.auditado} ${p.responsable} ${p.observacion} ${p.accionCorrectiva}`.toLowerCase();
+          const hay = `${p.planId} ${p.criterio} ${p.auditado} ${p.responsable} ${p.observacion} ${p.causaRaiz} ${p.accionInmediata || ''} ${p.accionCorrectiva} ${p.indicadorEficiencia || ''} ${p.objetivoIndicador || ''}`.toLowerCase();
           if (!hay.includes(q)) return false;
         }
         return true;
@@ -2809,7 +3664,7 @@ function doPost(e) {
 
       const tbody = document.getElementById('plans-table-body');
       if (!filtered.length) {
-        tbody.innerHTML = `<tr><td colspan="10" class="px-4 py-10 text-center text-slate-400">No hay planes de acción para los filtros seleccionados.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="11" class="px-4 py-10 text-center text-slate-400">No hay planes de acción para los filtros seleccionados.</td></tr>`;
         return;
       }
 
@@ -2826,23 +3681,28 @@ function doPost(e) {
 
         return `
           <tr class="hover:bg-slate-50">
-            <td class="px-3 py-3 font-mono text-[11px] text-slate-500">${p.planId}</td>
+            <td class="px-3 py-3 font-mono text-[11px] text-slate-500">${escapeHtml(p.planId)}</td>
             <td class="px-3 py-3 whitespace-nowrap">${formatDateDDMMYYYY(p.fecha)}</td>
-            <td class="px-3 py-3"><div class="font-bold text-[#0F172A]">${p.area}</div><div class="text-[11px] text-slate-400">${p.sucursal}</div></td>
-            <td class="px-3 py-3">${p.auditado}</td>
-            <td class="px-3 py-3 max-w-xs"><span class="font-bold">Ítem ${p.itemId}:</span> ${p.criterio}</td>
-            <td class="px-3 py-3 text-slate-600">${p.observacion || '—'}</td>
-            <td class="px-3 py-3 max-w-xs">
-              <div><b>Causa:</b> ${p.causaRaiz || '<span class="text-slate-400">Sin cargar</span>'}</div>
-              <div><b>Acción:</b> ${p.accionCorrectiva || '<span class="text-slate-400">Sin cargar</span>'}</div>
+            <td class="px-3 py-3"><div class="font-bold text-[#0F172A]">${escapeHtml(p.area)}</div><div class="text-[11px] text-slate-400">${escapeHtml(p.sucursal)}</div></td>
+            <td class="px-3 py-3">${escapeHtml(p.auditado)}</td>
+            <td class="px-3 py-3 max-w-xs"><span class="font-bold">Ítem ${escapeHtml(p.itemId)}:</span> ${escapeHtml(p.criterio)}</td>
+            <td class="px-3 py-3 text-slate-600">${escapeHtml(p.observacion || '—')}</td>
+            <td class="px-3 py-3 max-w-xs space-y-0.5">
+              <div><b>Causa:</b> ${p.causaRaiz ? escapeHtml(p.causaRaiz) : '<span class="text-slate-400">Sin cargar</span>'}</div>
+              <div><b>Inmediata:</b> ${p.accionInmediata ? escapeHtml(p.accionInmediata) : '<span class="text-slate-400">Sin cargar</span>'}</div>
+              <div><b>Correctiva:</b> ${p.accionCorrectiva ? escapeHtml(p.accionCorrectiva) : '<span class="text-slate-400">Sin cargar</span>'}</div>
+            </td>
+            <td class="px-3 py-3 max-w-[200px] space-y-0.5">
+              <div><b>Indicador:</b> ${p.indicadorEficiencia ? escapeHtml(p.indicadorEficiencia) : '<span class="text-slate-400">—</span>'}</div>
+              <div><b>Objetivo:</b> ${p.objetivoIndicador ? escapeHtml(p.objetivoIndicador) : '<span class="text-slate-400">—</span>'}</div>
             </td>
             <td class="px-3 py-3">
-              <div class="font-semibold">${p.responsable || '—'}</div>
+              <div class="font-semibold">${escapeHtml(p.responsable || '—')}</div>
               <div class="text-[11px] text-slate-500">Comp: ${p.fechaCompromiso ? formatDateDDMMYYYY(p.fechaCompromiso) : '—'}</div>
             </td>
-            <td class="px-3 py-3 text-center"><span class="px-2.5 py-1 rounded-full text-[10px] font-bold border ${badge}">${label}</span></td>
+            <td class="px-3 py-3 text-center"><span class="px-2.5 py-1 rounded-full text-[10px] font-bold border ${badge}">${escapeHtml(label)}</span></td>
             <td class="px-3 py-3 text-right">
-              <button onclick="openEditPlanModal('${p.planId}')" class="px-3 py-1.5 bg-[#0F172A] hover:bg-slate-800 text-white text-[11px] font-bold rounded-lg">
+              <button onclick="openEditPlanModal('${escapeHtml(p.planId)}')" class="px-3 py-1.5 bg-[#0F172A] hover:bg-slate-800 text-white text-[11px] font-bold rounded-lg">
                 <i class="fa-solid fa-pen-to-square mr-1"></i>Editar
               </button>
             </td>
@@ -2855,9 +3715,12 @@ function doPost(e) {
       if (!p) return;
       state.editingPlanId = planId;
       document.getElementById('ep-subtitle').textContent = `${p.planId} · ${p.area} (${p.sucursal})`;
-      document.getElementById('ep-finding-box').innerHTML = `<b>Ítem ${p.itemId}:</b> ${p.criterio}<br><span class="text-[#DC2626]">Obs: ${p.observacion || '—'}</span>`;
+      document.getElementById('ep-finding-box').innerHTML = `<b>Ítem ${escapeHtml(p.itemId)}:</b> ${escapeHtml(p.criterio)}<br><span class="text-[#DC2626]">Obs: ${escapeHtml(p.observacion || '—')}</span>`;
       document.getElementById('ep-causa').value = p.causaRaiz || '';
+      document.getElementById('ep-inmediata').value = p.accionInmediata || '';
       document.getElementById('ep-accion').value = p.accionCorrectiva || '';
+      document.getElementById('ep-indicador').value = p.indicadorEficiencia || '';
+      document.getElementById('ep-objetivo').value = p.objetivoIndicador || '';
       document.getElementById('ep-responsable').value = p.responsable || '';
       document.getElementById('ep-fecha-comp').value = p.fechaCompromiso || '';
       document.getElementById('ep-estado').value = p.estado || 'Pendiente';
@@ -2870,7 +3733,10 @@ function doPost(e) {
       const p = state.plans.find(x => x.planId === state.editingPlanId);
       if (!p) return;
       p.causaRaiz = document.getElementById('ep-causa').value.trim();
+      p.accionInmediata = document.getElementById('ep-inmediata').value.trim();
       p.accionCorrectiva = document.getElementById('ep-accion').value.trim();
+      p.indicadorEficiencia = document.getElementById('ep-indicador').value.trim();
+      p.objetivoIndicador = document.getElementById('ep-objetivo').value.trim();
       p.responsable = document.getElementById('ep-responsable').value.trim();
       p.fechaCompromiso = document.getElementById('ep-fecha-comp').value;
       p.estado = document.getElementById('ep-estado').value;
@@ -2885,8 +3751,9 @@ function doPost(e) {
 
       if (state.sheetsCfg.scriptUrl) {
         try {
-          await postToAppsScript({ action: 'updateActionPlan', plan: p });
-          showToast('Plan de Acción actualizado en Google Sheets', 'success');
+          const res = await postToAppsScript({ action: 'updateActionPlan', plan: p });
+          if (res.ok) showToast('Plan de Acción actualizado en Google Sheets', 'success');
+          else showToast('Guardado local; error en Sheets: ' + (res.error || ''), 'warning');
         } catch {
           showToast('Plan guardado localmente (sin conexión a Sheets)', 'warning');
         }
@@ -2897,8 +3764,8 @@ function doPost(e) {
 
     window.exportPlansExcel = function() {
       if (!state.plans.length) return showToast('No hay planes para exportar', 'warning');
-      const rows = [["Plan_ID", "Fecha", "Sucursal", "Area", "Auditado", "Item", "Criterio", "Observacion", "Causa_Raiz", "Accion_Correctiva", "Responsable", "Fecha_Compromiso", "Estado", "Fecha_Cierre", "Evidencia"]];
-      state.plans.forEach(p => rows.push([p.planId, p.fecha, p.sucursal, p.area, p.auditado, p.itemId, p.criterio, p.observacion, p.causaRaiz, p.accionCorrectiva, p.responsable, p.fechaCompromiso, p.estado, p.fechaCierre, p.evidencia]));
+      const rows = [["Plan_ID", "Fecha", "Sucursal", "Area", "Auditado", "Item", "Criterio", "Observacion", "Causa_Raiz", "Accion_Inmediata", "Accion_Correctiva", "Indicador_Eficiencia", "Objetivo_Indicador", "Responsable", "Fecha_Compromiso", "Estado", "Fecha_Cierre", "Evidencia"]];
+      state.plans.forEach(p => rows.push([p.planId, p.fecha, p.sucursal, p.area, p.auditado, p.itemId, p.criterio, p.observacion, p.causaRaiz, p.accionInmediata || '', p.accionCorrectiva, p.indicadorEficiencia || '', p.objetivoIndicador || '', p.responsable, p.fechaCompromiso, p.estado, p.fechaCierre, p.evidencia]));
       const wb = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(rows), "Planes_de_Accion");
       XLSX.writeFile(wb, `Planes_de_Accion_Autolux_${getTodayISO()}.xlsx`);
