@@ -291,6 +291,9 @@
             <button onclick="clearSampleData()" class="px-3 py-2 bg-white hover:bg-red-50 text-slate-600 hover:text-[#DC2626] border border-[#E2E8F0] rounded-xl text-xs font-semibold shadow-sm transition flex items-center gap-1.5">
               <i class="fa-solid fa-broom"></i> Limpiar Ejemplos
             </button>
+            <button onclick="openAreaPeriodReportModal('dashboard')" class="px-3.5 py-2 bg-[#0F172A] hover:bg-slate-800 text-white rounded-xl text-xs font-semibold shadow-sm transition flex items-center gap-1.5">
+              <i class="fa-solid fa-file-invoice text-[#DC2626]"></i> Reporte por Área / Período
+            </button>
             <button onclick="exportDashboardExcel()" class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-semibold shadow-sm transition flex items-center gap-1.5">
               <i class="fa-solid fa-file-excel"></i> Exportar Dashboard Excel
             </button>
@@ -670,6 +673,9 @@
             </button>
             <button onclick="openGoogleSheetUrl()" class="px-3.5 py-2 bg-white hover:bg-slate-50 text-slate-700 border border-[#E2E8F0] rounded-xl text-xs font-semibold shadow-sm transition flex items-center gap-1.5">
               <i class="fa-solid fa-up-right-from-square text-emerald-600"></i> Abrir Hoja
+            </button>
+            <button onclick="openAreaPeriodReportModal('planes')" class="px-3.5 py-2 bg-[#DC2626] hover:bg-[#B91C1C] text-white rounded-xl text-xs font-semibold shadow-sm transition flex items-center gap-1.5">
+              <i class="fa-solid fa-file-invoice"></i> Reporte por Área
             </button>
             <button onclick="exportPlansExcel()" class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-semibold shadow-sm transition flex items-center gap-1.5">
               <i class="fa-solid fa-file-excel"></i> Exportar Excel
@@ -1150,6 +1156,76 @@
     </div>
   </div>
 
+    <!-- Modal: Reporte Completo por Área y Período -->
+  <div id="modal-area-report" class="fixed inset-0 z-50 hidden bg-slate-900/60 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[92vh] flex flex-col shadow-2xl border border-[#E2E8F0] overflow-hidden">
+      <div class="bg-[#0F172A] px-6 py-4 flex items-center justify-between text-white shrink-0 border-b-2 border-[#DC2626]">
+        <div>
+          <h3 class="text-base font-bold flex items-center gap-2">
+            <i class="fa-solid fa-file-invoice text-[#DC2626]"></i> Reporte Completo por Área y Período
+          </h3>
+          <p class="text-xs text-slate-300 mt-0.5">Consolidá todas las auditorías realizadas en un sector durante el período seleccionado (PDF o Excel).</p>
+        </div>
+        <button onclick="closeModal('modal-area-report')" class="text-slate-300 hover:text-white text-lg"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+
+      <div class="p-6 space-y-4 text-xs overflow-y-auto">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block text-[11px] font-bold text-slate-600 uppercase mb-1">Período (Mes / Año)</label>
+            <select id="ar-period" onchange="updateAreaReportPreview()" class="w-full px-3 py-2.5 text-xs font-semibold text-[#0F172A] border border-[#E2E8F0] rounded-xl bg-white focus:border-[#DC2626] focus:outline-none"></select>
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-600 uppercase mb-1">Sucursal</label>
+            <select id="ar-branch" onchange="updateAreaReportPreview()" class="w-full px-3 py-2.5 text-xs border border-[#E2E8F0] rounded-xl bg-white focus:border-[#DC2626] focus:outline-none"></select>
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-600 uppercase mb-1">Área / Sector</label>
+            <select id="ar-area" onchange="updateAreaReportPreview()" class="w-full px-3 py-2.5 text-xs font-semibold text-[#0F172A] border border-[#E2E8F0] rounded-xl bg-white focus:border-[#DC2626] focus:outline-none"></select>
+          </div>
+        </div>
+
+        <!-- Vista previa en vivo -->
+        <div id="ar-preview" class="rounded-2xl border border-[#E2E8F0] bg-slate-50 p-4 space-y-3"></div>
+
+        <!-- Opciones de contenido -->
+        <div class="space-y-2">
+          <div class="text-[11px] font-bold text-slate-600 uppercase tracking-wider">Contenido a incluir en el reporte</div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <label class="flex items-start gap-2.5 p-2.5 rounded-xl bg-white border border-[#E2E8F0] cursor-pointer hover:border-slate-300 transition">
+              <input id="ar-inc-details" type="checkbox" checked class="mt-0.5 rounded border-slate-300 text-[#DC2626] focus:ring-[#DC2626]" />
+              <span><b class="text-[#0F172A] block">Detalle ítem por ítem</b><span class="text-[11px] text-slate-500">Tabla completa de cada auditoría del sector.</span></span>
+            </label>
+            <label class="flex items-start gap-2.5 p-2.5 rounded-xl bg-white border border-[#E2E8F0] cursor-pointer hover:border-slate-300 transition">
+              <input id="ar-inc-matrix" type="checkbox" checked class="mt-0.5 rounded border-slate-300 text-[#DC2626] focus:ring-[#DC2626]" />
+              <span><b class="text-[#0F172A] block">Desvíos recurrentes (0 pts)</b><span class="text-[11px] text-slate-500">Ranking de criterios incumplidos en el período.</span></span>
+            </label>
+            <label class="flex items-start gap-2.5 p-2.5 rounded-xl bg-white border border-[#E2E8F0] cursor-pointer hover:border-slate-300 transition">
+              <input id="ar-inc-plans" type="checkbox" checked class="mt-0.5 rounded border-slate-300 text-[#DC2626] focus:ring-[#DC2626]" />
+              <span><b class="text-[#0F172A] block">Planes de Acción del período</b><span class="text-[11px] text-slate-500">Causa raíz, acciones, responsable y estado.</span></span>
+            </label>
+            <label class="flex items-start gap-2.5 p-2.5 rounded-xl bg-white border border-[#E2E8F0] cursor-pointer hover:border-slate-300 transition">
+              <input id="ar-inc-photos" type="checkbox" checked class="mt-0.5 rounded border-slate-300 text-[#DC2626] focus:ring-[#DC2626]" />
+              <span><b class="text-[#0F172A] block">Evidencia fotográfica (PDF)</b><span class="text-[11px] text-slate-500">Anexo con las fotos cargadas en el navegador.</span></span>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <div class="px-6 py-4 bg-slate-50 border-t border-[#E2E8F0] flex flex-col sm:flex-row items-center justify-between gap-2.5 shrink-0">
+        <button onclick="closeModal('modal-area-report')" class="w-full sm:w-auto px-4 py-2.5 text-xs font-semibold text-slate-600 bg-slate-200 hover:bg-slate-300 rounded-xl transition">Cancelar</button>
+        <div class="flex flex-col sm:flex-row items-center gap-2 w-full sm:w-auto">
+          <button id="ar-btn-excel" onclick="downloadAreaPeriodReport('excel')" class="w-full sm:w-auto px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-40 disabled:cursor-not-allowed text-white font-bold text-xs rounded-xl shadow transition flex items-center justify-center gap-1.5">
+            <i class="fa-solid fa-file-excel"></i> Descargar Excel Completo
+          </button>
+          <button id="ar-btn-pdf" onclick="downloadAreaPeriodReport('pdf')" class="w-full sm:w-auto px-5 py-2.5 bg-[#DC2626] hover:bg-[#B91C1C] disabled:opacity-40 disabled:cursor-not-allowed text-white font-bold text-xs rounded-xl shadow transition flex items-center justify-center gap-1.5">
+            <i class="fa-solid fa-file-pdf"></i> Descargar PDF Completo
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- ==================== SCRIPT PRINCIPAL ==================== -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
@@ -1423,7 +1499,8 @@
     const DEFAULT_SHEETS_CFG = {
       sheetUrl: 'https://docs.google.com/spreadsheets/d/1Cqu2xxZQW-7do7E8HfCd_9beEjfxMTRH02tJsBnTlVs/edit',
       scriptUrl: 'https://script.google.com/macros/s/AKfycbxlwmvjgQwymtQtFDTZBuOyU5S-fE5t90jrB8zLecg40-0e_PsqzJ-Xi9PxrVsWKDFFng/exec',
-      autoEmail: false
+      autoEmail: false,
+      cfgVersion: 5
     };
 
     const BRANCH_PERSONNEL = {
@@ -2916,10 +2993,14 @@ function doPost(e) {
       DEFAULT_BRANCHES.forEach(b => { if (!state.branches.includes(b)) state.branches.push(b); });
 
       const savedCfg = safeLSGet(LS_KEYS.SHEETS, null) || {};
+      const hasStaleUrl = !savedCfg.scriptUrl
+        || Number(savedCfg.cfgVersion || 0) < DEFAULT_SHEETS_CFG.cfgVersion
+        || String(savedCfg.scriptUrl).includes('AKfycbymB1');
       state.sheetsCfg = {
         sheetUrl: savedCfg.sheetUrl || DEFAULT_SHEETS_CFG.sheetUrl,
-        scriptUrl: savedCfg.scriptUrl || DEFAULT_SHEETS_CFG.scriptUrl,
-        autoEmail: !!savedCfg.autoEmail
+        scriptUrl: hasStaleUrl ? DEFAULT_SHEETS_CFG.scriptUrl : savedCfg.scriptUrl,
+        autoEmail: !!savedCfg.autoEmail,
+        cfgVersion: DEFAULT_SHEETS_CFG.cfgVersion
       };
       safeLSSet(LS_KEYS.SHEETS, state.sheetsCfg);
 
@@ -2950,8 +3031,7 @@ function doPost(e) {
             if (!res.ok) {
               // Solo cerrar sesión si el servidor revoca explícitamente el acceso (bloqueo, clave cambiada o baja)
               localStorage.removeItem(LS_KEYS.SESSION);
-      try { sessionStorage.removeItem('autolux_active_tab'); } catch {}
-              sessionStorage.removeItem('autolux_active_tab');
+              try { sessionStorage.removeItem('autolux_active_tab'); } catch {}
               state.currentUser = null;
               state.authHash = '';
               document.getElementById('main-app').classList.add('hidden');
@@ -3190,6 +3270,7 @@ function doPost(e) {
 
     window.handleLogout = function() {
       localStorage.removeItem(LS_KEYS.SESSION);
+      try { sessionStorage.removeItem('autolux_active_tab'); } catch {}
       state.currentUser = null;
       state.authHash = '';
       state.adminUsers = [];
@@ -4434,7 +4515,8 @@ function doPost(e) {
       state.sheetsCfg = {
         sheetUrl: document.getElementById('cfg-sheet-url').value.trim(),
         scriptUrl: document.getElementById('cfg-script-url').value.trim(),
-        autoEmail: document.getElementById('cfg-auto-email').checked
+        autoEmail: document.getElementById('cfg-auto-email').checked,
+        cfgVersion: DEFAULT_SHEETS_CFG.cfgVersion
       };
       safeLSSet(LS_KEYS.SHEETS, state.sheetsCfg);
       await fbSaveDoc('audit_config', 'sheets', state.sheetsCfg);
@@ -5279,6 +5361,1094 @@ function doPost(e) {
       safeLSSet(LS_KEYS.PLANS, state.plans);
       updateNavBadges(); populateDashboardFilterOptions(); renderDashboard();
       showToast('Datos de ejemplo eliminados', 'info');
+    };
+
+        // ==================== REPORTE COMPLETO POR ÁREA Y PERÍODO (PDF + EXCEL) ====================
+    function slugFilePart(str) {
+      return String(str || '')
+        .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^a-zA-Z0-9]+/g, '_')
+        .replace(/^_+|_+$/g, '') || 'General';
+    }
+
+    function getAvailableReportPeriods() {
+      const set = new Set();
+      (state.audits || []).forEach(a => {
+        const p = extractMonthPeriod(a.date);
+        if (p && p !== 'SIN-PERIODO') set.add(p);
+      });
+      (state.plans || []).forEach(pl => {
+        const p = extractMonthPeriod(pl.fecha, pl.periodo);
+        if (p && p !== 'SIN-PERIODO') set.add(p);
+      });
+      return Array.from(set).sort().reverse();
+    }
+
+    function getAvailableReportAreas() {
+      const extras = Array.from(new Set((state.audits || []).map(a => String(a.area || '').trim()).filter(Boolean)))
+        .filter(a => !AREA_NAMES.includes(a))
+        .sort();
+      return [...AREA_NAMES, ...extras];
+    }
+
+    function getAreaPeriodSelection() {
+      const period = document.getElementById('ar-period')?.value || '';
+      const branch = document.getElementById('ar-branch')?.value || '';
+      const areaSel = document.getElementById('ar-area')?.value || '__ALL__';
+      return { period, branch, areaSel };
+    }
+
+    function getAreaPeriodAudits(period, branch, areaSel) {
+      return (state.audits || [])
+        .filter(a => {
+          if (period && extractMonthPeriod(a.date) !== period) return false;
+          if (branch && a.branch !== branch) return false;
+          if (areaSel && areaSel !== '__ALL__' && a.area !== areaSel) return false;
+          return true;
+        })
+        .sort((a, b) => {
+          const cmpA = String(a.area || '').localeCompare(String(b.area || ''));
+          if (areaSel === '__ALL__' && cmpA !== 0) return cmpA;
+          const cmpD = String(a.date || '').localeCompare(String(b.date || ''));
+          if (cmpD !== 0) return cmpD;
+          return String(a.auditee || '').localeCompare(String(b.auditee || ''));
+        });
+    }
+
+    function getAreaPeriodPlans(period, branch, areaSel, auditsSubset) {
+      const auditIdSet = new Set((auditsSubset || []).map(a => String(a.id)));
+      const targetAreas = new Set((auditsSubset || []).map(a => a.area));
+      if (areaSel && areaSel !== '__ALL__') targetAreas.add(areaSel);
+
+      return (state.plans || [])
+        .filter(p => {
+          const pPeriod = extractMonthPeriod(p.fecha, p.periodo);
+          const sameAudit = planBelongsToAuditSet(p, auditIdSet);
+          if (sameAudit) {
+            if (areaSel && areaSel !== '__ALL__' && p.area !== areaSel) return false;
+            return true;
+          }
+          if (branch && p.sucursal !== branch) return false;
+          if (period && pPeriod !== period) return false;
+          if (areaSel && areaSel !== '__ALL__') return p.area === areaSel;
+          return targetAreas.size === 0 ? true : targetAreas.has(p.area);
+        })
+        .sort((a, b) => {
+          const cmpA = String(a.area || '').localeCompare(String(b.area || ''));
+          if (cmpA !== 0) return cmpA;
+          const nA = parseInt(a.itemId, 10), nB = parseInt(b.itemId, 10);
+          if (!isNaN(nA) && !isNaN(nB)) return nA - nB;
+          return String(a.itemId || '').localeCompare(String(b.itemId || ''));
+        });
+    }
+
+    function getNormalizedAuditItems(a) {
+      if (a.isStockAudit && Array.isArray(a.stockParts) && a.stockParts.length > 0) {
+        return a.stockParts.map((p, i) => ({
+          id: `#${i + 1}`,
+          ref: p.code || '—',
+          act: p.name || 'Pieza Stock',
+          preg: `Cant. Fís/Sist: ${p.qtyPhys || '-'}/${p.qtySys || '-'} | Ubic. Fís/Sist: ${p.locPhys || '-'}/${p.locSys || '-'}`,
+          score: `C:${p.scoreQty === 'NA' ? 'N/A' : (p.scoreQty || '-')}  U:${p.scoreLoc === 'NA' ? 'N/A' : (p.scoreLoc || '-')}`,
+          obs: String(p.obs || '').trim()
+        }));
+      }
+      return (a.responses || []).map(r => {
+        const resolved = resolveCriterionInfo(a.area, r.id, r.preg || '', r.ref || '');
+        const rawScore = String(r.score ?? '').trim();
+        const score = (rawScore === 'NA' || rawScore === 'N/A') ? 'N/A' : (rawScore || '—');
+        return {
+          id: String(r.id ?? ''),
+          ref: resolved.referencia || r.ref || '—',
+          act: r.act || resolved.referencia || '—',
+          preg: r.preg || resolved.criterio || '—',
+          score,
+          obs: String(r.obs || r.observacion || r.observation || '').trim()
+        };
+      });
+    }
+
+    function buildRecurringDeviations(auditsList) {
+      const map = new Map();
+      const pushFinding = (a, key, itemId, ref, criterio, obs) => {
+        const fullKey = `${slugKey(a.area)}|${key}`;
+        const obsClean = String(obs || '').trim() || 'No cumple';
+        const line = `${a.auditee || 'Sin nombre'} (${shortDateDM(a.date)}): ${obsClean}`;
+        if (!map.has(fullKey)) {
+          map.set(fullKey, {
+            area: a.area,
+            itemId: String(itemId || ''),
+            ref: String(ref || ''),
+            criterio: String(criterio || 'Sin descripción'),
+            count: 1,
+            auditees: new Set([a.auditee || 'Sin nombre']),
+            obsList: [line]
+          });
+        } else {
+          const entry = map.get(fullKey);
+          entry.count++;
+          entry.auditees.add(a.auditee || 'Sin nombre');
+          if (!entry.obsList.includes(line)) entry.obsList.push(line);
+        }
+      };
+
+      (auditsList || []).forEach(a => {
+        if (a.isStockAudit && Array.isArray(a.stockParts) && a.stockParts.length > 0) {
+          a.stockParts.forEach((p, i) => {
+            if (p.scoreQty === '0') {
+              pushFinding(
+                a,
+                `STOCK_QTY_${slugKey(p.code || p.name || i)}`,
+                `Pieza #${i + 1}`,
+                p.code || 'Stock',
+                `Diferencia Cantidad: ${p.code || ''} ${p.name || ''}`.trim(),
+                `Fís: ${p.qtyPhys || '-'} vs Sist: ${p.qtySys || '-'}${p.obs ? ' — ' + p.obs : ''}`
+              );
+            }
+            if (p.scoreLoc === '0') {
+              pushFinding(
+                a,
+                `STOCK_LOC_${slugKey(p.code || p.name || i)}`,
+                `Pieza #${i + 1}`,
+                p.code || 'Stock',
+                `Diferencia Ubicación: ${p.code || ''} ${p.name || ''}`.trim(),
+                `Fís: ${p.locPhys || '-'} vs Sist: ${p.locSys || '-'}${p.obs ? ' — ' + p.obs : ''}`
+              );
+            }
+          });
+        } else {
+          (a.responses || []).forEach(r => {
+            const rawScore = String(r.score ?? '').trim();
+            const isZero = rawScore === '0';
+            const isStockQtyZero = /C:\s*0\b/i.test(rawScore);
+            const isStockLocZero = /U:\s*0\b/i.test(rawScore);
+            if (!isZero && !isStockQtyZero && !isStockLocZero) return;
+            const resolved = resolveCriterionInfo(a.area, r.id, r.preg || '', r.ref || '');
+            const critBase = resolved.criterio || `${r.act ? r.act + ' — ' : ''}${r.preg || ''}`.trim() || `Ítem ${r.id}`;
+            if (isZero) {
+              pushFinding(a, `ID_${slugKey(r.id || critBase)}`, String(r.id), resolved.referencia || r.ref, critBase, r.obs || 'No cumple');
+            } else {
+              if (isStockQtyZero) pushFinding(a, `STOCK_QTY_${slugKey(r.ref || critBase)}`, String(r.id), resolved.referencia || r.ref, `Diferencia Cantidad: ${critBase}`, r.obs || 'No cumple');
+              if (isStockLocZero) pushFinding(a, `STOCK_LOC_${slugKey(r.ref || critBase)}`, String(r.id), resolved.referencia || r.ref, `Diferencia Ubicación: ${critBase}`, r.obs || 'No cumple');
+            }
+          });
+        }
+      });
+
+      return Array.from(map.values())
+        .map(x => ({
+          area: x.area,
+          itemId: x.itemId,
+          ref: x.ref,
+          criterio: x.criterio,
+          count: x.count,
+          auditees: Array.from(x.auditees).join(', '),
+          obsText: x.obsList.join('\n')
+        }))
+        .sort((a, b) => {
+          if (b.count !== a.count) return b.count - a.count;
+          const cmpA = String(a.area || '').localeCompare(String(b.area || ''));
+          if (cmpA !== 0) return cmpA;
+          const nA = parseInt(a.itemId, 10), nB = parseInt(b.itemId, 10);
+          if (!isNaN(nA) && !isNaN(nB)) return nA - nB;
+          return String(a.itemId || '').localeCompare(String(b.itemId || ''));
+        });
+    }
+
+    function computeGroupAggregate(auditsList) {
+      let sumPct = 0, pass = 0, fail = 0, na = 0, evaluated = 0, inMeta = 0, photos = 0;
+      const auditeeSet = new Set();
+      (auditsList || []).forEach(a => {
+        const m = a.metrics || calculateAuditMetrics(a);
+        sumPct += (m.percent || 0);
+        pass += (m.pass || 0);
+        fail += (m.fail || 0);
+        na += (m.na || 0);
+        evaluated += (m.evaluated || 0);
+        if ((m.percent || 0) >= 90) inMeta++;
+        photos += (a.photos || []).length;
+        if (a.auditee) auditeeSet.add(a.auditee);
+      });
+      const count = (auditsList || []).length;
+      const avgPct = count ? Number((sumPct / count).toFixed(1)) : 0;
+      return { count, avgPct, pass, fail, na, evaluated, inMeta, photos, uniqueAuditees: auditeeSet.size };
+    }
+
+    window.openAreaPeriodReportModal = function(source = 'dashboard') {
+      const periods = getAvailableReportPeriods();
+      const branches = Array.from(new Set([...state.branches, ...(state.audits || []).map(a => a.branch).filter(Boolean)])).sort();
+
+      let prefPeriod = periods[0] || '';
+      let prefBranch = '';
+      let prefArea = '__ALL__';
+
+      if (source === 'planes') {
+        const pVal = document.getElementById('pl-filter-period')?.value || '';
+        const bVal = document.getElementById('pl-filter-branch')?.value || '';
+        const aVal = document.getElementById('pl-filter-area')?.value || '';
+        if (pVal) prefPeriod = pVal;
+        if (bVal) prefBranch = bVal;
+        if (aVal) prefArea = aVal;
+      } else {
+        const fromVal = document.getElementById('filter-date-from')?.value || '';
+        const bVal = document.getElementById('filter-branch')?.value || '';
+        const aVal = document.getElementById('filter-area')?.value || '';
+        if (fromVal) {
+          const derived = extractMonthPeriod(fromVal);
+          if (periods.includes(derived)) prefPeriod = derived;
+        }
+        if (bVal) prefBranch = bVal;
+        if (aVal) prefArea = aVal;
+      }
+
+      const pSel = document.getElementById('ar-period');
+      pSel.innerHTML = periods.map(ym => `<option value="${escapeHtml(ym)}">${escapeHtml(formatMonthPeriod(ym))} (${escapeHtml(ym)})</option>`).join('') +
+        `<option value="">Todos los períodos (Histórico)</option>`;
+      pSel.value = periods.includes(prefPeriod) ? prefPeriod : '';
+
+      const bSel = document.getElementById('ar-branch');
+      bSel.innerHTML = `<option value="">Todas las sucursales</option>` + branches.map(b => `<option value="${escapeHtml(b)}">${escapeHtml(b)}</option>`).join('');
+      bSel.value = branches.includes(prefBranch) ? prefBranch : '';
+
+      const aSel = document.getElementById('ar-area');
+      const areas = getAvailableReportAreas();
+      aSel.innerHTML = `<option value="__ALL__">Todas las áreas</option>` + areas.map(a => `<option value="${escapeHtml(a)}">${escapeHtml(a)}</option>`).join('');
+      aSel.value = areas.includes(prefArea) ? prefArea : '__ALL__';
+
+      updateAreaReportPreview();
+      document.getElementById('modal-area-report').classList.remove('hidden');
+    };
+
+    window.updateAreaReportPreview = function() {
+      const pSel = document.getElementById('ar-period');
+      const bSel = document.getElementById('ar-branch');
+      const aSel = document.getElementById('ar-area');
+      const period = pSel?.value || '';
+      const branch = bSel?.value || '';
+      const currentArea = aSel?.value || '__ALL__';
+
+      const allMatchingPB = getAreaPeriodAudits(period, branch, '__ALL__');
+      const countByArea = {};
+      allMatchingPB.forEach(a => { countByArea[a.area] = (countByArea[a.area] || 0) + 1; });
+      const areas = getAvailableReportAreas();
+      aSel.innerHTML = `<option value="__ALL__">Todas las áreas (${allMatchingPB.length})</option>` +
+        areas.map(a => `<option value="${escapeHtml(a)}">${escapeHtml(a)} (${countByArea[a] || 0})</option>`).join('');
+      aSel.value = (currentArea === '__ALL__' || areas.includes(currentArea)) ? currentArea : '__ALL__';
+
+      const audits = getAreaPeriodAudits(period, branch, aSel.value);
+      const plans = getAreaPeriodPlans(period, branch, aSel.value, audits);
+      const agg = computeGroupAggregate(audits);
+      const closedPlans = plans.filter(p => p.estado === 'Cerrado').length;
+      const scoreInfo = getScoreInfo(agg.avgPct);
+
+      const previewEl = document.getElementById('ar-preview');
+      const btnPdf = document.getElementById('ar-btn-pdf');
+      const btnExcel = document.getElementById('ar-btn-excel');
+      const hasAudits = audits.length > 0;
+
+      if (btnPdf) btnPdf.disabled = !hasAudits;
+      if (btnExcel) btnExcel.disabled = !hasAudits;
+
+      if (!hasAudits) {
+        previewEl.innerHTML = `
+          <div class="p-4 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 flex items-start gap-2.5">
+            <i class="fa-solid fa-triangle-exclamation mt-0.5"></i>
+            <div>
+              <b>No hay auditorías registradas para esta selección.</b>
+              <p class="text-[11px] mt-0.5">Probá cambiando el <b>Período</b>, seleccionando <b>Todas las sucursales</b> o eligiendo un sector con auditorías entre paréntesis.</p>
+            </div>
+          </div>`;
+        return;
+      }
+
+      const listHtml = audits.slice(0, 12).map(a => {
+        const m = a.metrics || calculateAuditMetrics(a);
+        const si = getScoreInfo(m.percent);
+        return `
+          <tr class="border-t border-slate-200/70">
+            <td class="py-1.5 pr-2 whitespace-nowrap text-slate-600">${formatDateDDMMYYYY(a.date)}</td>
+            <td class="py-1.5 pr-2 font-semibold text-[#0F172A]">${escapeHtml(a.area)}</td>
+            <td class="py-1.5 pr-2 text-slate-700">${escapeHtml(a.auditee)}</td>
+            <td class="py-1.5 pr-2 text-slate-500 whitespace-nowrap">${escapeHtml(a.branch)}</td>
+            <td class="py-1.5 pr-2 text-center text-[#DC2626] font-bold">${m.fail}</td>
+            <td class="py-1.5 text-right whitespace-nowrap"><span class="px-1.5 py-0.5 rounded font-bold border text-[10px] ${si.badge}">${m.percent.toFixed(1)}%</span></td>
+          </tr>`;
+      }).join('');
+      const moreMsg = audits.length > 12 ? `<p class="text-[10px] text-slate-400 text-center pt-1.5">... y ${audits.length - 12} auditoría(s) más incluidas en la descarga.</p>` : '';
+
+      previewEl.innerHTML = `
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+          <div class="bg-white rounded-xl border border-[#E2E8F0] p-2.5">
+            <span class="text-[10px] font-bold uppercase text-slate-400 block">Auditorías</span>
+            <span class="text-xl font-extrabold text-[#0F172A] tabular-nums">${agg.count}</span>
+            <span class="text-[10px] text-slate-400 block">${agg.uniqueAuditees} auditado(s)</span>
+          </div>
+          <div class="bg-white rounded-xl border border-[#E2E8F0] p-2.5">
+            <span class="text-[10px] font-bold uppercase text-slate-400 block">Promedio</span>
+            <span class="text-xl font-extrabold tabular-nums" style="color:${scoreInfo.hex}">${agg.avgPct.toFixed(1)}%</span>
+            <span class="text-[10px] font-semibold block" style="color:${scoreInfo.hex}">${scoreInfo.label} (${agg.inMeta} en meta)</span>
+          </div>
+          <div class="bg-white rounded-xl border border-[#E2E8F0] p-2.5">
+            <span class="text-[10px] font-bold uppercase text-[#DC2626] block">Desvíos (0)</span>
+            <span class="text-xl font-extrabold text-[#DC2626] tabular-nums">${agg.fail}</span>
+            <span class="text-[10px] text-slate-400 block">${agg.photos} foto(s) adj.</span>
+          </div>
+          <div class="bg-white rounded-xl border border-[#E2E8F0] p-2.5">
+            <span class="text-[10px] font-bold uppercase text-amber-600 block">Planes Acción</span>
+            <span class="text-xl font-extrabold text-[#0F172A] tabular-nums">${closedPlans}/${plans.length}</span>
+            <span class="text-[10px] text-slate-400 block">cerrados</span>
+          </div>
+        </div>
+        <div class="max-h-40 overflow-y-auto bg-white rounded-xl border border-[#E2E8F0] px-3 py-2">
+          <table class="w-full text-left text-[11px]">
+            <thead>
+              <tr class="text-[10px] uppercase text-slate-400 font-bold">
+                <th class="pb-1">Fecha</th><th class="pb-1">Área</th><th class="pb-1">Auditado</th><th class="pb-1">Sucursal</th><th class="pb-1 text-center">Desv.</th><th class="pb-1 text-right">% Cumpl.</th>
+              </tr>
+            </thead>
+            <tbody>${listHtml}</tbody>
+          </table>
+          ${moreMsg}
+        </div>`;
+    };
+
+    function getAreaPeriodBaseFileName(period, branch, areaSel) {
+      const pPart = period || 'Historico';
+      const bPart = branch ? slugFilePart(branch.replace(/^Autolux\s+/i, '')) : '';
+      const aPart = areaSel === '__ALL__' ? 'Todas_las_Areas' : slugFilePart(areaSel);
+      return ['Reporte_Autolux', bPart, aPart, pPart].filter(Boolean).join('_');
+    }
+
+    function buildAreaPeriodPDF(period, branch, areaSel, opts) {
+      const audits = getAreaPeriodAudits(period, branch, areaSel);
+      const plans = getAreaPeriodPlans(period, branch, areaSel, audits);
+      const periodLabel = period ? `${formatMonthPeriod(period)} (${period})` : 'Histórico completo';
+      const branchLabel = branch || 'Todas las sucursales';
+      const areaLabel = areaSel === '__ALL__' ? 'Todas las áreas auditadas' : areaSel;
+      const areasOrder = Array.from(new Set(audits.map(a => a.area)));
+      const globalAgg = computeGroupAggregate(audits);
+      const generatedBy = state.currentUser?.name || state.currentUser?.email || 'Sistema Autolux Calidad';
+
+      const { jsPDF } = window.jspdf;
+      const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+      const pageW = 210, pageH = 297, marginX = 14, contentW = pageW - marginX * 2;
+
+      const drawTopBanner = (title, subtitle) => {
+        pdf.setFillColor(15, 23, 42);
+        pdf.rect(0, 0, pageW, 27, 'F');
+        pdf.setFillColor(200, 30, 30);
+        pdf.rect(0, 27, pageW, 2.5, 'F');
+        pdf.setTextColor(255, 255, 255);
+        pdf.setFont('helvetica', 'bold');
+        pdf.setFontSize(15);
+        pdf.text(title, marginX, 12.5);
+        pdf.setTextColor(203, 213, 225);
+        pdf.setFont('helvetica', 'normal');
+        pdf.setFontSize(8.8);
+        const subLine = pdf.splitTextToSize(subtitle, contentW)[0] || subtitle;
+        pdf.text(subLine, marginX, 20.5);
+      };
+
+      const scoreRgb = pct => pct >= 90 ? [5, 150, 105] : pct >= 75 ? [217, 119, 6] : [220, 38, 38];
+      const ensureSpace = (curY, neededH) => {
+        if (curY + neededH > pageH - 18) {
+          pdf.addPage();
+          return 16;
+        }
+        return curY;
+      };
+
+      // ==================== PORTADA / RESUMEN EJECUTIVO ====================
+      drawTopBanner(
+        'Autolux - Reporte Completo por Área y Período',
+        `${branchLabel}  |  Sector: ${areaLabel}  |  Período: ${periodLabel}`
+      );
+
+      let y = 36;
+      pdf.setFontSize(8.5);
+      pdf.setTextColor(15, 23, 42);
+      pdf.setFont('helvetica', 'bold'); pdf.text('Sector / Área:', marginX, y);
+      pdf.setFont('helvetica', 'normal'); pdf.setTextColor(30, 41, 59);
+      pdf.text(pdf.splitTextToSize(areaLabel, 82)[0], marginX + 25, y);
+      pdf.setTextColor(15, 23, 42);
+      pdf.setFont('helvetica', 'bold'); pdf.text('Emitido:', 125, y);
+      pdf.setFont('helvetica', 'normal'); pdf.setTextColor(30, 41, 59); pdf.text(formatDateDDMMYYYY(getTodayISO()), 141, y);
+
+      y += 5.5;
+      pdf.setTextColor(15, 23, 42);
+      pdf.setFont('helvetica', 'bold'); pdf.text('Período:', marginX, y);
+      pdf.setFont('helvetica', 'normal'); pdf.setTextColor(30, 41, 59); pdf.text(periodLabel, marginX + 25, y);
+      pdf.setTextColor(15, 23, 42);
+      pdf.setFont('helvetica', 'bold'); pdf.text('Generado por:', 125, y);
+      pdf.setFont('helvetica', 'normal'); pdf.setTextColor(30, 41, 59);
+      pdf.text(pdf.splitTextToSize(generatedBy, 48)[0], 149, y);
+
+      y += 5.5;
+      pdf.setTextColor(15, 23, 42);
+      pdf.setFont('helvetica', 'bold'); pdf.text('Sucursal:', marginX, y);
+      pdf.setFont('helvetica', 'normal'); pdf.setTextColor(30, 41, 59); pdf.text(branchLabel, marginX + 25, y);
+      pdf.setTextColor(15, 23, 42);
+      pdf.setFont('helvetica', 'bold'); pdf.text('Meta de Calidad:', 125, y);
+      pdf.setFont('helvetica', 'normal'); pdf.setTextColor(220, 38, 38); pdf.text('90% de cumplimiento', 153, y);
+
+      // Tarjeta KPI Global
+      y += 7;
+      pdf.setFillColor(248, 250, 252);
+      pdf.setDrawColor(203, 213, 225);
+      pdf.setLineWidth(0.35);
+      pdf.roundedRect(marginX, y, contentW, 25, 3, 3, 'FD');
+
+      pdf.setTextColor(71, 85, 105);
+      pdf.setFont('helvetica', 'bold');
+      pdf.setFontSize(8);
+      pdf.text('PROMEDIO GLOBAL DEL PERÍODO', marginX + 5, y + 7);
+
+      const gInfo = getScoreInfo(globalAgg.avgPct);
+      pdf.setTextColor(...scoreRgb(globalAgg.avgPct));
+      pdf.setFontSize(17);
+      pdf.text(`${globalAgg.avgPct.toFixed(1)}%  (${gInfo.label})`, marginX + 5, y + 17.5);
+
+      const gClosedPlans = plans.filter(p => p.estado === 'Cerrado').length;
+      pdf.setFontSize(8.2);
+      pdf.setTextColor(15, 23, 42); pdf.text(`Auditorías realizadas: ${globalAgg.count}`, 96, y + 7.5);
+      pdf.setTextColor(5, 150, 105); pdf.text(`En Meta (>=90%): ${globalAgg.inMeta} (${Math.round((globalAgg.inMeta / Math.max(1, globalAgg.count)) * 100)}%)`, 96, y + 13.5);
+      pdf.setTextColor(71, 85, 105); pdf.text(`Auditados únicos: ${globalAgg.uniqueAuditees}`, 96, y + 19.5);
+
+      pdf.setTextColor(5, 150, 105); pdf.text(`Cumplidos (1 pt): ${globalAgg.pass}`, 148, y + 7.5);
+      pdf.setTextColor(220, 38, 38); pdf.text(`Desvíos (0 pts): ${globalAgg.fail}`, 148, y + 13.5);
+      pdf.setTextColor(15, 23, 42); pdf.text(`Planes cerrados: ${gClosedPlans}/${plans.length}`, 148, y + 19.5);
+
+      y += 32;
+
+      // Si hay varias áreas, tabla comparativa global en portada
+      if (areasOrder.length > 1) {
+        pdf.setTextColor(15, 23, 42);
+        pdf.setFont('helvetica', 'bold');
+        pdf.setFontSize(10);
+        pdf.text('Resumen Comparativo por Área', marginX, y);
+        y += 2;
+        const compBody = areasOrder.map(ar => {
+          const arAuds = audits.filter(a => a.area === ar);
+          const arAgg = computeGroupAggregate(arAuds);
+          const arPlans = plans.filter(p => p.area === ar);
+          const arClosed = arPlans.filter(p => p.estado === 'Cerrado').length;
+          return [
+            ar,
+            String(arAgg.count),
+            `${arAgg.avgPct.toFixed(1)}%`,
+            `${arAgg.inMeta}/${arAgg.count}`,
+            String(arAgg.fail),
+            `${arClosed}/${arPlans.length}`,
+            getScoreInfo(arAgg.avgPct).label
+          ];
+        });
+        pdf.autoTable({
+          startY: y,
+          head: [['Área / Sector', 'Auditorías', 'Promedio %', 'En Meta', 'Desvíos', 'Planes Cerr.', 'Estado']],
+          body: compBody,
+          theme: 'grid',
+          margin: { left: marginX, right: marginX, top: 14, bottom: 16 },
+          styles: { font: 'helvetica', fontSize: 8, cellPadding: 2.3, valign: 'middle', lineColor: [203, 213, 225], lineWidth: 0.25 },
+          headStyles: { fillColor: [15, 23, 42], textColor: [255, 255, 255], fontStyle: 'bold' },
+          columnStyles: { 1: { halign: 'center' }, 2: { halign: 'center', fontStyle: 'bold' }, 3: { halign: 'center' }, 4: { halign: 'center' }, 5: { halign: 'center' }, 6: { halign: 'center', fontStyle: 'bold' } },
+          didParseCell: function(data) {
+            if (data.section === 'body' && data.column.index === 2) {
+              data.cell.styles.textColor = scoreRgb(parseFloat(String(data.cell.raw)));
+            }
+            if (data.section === 'body' && data.column.index === 6) {
+              const txt = String(data.cell.raw);
+              if (txt === 'Óptimo') { data.cell.styles.fillColor = [209, 250, 229]; data.cell.styles.textColor = [4, 120, 87]; }
+              else if (txt === 'Aceptable') { data.cell.styles.fillColor = [254, 243, 199]; data.cell.styles.textColor = [180, 83, 9]; }
+              else { data.cell.styles.fillColor = [254, 226, 226]; data.cell.styles.textColor = [185, 28, 28]; }
+            }
+          }
+        });
+        y = pdf.lastAutoTable.finalY + 9;
+      }
+
+      // ==================== SECCIONES POR ÁREA ====================
+      areasOrder.forEach((ar, areaIdx) => {
+        const arAuds = audits.filter(a => a.area === ar);
+        const arPlans = plans.filter(p => p.area === ar);
+        const arAgg = computeGroupAggregate(arAuds);
+
+        if (areaIdx > 0) {
+          pdf.addPage();
+          y = 14;
+        } else if (areasOrder.length > 1) {
+          y = ensureSpace(y, 50);
+        }
+
+        // Franja de sector
+        pdf.setFillColor(15, 23, 42);
+        pdf.roundedRect(marginX, y, contentW, 11, 2, 2, 'F');
+        pdf.setFillColor(220, 38, 38);
+        pdf.rect(marginX, y, 3, 11, 'F');
+        pdf.setTextColor(255, 255, 255);
+        pdf.setFont('helvetica', 'bold');
+        pdf.setFontSize(10.5);
+        pdf.text(pdf.splitTextToSize(`SECTOR: ${ar}`, 92)[0], marginX + 6, y + 7);
+        pdf.setFontSize(8);
+        pdf.setFont('helvetica', 'normal');
+        pdf.setTextColor(226, 232, 240);
+        pdf.text(`${arAgg.count} aud.  |  Prom.: ${arAgg.avgPct.toFixed(1)}%  |  Desv.: ${arAgg.fail}  |  Resp.: ${getAreaHeadRole(ar)}`, pageW - marginX - 4, y + 7, { align: 'right' });
+        y += 16;
+
+        // 1. Tabla listado de auditorías del sector
+        pdf.setTextColor(15, 23, 42);
+        pdf.setFont('helvetica', 'bold');
+        pdf.setFontSize(9.5);
+        pdf.text('1. Auditorías Realizadas en el Sector', marginX, y);
+        y += 2;
+
+        const audRows = arAuds.map(a => {
+          const m = a.metrics || calculateAuditMetrics(a);
+          return [
+            formatDateDDMMYYYY(a.date),
+            a.branch || '—',
+            a.auditee || '—',
+            a.auditor || '—',
+            a.ref || 'N/A',
+            String(m.pass),
+            String(m.fail),
+            String(m.na),
+            `${m.percent.toFixed(1)}%`,
+            String((a.photos || []).length)
+          ];
+        });
+        audRows.push([
+          'TOTAL / PROM.',
+          '',
+          `${arAgg.uniqueAuditees} auditado(s)`,
+          '',
+          `${arAgg.count} aud.`,
+          String(arAgg.pass),
+          String(arAgg.fail),
+          String(arAgg.na),
+          `${arAgg.avgPct.toFixed(1)}%`,
+          String(arAgg.photos)
+        ]);
+
+        pdf.autoTable({
+          startY: y,
+          head: [['Fecha', 'Sucursal', 'Auditado', 'Auditor', 'OR/Dom.', '1 pt', '0 pts', 'N/A', '% Cumpl.', 'Fotos']],
+          body: audRows,
+          theme: 'grid',
+          margin: { left: marginX, right: marginX, top: 14, bottom: 16 },
+          styles: { font: 'helvetica', fontSize: 7.4, cellPadding: 2, overflow: 'linebreak', valign: 'middle', lineColor: [203, 213, 225], lineWidth: 0.2 },
+          headStyles: { fillColor: [30, 41, 59], textColor: [255, 255, 255], fontStyle: 'bold', fontSize: 7.5 },
+          columnStyles: {
+            0: { cellWidth: 18 },
+            1: { cellWidth: 26 },
+            2: { cellWidth: 30 },
+            3: { cellWidth: 28 },
+            4: { cellWidth: 24 },
+            5: { halign: 'center', cellWidth: 10 },
+            6: { halign: 'center', cellWidth: 10 },
+            7: { halign: 'center', cellWidth: 10 },
+            8: { halign: 'center', cellWidth: 16, fontStyle: 'bold' },
+            9: { halign: 'center', cellWidth: 10 }
+          },
+          didParseCell: function(data) {
+            if (data.section === 'body') {
+              if (data.row.index === audRows.length - 1) {
+                data.cell.styles.fillColor = [241, 245, 249];
+                data.cell.styles.fontStyle = 'bold';
+              }
+              if (data.column.index === 8) {
+                data.cell.styles.textColor = scoreRgb(parseFloat(String(data.cell.raw)));
+              }
+            }
+          }
+        });
+        y = pdf.lastAutoTable.finalY + 7;
+
+        // 2. Resumen por auditado si hay más de 1 auditado
+        const byAuditee = {};
+        arAuds.forEach(a => {
+          const k = a.auditee || 'Sin dato';
+          const m = a.metrics || calculateAuditMetrics(a);
+          if (!byAuditee[k]) byAuditee[k] = { count: 0, sumPct: 0, pass: 0, fail: 0 };
+          byAuditee[k].count++;
+          byAuditee[k].sumPct += (m.percent || 0);
+          byAuditee[k].pass += (m.pass || 0);
+          byAuditee[k].fail += (m.fail || 0);
+        });
+        const auditeeEntries = Object.entries(byAuditee).sort((a, b) => (b[1].sumPct / b[1].count) - (a[1].sumPct / a[1].count));
+        if (auditeeEntries.length > 1) {
+          y = ensureSpace(y, 28);
+          pdf.setTextColor(15, 23, 42);
+          pdf.setFont('helvetica', 'bold');
+          pdf.setFontSize(9.5);
+          pdf.text('2. Desempeño Promedio por Auditado', marginX, y);
+          y += 2;
+          pdf.autoTable({
+            startY: y,
+            head: [['Auditado', 'Auditorías', 'Cumplidos (1)', 'Desvíos (0)', 'Promedio %', 'Clasificación']],
+            body: auditeeEntries.map(([name, st]) => {
+              const avg = Number((st.sumPct / st.count).toFixed(1));
+              return [name, String(st.count), String(st.pass), String(st.fail), `${avg.toFixed(1)}%`, getScoreInfo(avg).label];
+            }),
+            theme: 'grid',
+            margin: { left: marginX, right: marginX, top: 14, bottom: 16 },
+            styles: { font: 'helvetica', fontSize: 7.5, cellPadding: 2, lineColor: [203, 213, 225], lineWidth: 0.2 },
+            headStyles: { fillColor: [30, 41, 59], textColor: [255, 255, 255], fontStyle: 'bold' },
+            columnStyles: { 1: { halign: 'center' }, 2: { halign: 'center' }, 3: { halign: 'center' }, 4: { halign: 'center', fontStyle: 'bold' }, 5: { halign: 'center', fontStyle: 'bold' } },
+            didParseCell: function(data) {
+              if (data.section === 'body' && data.column.index === 4) {
+                data.cell.styles.textColor = scoreRgb(parseFloat(String(data.cell.raw)));
+              }
+            }
+          });
+          y = pdf.lastAutoTable.finalY + 7;
+        }
+
+        let secNum = auditeeEntries.length > 1 ? 3 : 2;
+
+        // 3. Desvíos recurrentes del sector
+        if (opts.incMatrix) {
+          const recurring = buildRecurringDeviations(arAuds);
+          y = ensureSpace(y, 24);
+          pdf.setTextColor(15, 23, 42);
+          pdf.setFont('helvetica', 'bold');
+          pdf.setFontSize(9.5);
+          pdf.text(`${secNum}. Resumen de Desvíos Recurrentes (0 pts)`, marginX, y);
+          secNum++;
+          y += 2;
+          if (!recurring.length) {
+            pdf.setFont('helvetica', 'normal');
+            pdf.setFontSize(8.2);
+            pdf.setTextColor(5, 150, 105);
+            pdf.text('Sin desvíos detectados en este sector durante el período seleccionado.', marginX, y + 4);
+            y += 10;
+          } else {
+            pdf.autoTable({
+              startY: y,
+              head: [['Ítem', 'Criterio Incumplido', 'Cant.', 'Auditado(s)', 'Observaciones Registradas']],
+              body: recurring.map(r => [r.itemId, r.criterio, String(r.count), r.auditees, r.obsText]),
+              theme: 'grid',
+              margin: { left: marginX, right: marginX, top: 14, bottom: 16 },
+              styles: { font: 'helvetica', fontSize: 7.2, cellPadding: 2, overflow: 'linebreak', valign: 'top', lineColor: [203, 213, 225], lineWidth: 0.2 },
+              headStyles: { fillColor: [185, 28, 28], textColor: [255, 255, 255], fontStyle: 'bold', fontSize: 7.5 },
+              columnStyles: { 0: { cellWidth: 14, halign: 'center', fontStyle: 'bold' }, 1: { cellWidth: 52 }, 2: { cellWidth: 12, halign: 'center', fontStyle: 'bold' }, 3: { cellWidth: 34 }, 4: { cellWidth: 70 } }
+            });
+            y = pdf.lastAutoTable.finalY + 7;
+          }
+        }
+
+        // 4. Planes de Acción del período
+        if (opts.incPlans) {
+          y = ensureSpace(y, 24);
+          pdf.setTextColor(15, 23, 42);
+          pdf.setFont('helvetica', 'bold');
+          pdf.setFontSize(9.5);
+          pdf.text(`${secNum}. Planes de Acción del Sector y Período`, marginX, y);
+          secNum++;
+          y += 2;
+          if (!arPlans.length) {
+            pdf.setFont('helvetica', 'normal');
+            pdf.setFontSize(8.2);
+            pdf.setTextColor(100, 116, 139);
+            pdf.text('No se registran planes de acción para este sector y período.', marginX, y + 4);
+            y += 10;
+          } else {
+            pdf.autoTable({
+              startY: y,
+              head: [['Ítem', 'Criterio / Auditados', 'Causa / Acciones (Inm. y Corr.)', 'Responsable', 'Comp.', 'Estado']],
+              body: arPlans.map(p => {
+                const overdue = isPlanOverdue(p);
+                const estLabel = overdue ? 'Vencido' : (p.estado || 'Pendiente');
+                const critTxt = `${p.criterio || '—'}\nAuditado(s): ${p.auditado || '—'}`;
+                const actTxt = `Causa: ${p.causaRaiz || 'Sin cargar'}\nInm.: ${p.accionInmediata || 'Sin cargar'}\nCorr.: ${p.accionCorrectiva || 'Sin cargar'}`;
+                return [
+                  `Ítem ${p.itemId}`,
+                  critTxt,
+                  actTxt,
+                  normalizePlanResponsable(p.responsable, p.area),
+                  p.fechaCompromiso ? formatDateDDMMYYYY(p.fechaCompromiso) : '—',
+                  estLabel
+                ];
+              }),
+              theme: 'grid',
+              margin: { left: marginX, right: marginX, top: 14, bottom: 16 },
+              styles: { font: 'helvetica', fontSize: 7.0, cellPadding: 2, overflow: 'linebreak', valign: 'top', lineColor: [203, 213, 225], lineWidth: 0.2 },
+              headStyles: { fillColor: [15, 23, 42], textColor: [255, 255, 255], fontStyle: 'bold', fontSize: 7.4 },
+              columnStyles: {
+                0: { cellWidth: 15, halign: 'center', fontStyle: 'bold' },
+                1: { cellWidth: 46 },
+                2: { cellWidth: 62 },
+                3: { cellWidth: 26 },
+                4: { cellWidth: 17, halign: 'center' },
+                5: { cellWidth: 16, halign: 'center', fontStyle: 'bold' }
+              },
+              didParseCell: function(data) {
+                if (data.section === 'body' && data.column.index === 5) {
+                  const st = String(data.cell.raw);
+                  if (st === 'Cerrado') { data.cell.styles.fillColor = [209, 250, 229]; data.cell.styles.textColor = [4, 120, 87]; }
+                  else if (st === 'En Proceso') { data.cell.styles.fillColor = [254, 243, 199]; data.cell.styles.textColor = [180, 83, 9]; }
+                  else { data.cell.styles.fillColor = [254, 226, 226]; data.cell.styles.textColor = [185, 28, 28]; }
+                }
+              }
+            });
+            y = pdf.lastAutoTable.finalY + 7;
+          }
+        }
+
+        // 5. Detalle completo ítem por ítem de cada auditoría
+        if (opts.incDetails) {
+          y = ensureSpace(y, 26);
+          pdf.setTextColor(15, 23, 42);
+          pdf.setFont('helvetica', 'bold');
+          pdf.setFontSize(9.5);
+          pdf.text(`${secNum}. Detalle Completo de Cada Auditoría (${arAuds.length})`, marginX, y);
+          secNum++;
+          y += 5;
+
+          arAuds.forEach((a, idxA) => {
+            const m = a.metrics || calculateAuditMetrics(a);
+            y = ensureSpace(y, 38);
+
+            pdf.setFillColor(241, 245, 249);
+            pdf.setDrawColor(203, 213, 225);
+            pdf.setLineWidth(0.25);
+            pdf.roundedRect(marginX, y, contentW, 11, 1.5, 1.5, 'FD');
+
+            pdf.setTextColor(15, 23, 42);
+            pdf.setFont('helvetica', 'bold');
+            pdf.setFontSize(8.2);
+            pdf.text(pdf.splitTextToSize(`Auditoría ${idxA + 1}/${arAuds.length} — ${formatDateDDMMYYYY(a.date)}  |  Auditado: ${a.auditee || '—'}  |  ${a.branch || '—'}`, contentW - 24)[0], marginX + 3, y + 4.8);
+            pdf.setFont('helvetica', 'normal');
+            pdf.setFontSize(7.4);
+            pdf.setTextColor(71, 85, 105);
+            pdf.text(pdf.splitTextToSize(`Auditor: ${a.auditor || '—'}  |  OR/Dom.: ${a.ref || 'N/A'}  |  1 pt: ${m.pass}  |  0 pts: ${m.fail}  |  N/A: ${m.na}`, contentW - 24)[0], marginX + 3, y + 9);
+
+            pdf.setFont('helvetica', 'bold');
+            pdf.setFontSize(9.5);
+            pdf.setTextColor(...scoreRgb(m.percent));
+            pdf.text(`${m.percent.toFixed(1)}%`, pageW - marginX - 3, y + 7, { align: 'right' });
+            y += 12.5;
+
+            if (a.generalObs && a.generalObs.trim()) {
+              pdf.setFont('helvetica', 'italic');
+              pdf.setFontSize(7.3);
+              pdf.setTextColor(71, 85, 105);
+              const gLines = pdf.splitTextToSize(`Obs. general: ${a.generalObs.trim()}`, contentW - 2);
+              y = ensureSpace(y, gLines.length * 3.4 + 4);
+              pdf.text(gLines, marginX + 1, y + 2.5);
+              y += gLines.length * 3.4 + 1.5;
+            }
+
+            if (a.isStockAudit && Array.isArray(a.stockParts) && a.stockParts.length > 0) {
+              const sHead = [['#', 'Código', 'Pieza', 'C. Fís/Sist', 'Cant.', 'U. Fís/Sist', 'Ubic.', 'Observaciones']];
+              const sBody = a.stockParts.map((p, i) => [
+                String(i + 1), p.code || '—', p.name || '—', `${p.qtyPhys || '-'}/${p.qtySys || '-'}`,
+                p.scoreQty === 'NA' ? 'N/A' : (p.scoreQty || '—'), `${p.locPhys || '-'}/${p.locSys || '-'}`,
+                p.scoreLoc === 'NA' ? 'N/A' : (p.scoreLoc || '—'), String(p.obs || '').trim() || '—'
+              ]);
+              pdf.autoTable({
+                startY: y,
+                head: sHead,
+                body: sBody,
+                theme: 'grid',
+                showHead: 'everyPage',
+                margin: { left: marginX, right: marginX, top: 14, bottom: 16 },
+                styles: { font: 'helvetica', fontSize: 6.9, cellPadding: 1.7, overflow: 'linebreak', valign: 'middle', lineColor: [203, 213, 225], lineWidth: 0.2 },
+                headStyles: { fillColor: [51, 65, 85], textColor: [255, 255, 255], fontStyle: 'bold', fontSize: 7 },
+                columnStyles: { 0: { cellWidth: 8, halign: 'center' }, 4: { cellWidth: 11, halign: 'center', fontStyle: 'bold' }, 6: { cellWidth: 11, halign: 'center', fontStyle: 'bold' }, 7: { cellWidth: 38 } },
+                didParseCell: function(data) {
+                  if (data.section === 'body' && (data.column.index === 4 || data.column.index === 6)) {
+                    const v = String(data.cell.raw).trim();
+                    if (v === '1') { data.cell.styles.fillColor = [209, 250, 229]; data.cell.styles.textColor = [4, 120, 87]; }
+                    else if (v === '0') { data.cell.styles.fillColor = [254, 226, 226]; data.cell.styles.textColor = [185, 28, 28]; }
+                    else if (v === 'N/A') { data.cell.styles.fillColor = [226, 232, 240]; data.cell.styles.textColor = [71, 85, 105]; }
+                  }
+                }
+              });
+              y = pdf.lastAutoTable.finalY + 7;
+            } else {
+              const items = getNormalizedAuditItems(a);
+              const photos = a.photos || [];
+              const bodyRows = items.map(it => {
+                const hasPhoto = photos.some(ph => {
+                  const t = String(ph.tag || '').trim().toUpperCase();
+                  return t === `ID ${String(it.id).toUpperCase()}` || t === String(it.id).toUpperCase();
+                });
+                const obsTxt = it.obs && hasPhoto ? `${it.obs} [Foto adj.]` : (it.obs || (hasPhoto ? '[Foto adj.]' : '—'));
+                return [String(it.id), it.ref, it.preg, it.score, obsTxt];
+              });
+
+              if (!bodyRows.length) {
+                pdf.setFont('helvetica', 'italic');
+                pdf.setFontSize(7.5);
+                pdf.setTextColor(100, 116, 139);
+                pdf.text('Sin detalle de ítems disponible para esta auditoría.', marginX + 2, y + 4);
+                y += 10;
+              } else {
+                pdf.autoTable({
+                  startY: y,
+                  head: [['ID', 'Referencia', 'Criterio / Pregunta', 'Estado', 'Observaciones']],
+                  body: bodyRows,
+                  theme: 'grid',
+                  showHead: 'everyPage',
+                  margin: { left: marginX, right: marginX, top: 14, bottom: 16 },
+                  styles: { font: 'helvetica', fontSize: 6.9, cellPadding: 1.7, overflow: 'linebreak', valign: 'middle', lineColor: [203, 213, 225], lineWidth: 0.2 },
+                  headStyles: { fillColor: [51, 65, 85], textColor: [255, 255, 255], fontStyle: 'bold', fontSize: 7 },
+                  columnStyles: {
+                    0: { cellWidth: 10, halign: 'center' },
+                    1: { cellWidth: 25 },
+                    2: { cellWidth: 82 },
+                    3: { cellWidth: 15, halign: 'center', fontStyle: 'bold' },
+                    4: { cellWidth: 50 }
+                  },
+                  didParseCell: function(data) {
+                    if (data.section === 'body' && data.column.index === 3) {
+                      const v = String(data.cell.raw).trim();
+                      if (v === '1') { data.cell.styles.fillColor = [209, 250, 229]; data.cell.styles.textColor = [4, 120, 87]; }
+                      else if (v === '0') { data.cell.styles.fillColor = [254, 226, 226]; data.cell.styles.textColor = [185, 28, 28]; }
+                      else if (v === 'N/A' || v === 'NA') { data.cell.styles.fillColor = [226, 232, 240]; data.cell.styles.textColor = [71, 85, 105]; }
+                    }
+                  }
+                });
+                y = pdf.lastAutoTable.finalY + 7;
+              }
+            }
+          });
+        }
+
+        // 6. Anexo Fotográfico del Sector
+        if (opts.incPhotos) {
+          const sectorPhotos = [];
+          arAuds.forEach(a => {
+            (a.photos || []).forEach(ph => sectorPhotos.push({ audit: a, ph }));
+          });
+          if (sectorPhotos.length > 0) {
+            const drawPhotoHeader = () => {
+              pdf.addPage();
+              pdf.setFillColor(15, 23, 42);
+              pdf.rect(0, 0, pageW, 15, 'F');
+              pdf.setTextColor(255, 255, 255);
+              pdf.setFont('helvetica', 'bold');
+              pdf.setFontSize(11);
+              pdf.text(pdf.splitTextToSize(`Anexo Fotográfico — ${ar} (${periodLabel})`, contentW)[0], marginX, 9.8);
+            };
+            drawPhotoHeader();
+            let py = 22;
+            const cardH = 68;
+            sectorPhotos.forEach(({ audit: a, ph }) => {
+              if (py + cardH > pageH - 16) { drawPhotoHeader(); py = 22; }
+              pdf.setFillColor(248, 250, 252);
+              pdf.setDrawColor(203, 213, 225);
+              pdf.setLineWidth(0.3);
+              pdf.roundedRect(marginX, py, contentW, cardH, 2.5, 2.5, 'FD');
+
+              const rawTag = String(ph.tag || 'General').trim();
+              let title = `${formatDateDDMMYYYY(a.date)} · ${a.auditee} — ${rawTag}`;
+              let desc = `${a.branch} | Área: ${a.area}`;
+              let obs = (ph.caption || '').trim() || 'Sin observación registrada.';
+              if (!a.isStockAudit && /^ID\s*/i.test(rawTag)) {
+                const idNum = rawTag.replace(/^ID\s*/i, '').trim();
+                const match = (a.responses || []).find(r => String(r.id) === idNum);
+                if (match) {
+                  title = `${formatDateDDMMYYYY(a.date)} · ${a.auditee} — Ítem ${match.id} (${match.ref || ''})`;
+                  desc = match.preg || match.act || '';
+                  const iObs = (match.obs || '').trim();
+                  const pCap = (ph.caption || '').trim();
+                  obs = (iObs && pCap && iObs !== pCap) ? `${iObs} — ${pCap}` : (pCap || iObs || obs);
+                }
+              }
+
+              let ty = py + 8;
+              pdf.setTextColor(15, 23, 42); pdf.setFont('helvetica', 'bold'); pdf.setFontSize(8.8);
+              const tLines = pdf.splitTextToSize(title, 100).slice(0, 2);
+              pdf.text(tLines, marginX + 4, ty);
+              ty += tLines.length * 4.2 + 1.5;
+
+              pdf.setTextColor(51, 65, 85); pdf.setFont('helvetica', 'normal'); pdf.setFontSize(8);
+              const dLines = pdf.splitTextToSize(desc, 100).slice(0, 4);
+              pdf.text(dLines, marginX + 4, ty);
+              ty += dLines.length * 3.8 + 3;
+
+              pdf.setTextColor(185, 28, 28); pdf.setFontSize(8);
+              const oLines = pdf.splitTextToSize(`Obs.: ${obs}`, 100).slice(0, 4);
+              pdf.text(oLines, marginX + 4, Math.min(ty, py + cardH - 12));
+
+              const imgX = 125, imgY = py + 4.5, maxW = 66, maxH = cardH - 9;
+              try {
+                const fmt = ph.dataUrl.startsWith('data:image/png') ? 'PNG' : 'JPEG';
+                const props = pdf.getImageProperties(ph.dataUrl);
+                const ratio = Math.min(maxW / props.width, maxH / props.height);
+                const dw = props.width * ratio, dh = props.height * ratio;
+                pdf.addImage(ph.dataUrl, fmt, imgX + (maxW - dw) / 2, imgY + (maxH - dh) / 2, dw, dh);
+              } catch {}
+              py += cardH + 7;
+            });
+          }
+        }
+      });
+
+      // Numeración de páginas y pie en TODAS las páginas
+      const totalPages = pdf.getNumberOfPages();
+      for (let i = 1; i <= totalPages; i++) {
+        pdf.setPage(i);
+        pdf.setDrawColor(226, 232, 240);
+        pdf.setLineWidth(0.25);
+        pdf.line(marginX, pageH - 11, pageW - marginX, pageH - 11);
+        pdf.setFont('helvetica', 'normal');
+        pdf.setFontSize(7.3);
+        pdf.setTextColor(100, 116, 139);
+        pdf.text(pdf.splitTextToSize(`Autolux Calidad — ${areaLabel} · ${periodLabel} · ${branchLabel}`, contentW - 28)[0], marginX, pageH - 6.8);
+        pdf.text(`Página ${i} de ${totalPages}`, pageW - marginX, pageH - 6.8, { align: 'right' });
+      }
+
+      return pdf;
+    }
+
+    function exportAreaPeriodExcel(period, branch, areaSel, opts) {
+      const audits = getAreaPeriodAudits(period, branch, areaSel);
+      const plans = getAreaPeriodPlans(period, branch, areaSel, audits);
+      const periodLabel = period ? `${formatMonthPeriod(period)} (${period})` : 'Histórico completo';
+      const branchLabel = branch || 'Todas las sucursales';
+      const areaLabel = areaSel === '__ALL__' ? 'Todas las áreas auditadas' : areaSel;
+      const areasOrder = Array.from(new Set(audits.map(a => a.area)));
+      const globalAgg = computeGroupAggregate(audits);
+      const closedGlobal = plans.filter(p => p.estado === 'Cerrado').length;
+
+      const wb = XLSX.utils.book_new();
+      const setWidths = (ws, widths) => { ws['!cols'] = widths.map(w => ({ wch: w })); return ws; };
+
+      // Hoja 1: Resumen Ejecutivo
+      const resRows = [
+        ['AUTOLUX CALIDAD — REPORTE COMPLETO POR ÁREA Y PERÍODO'],
+        [],
+        ['Área / Sector', areaLabel, 'Período', periodLabel],
+        ['Sucursal', branchLabel, 'Fecha Emisión', formatDateDDMMYYYY(getTodayISO())],
+        ['Generado por', state.currentUser?.name || state.currentUser?.email || 'Sistema', 'Meta Calidad', '90%'],
+        [],
+        ['INDICADORES GLOBALES DEL PERÍODO'],
+        ['Auditorías Realizadas', globalAgg.count],
+        ['Auditados Únicos', globalAgg.uniqueAuditees],
+        ['Promedio de Cumplimiento', `${globalAgg.avgPct.toFixed(1)}%`],
+        ['Clasificación', getScoreInfo(globalAgg.avgPct).label],
+        ['Auditorías en Meta (>=90%)', `${globalAgg.inMeta} (${Math.round((globalAgg.inMeta / Math.max(1, globalAgg.count)) * 100)}%)`],
+        ['Evaluables Totales', globalAgg.evaluated],
+        ['Cumplidos (1 pt)', globalAgg.pass],
+        ['Desvíos (0 pts)', globalAgg.fail],
+        ['No Aplica (N/A)', globalAgg.na],
+        ['Fotos Adjuntas', globalAgg.photos],
+        ['Planes de Acción Cerrados', `${closedGlobal} / ${plans.length}`],
+        [],
+        ['RESUMEN POR ÁREA'],
+        ['Área / Sector', 'Auditorías', 'Evaluables', 'Cumple (1)', 'Desvíos (0)', 'N/A', 'Promedio %', 'En Meta', 'Planes Cerr. / Total', 'Estado']
+      ];
+      areasOrder.forEach(ar => {
+        const arAuds = audits.filter(a => a.area === ar);
+        const arAgg = computeGroupAggregate(arAuds);
+        const arPlans = plans.filter(p => p.area === ar);
+        const arClosed = arPlans.filter(p => p.estado === 'Cerrado').length;
+        resRows.push([ar, arAgg.count, arAgg.evaluated, arAgg.pass, arAgg.fail, arAgg.na, `${arAgg.avgPct.toFixed(1)}%`, `${arAgg.inMeta}/${arAgg.count}`, `${arClosed}/${arPlans.length}`, getScoreInfo(arAgg.avgPct).label]);
+      });
+      XLSX.utils.book_append_sheet(wb, setWidths(XLSX.utils.aoa_to_sheet(resRows), [32, 18, 16, 16, 13, 10, 14, 12, 18, 14]), 'Resumen Ejecutivo');
+
+      // Hoja 2: Auditorías del Período
+      const audRows = [['Audit_ID', 'Fecha', 'Sucursal', 'Área', 'Auditado', 'Auditor', 'OR_Referencia', 'Evaluables', 'Cumple_1', 'Desvios_0', 'No_Aplica', '%_Cumplimiento', 'Estado', 'Fotos', 'Email_Responsable', 'Observacion_General']];
+      audits.forEach(a => {
+        const m = a.metrics || calculateAuditMetrics(a);
+        audRows.push([a.id, formatDateDDMMYYYY(a.date), a.branch, a.area, a.auditee, a.auditor, a.ref || 'N/A', m.evaluated, m.pass, m.fail, m.na, `${m.percent.toFixed(1)}%`, getScoreInfo(m.percent).label, (a.photos || []).length, a.respEmail || '', a.generalObs || '']);
+      });
+      XLSX.utils.book_append_sheet(wb, setWidths(XLSX.utils.aoa_to_sheet(audRows), [18, 12, 16, 24, 22, 20, 14, 11, 10, 10, 10, 14, 12, 8, 28, 36]), 'Auditorias');
+
+      // Hoja 3: Resumen por Auditado
+      const auditeeMap = {};
+      audits.forEach(a => {
+        const k = `${a.branch || ''}|${a.area || ''}|${a.auditee || ''}`;
+        const m = a.metrics || calculateAuditMetrics(a);
+        if (!auditeeMap[k]) auditeeMap[k] = { branch: a.branch, area: a.area, auditee: a.auditee, count: 0, evaluated: 0, pass: 0, fail: 0, sumPct: 0 };
+        auditeeMap[k].count++;
+        auditeeMap[k].evaluated += (m.evaluated || 0);
+        auditeeMap[k].pass += (m.pass || 0);
+        auditeeMap[k].fail += (m.fail || 0);
+        auditeeMap[k].sumPct += (m.percent || 0);
+      });
+      const auditeeRows = [['Sucursal', 'Área', 'Auditado', 'Auditorías', 'Evaluables', 'Cumple_1', 'Desvios_0', '%_Promedio', 'Estado']];
+      Object.values(auditeeMap)
+        .sort((a, b) => a.area.localeCompare(b.area) || (b.sumPct / b.count) - (a.sumPct / a.count))
+        .forEach(st => {
+          const avg = Number((st.sumPct / st.count).toFixed(1));
+          auditeeRows.push([st.branch, st.area, st.auditee, st.count, st.evaluated, st.pass, st.fail, `${avg.toFixed(1)}%`, getScoreInfo(avg).label]);
+        });
+      XLSX.utils.book_append_sheet(wb, setWidths(XLSX.utils.aoa_to_sheet(auditeeRows), [16, 24, 24, 11, 11, 10, 10, 12, 13]), 'Resumen por Auditado');
+
+      // Hoja 4: Desvíos Recurrentes
+      if (opts.incMatrix) {
+        const recurring = buildRecurringDeviations(audits);
+        const recRows = [['Área', 'Item_ID', 'Referencia', 'Criterio_Incumplido', 'Cantidad_Desvios', 'Auditados_Afectados', 'Observaciones']];
+        recurring.forEach(r => recRows.push([r.area, r.itemId, r.ref, r.criterio, r.count, r.auditees, r.obsText]));
+        XLSX.utils.book_append_sheet(wb, setWidths(XLSX.utils.aoa_to_sheet(recRows), [22, 12, 18, 48, 16, 28, 52]), 'Desvios Recurrentes');
+      }
+
+      // Hoja 5: Detalle Ítem por Ítem
+      if (opts.incDetails) {
+        const detRows = [['Audit_ID', 'Fecha', 'Sucursal', 'Área', 'Auditado', 'Auditor', 'Item_ID', 'Referencia', 'Actividad', 'Criterio', 'Resultado', 'Observación']];
+        audits.forEach(a => {
+          getNormalizedAuditItems(a).forEach(it => {
+            detRows.push([a.id, formatDateDDMMYYYY(a.date), a.branch, a.area, a.auditee, a.auditor, it.id, it.ref, it.act, it.preg, it.score, it.obs]);
+          });
+        });
+        XLSX.utils.book_append_sheet(wb, setWidths(XLSX.utils.aoa_to_sheet(detRows), [18, 12, 16, 22, 20, 18, 10, 18, 26, 48, 12, 36]), 'Detalle Items');
+      }
+
+      // Hoja 6: Planes de Acción
+      if (opts.incPlans) {
+        const plRows = [['Periodo', 'Cantidad_Desvios', 'Plan_ID', 'Fecha_Auditoria', 'Sucursal', 'Area', 'Auditados', 'Item_ID', 'Referencia', 'Criterio_Incumplido', 'Observacion_Auditor', 'Causa_Raiz', 'Accion_Inmediata', 'Accion_Correctiva', 'Indicador_Eficiencia', 'Objetivo_Indicador', 'Responsable', 'Fecha_Compromiso', 'Estado_Plan', 'Fecha_Cierre', 'Evidencia']];
+        plans.forEach(p => {
+          const pPeriod = p.periodo || extractMonthPeriod(p.fecha);
+          const qty = Math.max(Number(p.cantidad || 1), getPlanAuditIds(p).length);
+          plRows.push([pPeriod, qty, p.planId, formatDateDDMMYYYY(p.fecha), p.sucursal, p.area, p.auditado, p.itemId, p.referencia || '', p.criterio, p.observacion, p.causaRaiz, p.accionInmediata || '', p.accionCorrectiva, p.indicadorEficiencia || '', p.objetivoIndicador || '', normalizePlanResponsable(p.responsable, p.area), p.fechaCompromiso ? formatDateDDMMYYYY(p.fechaCompromiso) : '', isPlanOverdue(p) ? 'Vencido' : p.estado, p.fechaCierre ? formatDateDDMMYYYY(p.fechaCierre) : '', p.evidencia]);
+        });
+        XLSX.utils.book_append_sheet(wb, setWidths(XLSX.utils.aoa_to_sheet(plRows), [10, 14, 24, 14, 16, 22, 24, 10, 16, 42, 42, 30, 30, 32, 24, 20, 20, 14, 12, 14, 26]), 'Planes de Accion');
+      }
+
+      const fileName = `${getAreaPeriodBaseFileName(period, branch, areaSel)}.xlsx`;
+      XLSX.writeFile(wb, fileName);
+      return fileName;
+    }
+
+    window.downloadAreaPeriodReport = function(format = 'pdf') {
+      const { period, branch, areaSel } = getAreaPeriodSelection();
+      const audits = getAreaPeriodAudits(period, branch, areaSel);
+      if (!audits.length) return showToast('No hay auditorías para esa selección', 'warning');
+
+      const opts = {
+        incDetails: !!document.getElementById('ar-inc-details')?.checked,
+        incMatrix: !!document.getElementById('ar-inc-matrix')?.checked,
+        incPlans: !!document.getElementById('ar-inc-plans')?.checked,
+        incPhotos: !!document.getElementById('ar-inc-photos')?.checked
+      };
+
+      const btn = document.getElementById(format === 'pdf' ? 'ar-btn-pdf' : 'ar-btn-excel');
+      const oldHtml = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Generando ${format.toUpperCase()}...`;
+
+      setTimeout(() => {
+        try {
+          if (format === 'pdf') {
+            const pdf = buildAreaPeriodPDF(period, branch, areaSel, opts);
+            const fname = `${getAreaPeriodBaseFileName(period, branch, areaSel)}.pdf`;
+            pdf.save(fname);
+            showToast(`Reporte PDF descargado (${audits.length} auditoría/s)`, 'success');
+          } else {
+            exportAreaPeriodExcel(period, branch, areaSel, opts);
+            showToast(`Reporte Excel descargado (${audits.length} auditoría/s)`, 'success');
+          }
+          closeModal('modal-area-report');
+        } catch (err) {
+          showToast('Error al generar el reporte: ' + err.message, 'error');
+        } finally {
+          btn.disabled = false;
+          btn.innerHTML = oldHtml;
+        }
+      }, 40);
     };
 
     window.addEventListener('DOMContentLoaded', bootstrap);
