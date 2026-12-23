@@ -1107,7 +1107,10 @@
   <div id="modal-mail" class="fixed inset-0 z-50 hidden bg-slate-900/60 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-xl w-full shadow-2xl border border-[#E2E8F0] overflow-hidden">
       <div class="bg-[#0F172A] px-6 py-4 flex items-center justify-between text-white">
-        <h3 class="text-base font-bold flex items-center gap-2"><i class="fa-solid fa-paper-plane text-[#DC2626]"></i> Enviar Reporte por Mail</h3>
+        <div>
+          <h3 id="mail-modal-title" class="text-base font-bold flex items-center gap-2"><i class="fa-solid fa-paper-plane text-[#DC2626]"></i> Enviar Reporte por Mail</h3>
+          <p id="mail-modal-subtitle" class="text-[11px] text-slate-300 mt-0.5"></p>
+        </div>
         <button onclick="closeModal('modal-mail')" class="text-slate-300 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
       </div>
       <div class="p-6 space-y-4">
@@ -1158,13 +1161,13 @@
 
     <!-- Modal: Reporte Completo por Área y Período -->
   <div id="modal-area-report" class="fixed inset-0 z-50 hidden bg-slate-900/60 flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[92vh] flex flex-col shadow-2xl border border-[#E2E8F0] overflow-hidden">
+    <div class="bg-white rounded-2xl max-w-3xl w-full max-h-[92vh] flex flex-col shadow-2xl border border-[#E2E8F0] overflow-hidden">
       <div class="bg-[#0F172A] px-6 py-4 flex items-center justify-between text-white shrink-0 border-b-2 border-[#DC2626]">
         <div>
           <h3 class="text-base font-bold flex items-center gap-2">
             <i class="fa-solid fa-file-invoice text-[#DC2626]"></i> Reporte Completo por Área y Período
           </h3>
-          <p class="text-xs text-slate-300 mt-0.5">Consolidá todas las auditorías realizadas en un sector durante el período seleccionado (PDF o Excel).</p>
+          <p class="text-xs text-slate-300 mt-0.5">Consolidá todas las auditorías realizadas en un sector durante el período seleccionado para descargar o enviar por mail al responsable.</p>
         </div>
         <button onclick="closeModal('modal-area-report')" class="text-slate-300 hover:text-white text-lg"><i class="fa-solid fa-xmark"></i></button>
       </div>
@@ -1188,10 +1191,10 @@
         <!-- Vista previa en vivo -->
         <div id="ar-preview" class="rounded-2xl border border-[#E2E8F0] bg-slate-50 p-4 space-y-3"></div>
 
-        <!-- Opciones de contenido -->
+        <!-- Opciones de contenido (sin Planes de Acción) -->
         <div class="space-y-2">
           <div class="text-[11px] font-bold text-slate-600 uppercase tracking-wider">Contenido a incluir en el reporte</div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
             <label class="flex items-start gap-2.5 p-2.5 rounded-xl bg-white border border-[#E2E8F0] cursor-pointer hover:border-slate-300 transition">
               <input id="ar-inc-details" type="checkbox" checked class="mt-0.5 rounded border-slate-300 text-[#DC2626] focus:ring-[#DC2626]" />
               <span><b class="text-[#0F172A] block">Detalle ítem por ítem</b><span class="text-[11px] text-slate-500">Tabla completa de cada auditoría del sector.</span></span>
@@ -1199,10 +1202,6 @@
             <label class="flex items-start gap-2.5 p-2.5 rounded-xl bg-white border border-[#E2E8F0] cursor-pointer hover:border-slate-300 transition">
               <input id="ar-inc-matrix" type="checkbox" checked class="mt-0.5 rounded border-slate-300 text-[#DC2626] focus:ring-[#DC2626]" />
               <span><b class="text-[#0F172A] block">Desvíos recurrentes (0 pts)</b><span class="text-[11px] text-slate-500">Ranking de criterios incumplidos en el período.</span></span>
-            </label>
-            <label class="flex items-start gap-2.5 p-2.5 rounded-xl bg-white border border-[#E2E8F0] cursor-pointer hover:border-slate-300 transition">
-              <input id="ar-inc-plans" type="checkbox" checked class="mt-0.5 rounded border-slate-300 text-[#DC2626] focus:ring-[#DC2626]" />
-              <span><b class="text-[#0F172A] block">Planes de Acción del período</b><span class="text-[11px] text-slate-500">Causa raíz, acciones, responsable y estado.</span></span>
             </label>
             <label class="flex items-start gap-2.5 p-2.5 rounded-xl bg-white border border-[#E2E8F0] cursor-pointer hover:border-slate-300 transition">
               <input id="ar-inc-photos" type="checkbox" checked class="mt-0.5 rounded border-slate-300 text-[#DC2626] focus:ring-[#DC2626]" />
@@ -1214,12 +1213,15 @@
 
       <div class="px-6 py-4 bg-slate-50 border-t border-[#E2E8F0] flex flex-col sm:flex-row items-center justify-between gap-2.5 shrink-0">
         <button onclick="closeModal('modal-area-report')" class="w-full sm:w-auto px-4 py-2.5 text-xs font-semibold text-slate-600 bg-slate-200 hover:bg-slate-300 rounded-xl transition">Cancelar</button>
-        <div class="flex flex-col sm:flex-row items-center gap-2 w-full sm:w-auto">
+        <div class="flex flex-wrap items-center justify-end gap-2 w-full sm:w-auto">
+          <button id="ar-btn-mail" onclick="openAreaPeriodMailModal()" class="w-full sm:w-auto px-4 py-2.5 bg-blue-600 hover:bg-blue-700 disabled:opacity-40 disabled:cursor-not-allowed text-white font-bold text-xs rounded-xl shadow transition flex items-center justify-center gap-1.5">
+            <i class="fa-solid fa-paper-plane"></i> Enviar por Mail
+          </button>
           <button id="ar-btn-excel" onclick="downloadAreaPeriodReport('excel')" class="w-full sm:w-auto px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-40 disabled:cursor-not-allowed text-white font-bold text-xs rounded-xl shadow transition flex items-center justify-center gap-1.5">
-            <i class="fa-solid fa-file-excel"></i> Descargar Excel Completo
+            <i class="fa-solid fa-file-excel"></i> Descargar Excel
           </button>
           <button id="ar-btn-pdf" onclick="downloadAreaPeriodReport('pdf')" class="w-full sm:w-auto px-5 py-2.5 bg-[#DC2626] hover:bg-[#B91C1C] disabled:opacity-40 disabled:cursor-not-allowed text-white font-bold text-xs rounded-xl shadow transition flex items-center justify-center gap-1.5">
-            <i class="fa-solid fa-file-pdf"></i> Descargar PDF Completo
+            <i class="fa-solid fa-file-pdf"></i> Descargar PDF
           </button>
         </div>
       </div>
@@ -2605,6 +2607,7 @@ function doPost(e) {
       activeAudit: null,
       pendingPhotoItemTag: 'General',
       mailAuditId: null,
+      mailContext: null,
       editingPlanId: null,
       charts: { area: null, date: null, auditee: null, plans: null }
     };
@@ -4760,8 +4763,12 @@ function doPost(e) {
       const a = state.audits.find(x => x.id === auditId);
       if (!a) return;
       state.mailAuditId = auditId;
+      state.mailContext = { type: 'audit', auditId };
       const m = a.metrics || calculateAuditMetrics(a);
       const resp = getRespFor(a.branch, a.area);
+
+      document.getElementById('mail-modal-title').innerHTML = `<i class="fa-solid fa-paper-plane text-[#DC2626]"></i> Enviar Reporte por Mail`;
+      document.getElementById('mail-modal-subtitle').textContent = `${a.area} · ${a.auditee} · ${formatDateDDMMYYYY(a.date)} (PDF adjunto)`;
 
       document.getElementById('mail-to').value = a.respEmail || resp.email || '';
       document.getElementById('mail-cc').value = a.respCC || resp.cc || '';
@@ -4785,10 +4792,126 @@ function doPost(e) {
       document.getElementById('modal-mail').classList.remove('hidden');
     };
 
+    function getAreaPeriodRecipients(audits, branch, areaSel) {
+      const toEmails = [];
+      const ccEmails = [];
+      const pushResp = (b, ar) => {
+        const r = getRespFor(b, ar);
+        if (r.email) toEmails.push(r.email);
+        if (r.cc) ccEmails.push(r.cc);
+      };
+
+      if (branch && areaSel && areaSel !== '__ALL__') {
+        pushResp(branch, areaSel);
+      } else if (branch && areaSel === '__ALL__') {
+        const areaSet = Array.from(new Set((audits || []).map(a => a.area).filter(Boolean)));
+        areaSet.forEach(ar => pushResp(branch, ar));
+      } else if (!branch && areaSel && areaSel !== '__ALL__') {
+        const branchSet = Array.from(new Set((audits || []).map(a => a.branch).filter(Boolean)));
+        (branchSet.length ? branchSet : state.branches).forEach(b => pushResp(b, areaSel));
+      } else {
+        const seenPairs = new Set();
+        (audits || []).forEach(a => {
+          const k = `${a.branch}|${a.area}`;
+          if (seenPairs.has(k)) return;
+          seenPairs.add(k);
+          pushResp(a.branch, a.area);
+        });
+      }
+
+      // Respaldo con correos guardados en las propias auditorías si no había responsable configurado
+      if (!toEmails.length) {
+        (audits || []).forEach(a => { if (a.respEmail) toEmails.push(a.respEmail); });
+      }
+      if (!ccEmails.length) {
+        (audits || []).forEach(a => { if (a.respCC) ccEmails.push(a.respCC); });
+      }
+
+      return {
+        to: splitUniqueCsv(toEmails.join(',')).join(', '),
+        cc: splitUniqueCsv(ccEmails.join(',')).join(', ')
+      };
+    }
+
+    window.openAreaPeriodMailModal = function() {
+      const { period, branch, areaSel } = getAreaPeriodSelection();
+      const audits = getAreaPeriodAudits(period, branch, areaSel);
+      if (!audits.length) return showToast('No hay auditorías para enviar en esta selección', 'warning');
+
+      const opts = {
+        incDetails: !!document.getElementById('ar-inc-details')?.checked,
+        incMatrix: !!document.getElementById('ar-inc-matrix')?.checked,
+        incPhotos: !!document.getElementById('ar-inc-photos')?.checked
+      };
+
+      state.mailContext = { type: 'areaPeriod', period, branch, areaSel, opts };
+      state.mailAuditId = null;
+
+      const agg = computeGroupAggregate(audits);
+      const periodLabel = period ? `${formatMonthPeriod(period)} (${period})` : 'Histórico completo';
+      const periodShort = period ? formatMonthPeriod(period) : 'Histórico';
+      const branchLabel = branch || 'Todas las sucursales';
+      const areaLabel = areaSel === '__ALL__' ? 'Todas las áreas' : areaSel;
+      const recipients = getAreaPeriodRecipients(audits, branch, areaSel);
+      const recurring = buildRecurringDeviations(audits);
+
+      document.getElementById('mail-modal-title').innerHTML = `<i class="fa-solid fa-paper-plane text-[#DC2626]"></i> Enviar Reporte por Área y Período`;
+      document.getElementById('mail-modal-subtitle').textContent = `${areaLabel} · ${branchLabel} · ${periodShort} · ${agg.count} auditoría(s) (PDF adjunto)`;
+
+      document.getElementById('mail-to').value = recipients.to;
+      document.getElementById('mail-cc').value = recipients.cc;
+      document.getElementById('mail-subject').value = `Reporte de Auditorías - ${areaLabel} - ${branchLabel} - ${periodShort} (${agg.avgPct.toFixed(1)}%)`;
+
+      const audListLines = audits.map(a => {
+        const m = a.metrics || calculateAuditMetrics(a);
+        const areaPrefix = areaSel === '__ALL__' ? `[${a.area}] ` : '';
+        const brSuffix = !branch ? ` (${a.branch})` : '';
+        return `• ${formatDateDDMMYYYY(a.date)} — ${areaPrefix}${a.auditee}${brSuffix}: ${m.percent.toFixed(1)}% (1 pt: ${m.pass} | Desvíos: ${m.fail} | N/A: ${m.na})`;
+      });
+
+      const recLines = recurring.slice(0, 15).map(r => {
+        const areaPrefix = areaSel === '__ALL__' ? `[${r.area}] ` : '';
+        return `- ${areaPrefix}Ítem ${r.itemId} (${r.count} ${r.count === 1 ? 'caso' : 'casos'}): ${r.criterio} — Auditado(s): ${r.auditees}`;
+      });
+      if (recurring.length > 15) recLines.push(`... y ${recurring.length - 15} desvío(s) adicional(es) detallados en el PDF adjunto.`);
+
+      document.getElementById('mail-body').value = [
+        `Estimado/a,`, ``,
+        `Se adjunta el reporte consolidado de auditorías internas correspondiente al siguiente período:`,
+        `• Sucursal: ${branchLabel} | Área: ${areaLabel}`,
+        `• Período: ${periodLabel}`,
+        `• Total auditorías: ${agg.count} (${agg.uniqueAuditees} auditado/s)`,
+        `• Promedio de cumplimiento: ${agg.avgPct.toFixed(1)}% (En meta 90% o más: ${agg.inMeta}/${agg.count} | Cumple: ${agg.pass} | Desvíos: ${agg.fail} | N/A: ${agg.na})`, ``,
+        `AUDITORÍAS REALIZADAS:`,
+        ...audListLines, ``,
+        recLines.length ? `DESVÍOS DETECTADOS (0 PTS):\n${recLines.join('\n')}` : `Sin desvíos detectados en el período.`, ``,
+        `Por favor revisar los hallazgos en el PDF adjunto para completar posteriormente el Plan de Acción correspondiente.`,
+        ...(state.sheetsCfg.sheetUrl ? [`Planilla en Google Sheets: ${state.sheetsCfg.sheetUrl}`, ``] : []),
+        `Saludos,\nAutolux Calidad`
+      ].filter(line => line !== null && line !== undefined && line !== false).join('\n');
+
+      const hasScript = !!state.sheetsCfg.scriptUrl;
+      document.getElementById('btn-send-auto-mail').classList.toggle('hidden', !hasScript);
+      document.getElementById('mail-no-script-hint').classList.toggle('hidden', hasScript);
+
+      closeModal('modal-area-report');
+      document.getElementById('modal-mail').classList.remove('hidden');
+    };
+
+    function triggerDownloadCurrentMailPdf() {
+      const ctx = state.mailContext;
+      if (ctx && ctx.type === 'areaPeriod') {
+        const pdf = buildAreaPeriodPDF(ctx.period, ctx.branch, ctx.areaSel, ctx.opts);
+        pdf.save(`${getAreaPeriodBaseFileName(ctx.period, ctx.branch, ctx.areaSel)}.pdf`);
+        showToast('Reporte PDF por área descargado para adjuntar', 'success');
+      } else if (state.mailAuditId) {
+        exportAuditPDF(state.mailAuditId);
+      }
+    }
+
     window.sendAutomaticMailWithPDF = async function() {
-      const a = state.audits.find(x => x.id === state.mailAuditId);
-      const to = document.getElementById('mail-to').value.trim();
-      const cc = document.getElementById('mail-cc').value.trim();
+      const to = splitUniqueCsv(document.getElementById('mail-to').value).join(', ');
+      const cc = splitUniqueCsv(document.getElementById('mail-cc').value).join(', ');
       const subject = document.getElementById('mail-subject').value.trim();
       const body = document.getElementById('mail-body').value;
       if (!to) return showToast('Ingresá al menos un destinatario', 'error');
@@ -4798,25 +4921,63 @@ function doPost(e) {
       btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Enviando correo con PDF...';
 
       try {
-        const pureBase64 = buildAuditPdfBase64(a);
-        const m = a.metrics || calculateAuditMetrics(a);
-        const res = await postToAppsScript({
-          action: 'sendEmail',
-          to,
-          cc,
-          subject,
-          body,
-          auditId: a.id,
-          area: a.area,
-          branch: a.branch,
-          auditee: a.auditee,
-          auditor: a.auditor,
-          date: formatDateDDMMYYYY(a.date),
-          metrics: m,
-          generalObs: a.generalObs || '',
-          pdfBase64: pureBase64,
-          pdfFileName: getPdfFileName(a)
-        });
+        const ctx = state.mailContext;
+        let payload;
+
+        if (ctx && ctx.type === 'areaPeriod') {
+          const audits = getAreaPeriodAudits(ctx.period, ctx.branch, ctx.areaSel);
+          if (!audits.length) throw new Error('No hay auditorías para enviar');
+          const agg = computeGroupAggregate(audits);
+          const periodLabel = ctx.period ? `${formatMonthPeriod(ctx.period)} (${ctx.period})` : 'Histórico completo';
+          const areaLabel = ctx.areaSel === '__ALL__' ? 'Todas las áreas' : ctx.areaSel;
+          const branchLabel = ctx.branch || 'Todas las sucursales';
+          const pdf = buildAreaPeriodPDF(ctx.period, ctx.branch, ctx.areaSel, ctx.opts);
+          const dataUri = pdf.output('datauristring');
+          const pureBase64 = dataUri.substring(dataUri.indexOf(',') + 1).replace(/\s+/g, '');
+          const fname = `${getAreaPeriodBaseFileName(ctx.period, ctx.branch, ctx.areaSel)}.pdf`;
+
+          payload = {
+            action: 'sendEmail',
+            to,
+            cc,
+            subject,
+            body,
+            auditId: `AREA_${ctx.period || 'HIST'}`,
+            area: areaLabel,
+            branch: branchLabel,
+            auditee: `${agg.count} auditoría(s) · ${agg.uniqueAuditees} auditado(s)`,
+            auditor: state.currentUser?.name || state.currentUser?.email || 'Autolux Calidad',
+            date: periodLabel,
+            metrics: { percent: agg.avgPct, pass: agg.pass, fail: agg.fail, na: agg.na },
+            generalObs: '',
+            pdfBase64: pureBase64,
+            pdfFileName: fname
+          };
+        } else {
+          const a = state.audits.find(x => x.id === state.mailAuditId);
+          if (!a) throw new Error('No se encontró la auditoría');
+          const pureBase64 = buildAuditPdfBase64(a);
+          const m = a.metrics || calculateAuditMetrics(a);
+          payload = {
+            action: 'sendEmail',
+            to,
+            cc,
+            subject,
+            body,
+            auditId: a.id,
+            area: a.area,
+            branch: a.branch,
+            auditee: a.auditee,
+            auditor: a.auditor,
+            date: formatDateDDMMYYYY(a.date),
+            metrics: m,
+            generalObs: a.generalObs || '',
+            pdfBase64: pureBase64,
+            pdfFileName: getPdfFileName(a)
+          };
+        }
+
+        const res = await postToAppsScript(payload);
         if (res.ok && res.emailSent) {
           showToast(`Correo enviado exitosamente a ${to} con PDF adjunto`, 'success');
           closeModal('modal-mail');
@@ -4831,7 +4992,7 @@ function doPost(e) {
     };
 
     window.mailDownloadAndOutlookWeb = function() {
-      exportAuditPDF(state.mailAuditId);
+      triggerDownloadCurrentMailPdf();
       const to = encodeURIComponent(document.getElementById('mail-to').value.trim());
       const cc = encodeURIComponent(document.getElementById('mail-cc').value.trim());
       const sub = encodeURIComponent(document.getElementById('mail-subject').value.trim());
@@ -4839,7 +5000,7 @@ function doPost(e) {
       window.open(`https://outlook.office.com/mail/deeplink/compose?to=${to}&cc=${cc}&subject=${sub}&body=${body}`, '_blank');
     };
     window.mailDownloadAndGmailWeb = function() {
-      exportAuditPDF(state.mailAuditId);
+      triggerDownloadCurrentMailPdf();
       const to = encodeURIComponent(document.getElementById('mail-to').value.trim());
       const cc = encodeURIComponent(document.getElementById('mail-cc').value.trim());
       const sub = encodeURIComponent(document.getElementById('mail-subject').value.trim());
@@ -4847,7 +5008,7 @@ function doPost(e) {
       window.open(`https://mail.google.com/mail/?view=cm&fs=1&to=${to}&cc=${cc}&su=${sub}&body=${body}`, '_blank');
     };
     window.mailOpenMailtoCompact = function() {
-      exportAuditPDF(state.mailAuditId);
+      triggerDownloadCurrentMailPdf();
       const to = encodeURIComponent(document.getElementById('mail-to').value.trim());
       const sub = encodeURIComponent(document.getElementById('mail-subject').value.trim());
       const shortBody = encodeURIComponent(document.getElementById('mail-body').value.slice(0, 900));
@@ -5377,10 +5538,6 @@ function doPost(e) {
         const p = extractMonthPeriod(a.date);
         if (p && p !== 'SIN-PERIODO') set.add(p);
       });
-      (state.plans || []).forEach(pl => {
-        const p = extractMonthPeriod(pl.fecha, pl.periodo);
-        if (p && p !== 'SIN-PERIODO') set.add(p);
-      });
       return Array.from(set).sort().reverse();
     }
 
@@ -5412,33 +5569,6 @@ function doPost(e) {
           const cmpD = String(a.date || '').localeCompare(String(b.date || ''));
           if (cmpD !== 0) return cmpD;
           return String(a.auditee || '').localeCompare(String(b.auditee || ''));
-        });
-    }
-
-    function getAreaPeriodPlans(period, branch, areaSel, auditsSubset) {
-      const auditIdSet = new Set((auditsSubset || []).map(a => String(a.id)));
-      const targetAreas = new Set((auditsSubset || []).map(a => a.area));
-      if (areaSel && areaSel !== '__ALL__') targetAreas.add(areaSel);
-
-      return (state.plans || [])
-        .filter(p => {
-          const pPeriod = extractMonthPeriod(p.fecha, p.periodo);
-          const sameAudit = planBelongsToAuditSet(p, auditIdSet);
-          if (sameAudit) {
-            if (areaSel && areaSel !== '__ALL__' && p.area !== areaSel) return false;
-            return true;
-          }
-          if (branch && p.sucursal !== branch) return false;
-          if (period && pPeriod !== period) return false;
-          if (areaSel && areaSel !== '__ALL__') return p.area === areaSel;
-          return targetAreas.size === 0 ? true : targetAreas.has(p.area);
-        })
-        .sort((a, b) => {
-          const cmpA = String(a.area || '').localeCompare(String(b.area || ''));
-          if (cmpA !== 0) return cmpA;
-          const nA = parseInt(a.itemId, 10), nB = parseInt(b.itemId, 10);
-          if (!isNaN(nA) && !isNaN(nB)) return nA - nB;
-          return String(a.itemId || '').localeCompare(String(b.itemId || ''));
         });
     }
 
@@ -5636,16 +5766,16 @@ function doPost(e) {
       aSel.value = (currentArea === '__ALL__' || areas.includes(currentArea)) ? currentArea : '__ALL__';
 
       const audits = getAreaPeriodAudits(period, branch, aSel.value);
-      const plans = getAreaPeriodPlans(period, branch, aSel.value, audits);
       const agg = computeGroupAggregate(audits);
-      const closedPlans = plans.filter(p => p.estado === 'Cerrado').length;
       const scoreInfo = getScoreInfo(agg.avgPct);
 
       const previewEl = document.getElementById('ar-preview');
+      const btnMail = document.getElementById('ar-btn-mail');
       const btnPdf = document.getElementById('ar-btn-pdf');
       const btnExcel = document.getElementById('ar-btn-excel');
       const hasAudits = audits.length > 0;
 
+      if (btnMail) btnMail.disabled = !hasAudits;
       if (btnPdf) btnPdf.disabled = !hasAudits;
       if (btnExcel) btnExcel.disabled = !hasAudits;
 
@@ -5694,9 +5824,9 @@ function doPost(e) {
             <span class="text-[10px] text-slate-400 block">${agg.photos} foto(s) adj.</span>
           </div>
           <div class="bg-white rounded-xl border border-[#E2E8F0] p-2.5">
-            <span class="text-[10px] font-bold uppercase text-amber-600 block">Planes Acción</span>
-            <span class="text-xl font-extrabold text-[#0F172A] tabular-nums">${closedPlans}/${plans.length}</span>
-            <span class="text-[10px] text-slate-400 block">cerrados</span>
+            <span class="text-[10px] font-bold uppercase text-emerald-600 block">Cumplidos (1)</span>
+            <span class="text-xl font-extrabold text-emerald-600 tabular-nums">${agg.pass}</span>
+            <span class="text-[10px] text-slate-400 block">de ${agg.evaluated} evaluables</span>
           </div>
         </div>
         <div class="max-h-40 overflow-y-auto bg-white rounded-xl border border-[#E2E8F0] px-3 py-2">
@@ -5721,7 +5851,6 @@ function doPost(e) {
 
     function buildAreaPeriodPDF(period, branch, areaSel, opts) {
       const audits = getAreaPeriodAudits(period, branch, areaSel);
-      const plans = getAreaPeriodPlans(period, branch, areaSel, audits);
       const periodLabel = period ? `${formatMonthPeriod(period)} (${period})` : 'Histórico completo';
       const branchLabel = branch || 'Todas las sucursales';
       const areaLabel = areaSel === '__ALL__' ? 'Todas las áreas auditadas' : areaSel;
@@ -5808,7 +5937,6 @@ function doPost(e) {
       pdf.setFontSize(17);
       pdf.text(`${globalAgg.avgPct.toFixed(1)}%  (${gInfo.label})`, marginX + 5, y + 17.5);
 
-      const gClosedPlans = plans.filter(p => p.estado === 'Cerrado').length;
       pdf.setFontSize(8.2);
       pdf.setTextColor(15, 23, 42); pdf.text(`Auditorías realizadas: ${globalAgg.count}`, 96, y + 7.5);
       pdf.setTextColor(5, 150, 105); pdf.text(`En Meta (>=90%): ${globalAgg.inMeta} (${Math.round((globalAgg.inMeta / Math.max(1, globalAgg.count)) * 100)}%)`, 96, y + 13.5);
@@ -5816,7 +5944,7 @@ function doPost(e) {
 
       pdf.setTextColor(5, 150, 105); pdf.text(`Cumplidos (1 pt): ${globalAgg.pass}`, 148, y + 7.5);
       pdf.setTextColor(220, 38, 38); pdf.text(`Desvíos (0 pts): ${globalAgg.fail}`, 148, y + 13.5);
-      pdf.setTextColor(15, 23, 42); pdf.text(`Planes cerrados: ${gClosedPlans}/${plans.length}`, 148, y + 19.5);
+      pdf.setTextColor(100, 116, 139); pdf.text(`No Aplica (N/A): ${globalAgg.na}`, 148, y + 19.5);
 
       y += 32;
 
@@ -5830,21 +5958,19 @@ function doPost(e) {
         const compBody = areasOrder.map(ar => {
           const arAuds = audits.filter(a => a.area === ar);
           const arAgg = computeGroupAggregate(arAuds);
-          const arPlans = plans.filter(p => p.area === ar);
-          const arClosed = arPlans.filter(p => p.estado === 'Cerrado').length;
           return [
             ar,
             String(arAgg.count),
             `${arAgg.avgPct.toFixed(1)}%`,
             `${arAgg.inMeta}/${arAgg.count}`,
+            String(arAgg.pass),
             String(arAgg.fail),
-            `${arClosed}/${arPlans.length}`,
             getScoreInfo(arAgg.avgPct).label
           ];
         });
         pdf.autoTable({
           startY: y,
-          head: [['Área / Sector', 'Auditorías', 'Promedio %', 'En Meta', 'Desvíos', 'Planes Cerr.', 'Estado']],
+          head: [['Área / Sector', 'Auditorías', 'Promedio %', 'En Meta', 'Cumple (1)', 'Desvíos', 'Estado']],
           body: compBody,
           theme: 'grid',
           margin: { left: marginX, right: marginX, top: 14, bottom: 16 },
@@ -5869,7 +5995,6 @@ function doPost(e) {
       // ==================== SECCIONES POR ÁREA ====================
       areasOrder.forEach((ar, areaIdx) => {
         const arAuds = audits.filter(a => a.area === ar);
-        const arPlans = plans.filter(p => p.area === ar);
         const arAgg = computeGroupAggregate(arAuds);
 
         if (areaIdx > 0) {
@@ -6031,64 +6156,6 @@ function doPost(e) {
               styles: { font: 'helvetica', fontSize: 7.2, cellPadding: 2, overflow: 'linebreak', valign: 'top', lineColor: [203, 213, 225], lineWidth: 0.2 },
               headStyles: { fillColor: [185, 28, 28], textColor: [255, 255, 255], fontStyle: 'bold', fontSize: 7.5 },
               columnStyles: { 0: { cellWidth: 14, halign: 'center', fontStyle: 'bold' }, 1: { cellWidth: 52 }, 2: { cellWidth: 12, halign: 'center', fontStyle: 'bold' }, 3: { cellWidth: 34 }, 4: { cellWidth: 70 } }
-            });
-            y = pdf.lastAutoTable.finalY + 7;
-          }
-        }
-
-        // 4. Planes de Acción del período
-        if (opts.incPlans) {
-          y = ensureSpace(y, 24);
-          pdf.setTextColor(15, 23, 42);
-          pdf.setFont('helvetica', 'bold');
-          pdf.setFontSize(9.5);
-          pdf.text(`${secNum}. Planes de Acción del Sector y Período`, marginX, y);
-          secNum++;
-          y += 2;
-          if (!arPlans.length) {
-            pdf.setFont('helvetica', 'normal');
-            pdf.setFontSize(8.2);
-            pdf.setTextColor(100, 116, 139);
-            pdf.text('No se registran planes de acción para este sector y período.', marginX, y + 4);
-            y += 10;
-          } else {
-            pdf.autoTable({
-              startY: y,
-              head: [['Ítem', 'Criterio / Auditados', 'Causa / Acciones (Inm. y Corr.)', 'Responsable', 'Comp.', 'Estado']],
-              body: arPlans.map(p => {
-                const overdue = isPlanOverdue(p);
-                const estLabel = overdue ? 'Vencido' : (p.estado || 'Pendiente');
-                const critTxt = `${p.criterio || '—'}\nAuditado(s): ${p.auditado || '—'}`;
-                const actTxt = `Causa: ${p.causaRaiz || 'Sin cargar'}\nInm.: ${p.accionInmediata || 'Sin cargar'}\nCorr.: ${p.accionCorrectiva || 'Sin cargar'}`;
-                return [
-                  `Ítem ${p.itemId}`,
-                  critTxt,
-                  actTxt,
-                  normalizePlanResponsable(p.responsable, p.area),
-                  p.fechaCompromiso ? formatDateDDMMYYYY(p.fechaCompromiso) : '—',
-                  estLabel
-                ];
-              }),
-              theme: 'grid',
-              margin: { left: marginX, right: marginX, top: 14, bottom: 16 },
-              styles: { font: 'helvetica', fontSize: 7.0, cellPadding: 2, overflow: 'linebreak', valign: 'top', lineColor: [203, 213, 225], lineWidth: 0.2 },
-              headStyles: { fillColor: [15, 23, 42], textColor: [255, 255, 255], fontStyle: 'bold', fontSize: 7.4 },
-              columnStyles: {
-                0: { cellWidth: 15, halign: 'center', fontStyle: 'bold' },
-                1: { cellWidth: 46 },
-                2: { cellWidth: 62 },
-                3: { cellWidth: 26 },
-                4: { cellWidth: 17, halign: 'center' },
-                5: { cellWidth: 16, halign: 'center', fontStyle: 'bold' }
-              },
-              didParseCell: function(data) {
-                if (data.section === 'body' && data.column.index === 5) {
-                  const st = String(data.cell.raw);
-                  if (st === 'Cerrado') { data.cell.styles.fillColor = [209, 250, 229]; data.cell.styles.textColor = [4, 120, 87]; }
-                  else if (st === 'En Proceso') { data.cell.styles.fillColor = [254, 243, 199]; data.cell.styles.textColor = [180, 83, 9]; }
-                  else { data.cell.styles.fillColor = [254, 226, 226]; data.cell.styles.textColor = [185, 28, 28]; }
-                }
-              }
             });
             y = pdf.lastAutoTable.finalY + 7;
           }
@@ -6305,13 +6372,11 @@ function doPost(e) {
 
     function exportAreaPeriodExcel(period, branch, areaSel, opts) {
       const audits = getAreaPeriodAudits(period, branch, areaSel);
-      const plans = getAreaPeriodPlans(period, branch, areaSel, audits);
       const periodLabel = period ? `${formatMonthPeriod(period)} (${period})` : 'Histórico completo';
       const branchLabel = branch || 'Todas las sucursales';
       const areaLabel = areaSel === '__ALL__' ? 'Todas las áreas auditadas' : areaSel;
       const areasOrder = Array.from(new Set(audits.map(a => a.area)));
       const globalAgg = computeGroupAggregate(audits);
-      const closedGlobal = plans.filter(p => p.estado === 'Cerrado').length;
 
       const wb = XLSX.utils.book_new();
       const setWidths = (ws, widths) => { ws['!cols'] = widths.map(w => ({ wch: w })); return ws; };
@@ -6335,19 +6400,16 @@ function doPost(e) {
         ['Desvíos (0 pts)', globalAgg.fail],
         ['No Aplica (N/A)', globalAgg.na],
         ['Fotos Adjuntas', globalAgg.photos],
-        ['Planes de Acción Cerrados', `${closedGlobal} / ${plans.length}`],
         [],
         ['RESUMEN POR ÁREA'],
-        ['Área / Sector', 'Auditorías', 'Evaluables', 'Cumple (1)', 'Desvíos (0)', 'N/A', 'Promedio %', 'En Meta', 'Planes Cerr. / Total', 'Estado']
+        ['Área / Sector', 'Auditorías', 'Evaluables', 'Cumple (1)', 'Desvíos (0)', 'N/A', 'Promedio %', 'En Meta', 'Estado']
       ];
       areasOrder.forEach(ar => {
         const arAuds = audits.filter(a => a.area === ar);
         const arAgg = computeGroupAggregate(arAuds);
-        const arPlans = plans.filter(p => p.area === ar);
-        const arClosed = arPlans.filter(p => p.estado === 'Cerrado').length;
-        resRows.push([ar, arAgg.count, arAgg.evaluated, arAgg.pass, arAgg.fail, arAgg.na, `${arAgg.avgPct.toFixed(1)}%`, `${arAgg.inMeta}/${arAgg.count}`, `${arClosed}/${arPlans.length}`, getScoreInfo(arAgg.avgPct).label]);
+        resRows.push([ar, arAgg.count, arAgg.evaluated, arAgg.pass, arAgg.fail, arAgg.na, `${arAgg.avgPct.toFixed(1)}%`, `${arAgg.inMeta}/${arAgg.count}`, getScoreInfo(arAgg.avgPct).label]);
       });
-      XLSX.utils.book_append_sheet(wb, setWidths(XLSX.utils.aoa_to_sheet(resRows), [32, 18, 16, 16, 13, 10, 14, 12, 18, 14]), 'Resumen Ejecutivo');
+      XLSX.utils.book_append_sheet(wb, setWidths(XLSX.utils.aoa_to_sheet(resRows), [32, 18, 16, 16, 13, 10, 14, 12, 14]), 'Resumen Ejecutivo');
 
       // Hoja 2: Auditorías del Período
       const audRows = [['Audit_ID', 'Fecha', 'Sucursal', 'Área', 'Auditado', 'Auditor', 'OR_Referencia', 'Evaluables', 'Cumple_1', 'Desvios_0', 'No_Aplica', '%_Cumplimiento', 'Estado', 'Fotos', 'Email_Responsable', 'Observacion_General']];
@@ -6397,17 +6459,6 @@ function doPost(e) {
         XLSX.utils.book_append_sheet(wb, setWidths(XLSX.utils.aoa_to_sheet(detRows), [18, 12, 16, 22, 20, 18, 10, 18, 26, 48, 12, 36]), 'Detalle Items');
       }
 
-      // Hoja 6: Planes de Acción
-      if (opts.incPlans) {
-        const plRows = [['Periodo', 'Cantidad_Desvios', 'Plan_ID', 'Fecha_Auditoria', 'Sucursal', 'Area', 'Auditados', 'Item_ID', 'Referencia', 'Criterio_Incumplido', 'Observacion_Auditor', 'Causa_Raiz', 'Accion_Inmediata', 'Accion_Correctiva', 'Indicador_Eficiencia', 'Objetivo_Indicador', 'Responsable', 'Fecha_Compromiso', 'Estado_Plan', 'Fecha_Cierre', 'Evidencia']];
-        plans.forEach(p => {
-          const pPeriod = p.periodo || extractMonthPeriod(p.fecha);
-          const qty = Math.max(Number(p.cantidad || 1), getPlanAuditIds(p).length);
-          plRows.push([pPeriod, qty, p.planId, formatDateDDMMYYYY(p.fecha), p.sucursal, p.area, p.auditado, p.itemId, p.referencia || '', p.criterio, p.observacion, p.causaRaiz, p.accionInmediata || '', p.accionCorrectiva, p.indicadorEficiencia || '', p.objetivoIndicador || '', normalizePlanResponsable(p.responsable, p.area), p.fechaCompromiso ? formatDateDDMMYYYY(p.fechaCompromiso) : '', isPlanOverdue(p) ? 'Vencido' : p.estado, p.fechaCierre ? formatDateDDMMYYYY(p.fechaCierre) : '', p.evidencia]);
-        });
-        XLSX.utils.book_append_sheet(wb, setWidths(XLSX.utils.aoa_to_sheet(plRows), [10, 14, 24, 14, 16, 22, 24, 10, 16, 42, 42, 30, 30, 32, 24, 20, 20, 14, 12, 14, 26]), 'Planes de Accion');
-      }
-
       const fileName = `${getAreaPeriodBaseFileName(period, branch, areaSel)}.xlsx`;
       XLSX.writeFile(wb, fileName);
       return fileName;
@@ -6421,7 +6472,6 @@ function doPost(e) {
       const opts = {
         incDetails: !!document.getElementById('ar-inc-details')?.checked,
         incMatrix: !!document.getElementById('ar-inc-matrix')?.checked,
-        incPlans: !!document.getElementById('ar-inc-plans')?.checked,
         incPhotos: !!document.getElementById('ar-inc-photos')?.checked
       };
 
