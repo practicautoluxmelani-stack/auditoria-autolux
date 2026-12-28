@@ -285,6 +285,9 @@
             <button onclick="syncFromGoogleSheets()" class="px-3.5 py-2 bg-white hover:bg-blue-50 text-blue-700 border border-blue-200 rounded-xl text-xs font-semibold shadow-sm transition flex items-center gap-1.5">
               <i class="fa-solid fa-arrows-rotate"></i> Sincronizar Sheets
             </button>
+            <button onclick="syncLinkedOrScoresRetroactively({ fromButton: true })" title="Actualiza automáticamente los ítems de Control OR en auditorías ya guardadas de Taller (ID 12), Servicio (ID 20) y Citas Presencial (ID 22)" class="px-3.5 py-2 bg-white hover:bg-amber-50 text-amber-800 border border-amber-300 rounded-xl text-xs font-semibold shadow-sm transition flex items-center gap-1.5">
+              <i class="fa-solid fa-link text-amber-600"></i> Actualizar Puntajes OR
+            </button>
             <button onclick="loadSampleApril2026()" class="px-3.5 py-2 bg-white hover:bg-slate-50 text-slate-700 border border-[#E2E8F0] rounded-xl text-xs font-semibold shadow-sm transition flex items-center gap-1.5">
               <i class="fa-solid fa-database text-[#DC2626]"></i> Cargar Datos Ejemplo (Abril 2026)
             </button>
@@ -497,7 +500,7 @@
               <div>
                 <label class="block text-xs font-semibold text-slate-600 mb-1.5">Sucursal *</label>
                 <div class="flex gap-1.5">
-                  <select id="audit-branch" onchange="onAuditAreaChange()" class="flex-1 px-3 py-2.5 text-sm border border-[#E2E8F0] rounded-xl bg-white focus:border-[#DC2626] focus:outline-none"></select>
+                  <select id="audit-branch" onchange="onAuditAreaChange(false, 'branch')" class="flex-1 px-3 py-2.5 text-sm border border-[#E2E8F0] rounded-xl bg-white focus:border-[#DC2626] focus:outline-none"></select>
                   <button type="button" onclick="openAddBranchModal()" title="Agregar sucursal" class="px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-sm font-bold transition">
                     <i class="fa-solid fa-plus"></i>
                   </button>
@@ -518,7 +521,7 @@
 
               <div>
                 <label class="block text-xs font-semibold text-slate-600 mb-1.5">Área a Auditar *</label>
-                <select id="audit-area" onchange="onAuditAreaChange()" class="w-full px-3 py-2.5 text-sm border border-[#E2E8F0] rounded-xl bg-white focus:border-[#DC2626] focus:outline-none"></select>
+                <select id="audit-area" onchange="onAuditAreaChange(false, 'area')" class="w-full px-3 py-2.5 text-sm border border-[#E2E8F0] rounded-xl bg-white focus:border-[#DC2626] focus:outline-none"></select>
               </div>
 
               <div id="audit-auditee-single-wrap">
@@ -1464,7 +1467,8 @@
           { id: 5, ref: "EM - Operaciones EM", act: "Lay-Out / Vías de flujo", preg: "¿No hay vehículos estacionados en vías de flujo?", evid: "Foto pasillos", desc: "Pasillos libres sin obstrucciones." },
           { id: 10, ref: "GC-P-MED-03", act: "Disposición de Residuos", preg: "¿Se mantiene una correcta clasificación de residuos en estaciones?", evid: "Foto estación", desc: "Estaciones por color correctas (4/4)." },
           { id: 11, ref: "GC-PO-MED-01 (SGA)", act: "Productos químicos", preg: "¿Recipientes químicos correctamente etiquetados y en buen estado?", evid: "Foto recipientes", desc: "Etiqueta SGA acorde a la sustancia y envase íntegro." },
-          { id: 12, ref: "Orden de Reparación", act: "Completado de OR", preg: "¿Se completan las órdenes de reparación correctamente (>90%)?", evid: "Foto OR", desc: "Puntaje documental > 90% = 1 punto." }
+          { id: 13, ref: "HIGIENE Y SEGURIDAD", act: "Uniforme y EPP", preg: "Uso de uniforme de trabajo y EPP suministrados", evid: "Observación / Foto", desc: "Uniforme de trabajo completo y elementos de protección personal (EPP) requeridos para el taller (botines de seguridad, gafas, guantes, protección auditiva según tarea)." },
+          { id: 12, ref: "Orden de Reparación", act: "Completado de OR", preg: "¿Se completan las órdenes de reparación correctamente (>=90%)?", evid: "Foto OR / Control Documental OR", desc: "Vinculado automáticamente con Control Documental OR del período: resultado >= 90% = 1 punto; < 90% = 0 puntos." }
         ]
       },
       "Control Documental OR": {
@@ -1858,7 +1862,279 @@
       return { total, answered, pass, fail, na, evaluated, percent, isPersonFiltered: true, allNaForPerson: evaluated === 0 };
     }
 
-        function resolveCriterionInfo(area, itemId, rawCriterio, rawRef) {
+    // ==================== VINCULACIÓN AUTOMÁTICA CON CONTROL DOCUMENTAL OR ====================
+    function normalizePersonName(str) {
+      return String(str || '').trim().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ').toLowerCase();
+    }
+
+    function getPrevMonthPeriod(ym) {
+      const m = String(ym || '').match(/^(\d{4})-(\d{2})$/);
+      if (!m) return '';
+      let y = parseInt(m[1], 10);
+      let mo = parseInt(m[2], 10) - 1;
+      if (mo < 1) { mo = 12; y -= 1; }
+      return `${y}-${String(mo).padStart(2, '0')}`;
+    }
+
+    function getOrLinkedItemIdForArea(area) {
+      const a = String(area || '').trim();
+      if (a === 'Taller') return '12';
+      if (a === 'Servicio') return '20';
+      if (a === 'Citas Presencial') return '22';
+      return '';
+    }
+
+    function isOrLinkedCriterion(area, itemId) {
+      const targetId = getOrLinkedItemIdForArea(area);
+      if (!targetId) return false;
+      const id = String(itemId ?? '').replace(/^ID\s*/i, '').trim();
+      return id === targetId;
+    }
+
+    function computeLinkedOrCompliance(branch, auditee, period) {
+      const targetNorm = normalizePersonName(auditee);
+      const baseRes = {
+        period,
+        periodLabel: formatMonthPeriod(period),
+        orCount: 0,
+        pass: 0,
+        fail: 0,
+        na: 0,
+        evaluated: 0,
+        percent: null,
+        autoScore: null,
+        obsText: '',
+        orRefs: []
+      };
+      if (!targetNorm || !period || period === 'SIN-PERIODO') return baseRes;
+
+      const orAudits = (state.audits || []).filter(a =>
+        isControlDocOr(a) &&
+        (!branch || a.branch === branch) &&
+        extractMonthPeriod(a.date) === period
+      );
+
+      orAudits.forEach(orAud => {
+        let aPass = 0, aFail = 0, aNa = 0;
+        if (hasNamedOrResponsables(orAud)) {
+          (orAud.responses || []).forEach(r => {
+            const info = getItemResponsibleInfo(orAud, r);
+            if (normalizePersonName(info.personName) !== targetNorm) return;
+            const sc = String(r.score ?? '').trim();
+            if (sc === '1') aPass++;
+            else if (sc === '0') aFail++;
+            else if (sc === 'NA' || sc === 'N/A') aNa++;
+          });
+        } else if (normalizePersonName(orAud.auditee) === targetNorm) {
+          (orAud.responses || []).forEach(r => {
+            const sc = String(r.score ?? '').trim();
+            if (sc === '1') aPass++;
+            else if (sc === '0') aFail++;
+            else if (sc === 'NA' || sc === 'N/A') aNa++;
+          });
+        }
+        if (aPass + aFail > 0) {
+          baseRes.orCount++;
+          baseRes.pass += aPass;
+          baseRes.fail += aFail;
+          baseRes.na += aNa;
+          const refLabel = (orAud.ref && orAud.ref !== 'N/A') ? orAud.ref : formatDateDDMMYYYY(orAud.date);
+          baseRes.orRefs.push(refLabel);
+        }
+      });
+
+      baseRes.evaluated = baseRes.pass + baseRes.fail;
+      if (baseRes.evaluated > 0) {
+        baseRes.percent = Number(((baseRes.pass / baseRes.evaluated) * 100).toFixed(1));
+        baseRes.autoScore = baseRes.percent >= 90 ? '1' : '0';
+        const orLbl = baseRes.orCount === 1 ? '1 OR' : `${baseRes.orCount} ORs`;
+        const failSuffix = baseRes.fail > 0 ? `, ${baseRes.fail} desvío(s)` : '';
+        baseRes.obsText = `Vinculado con Control Documental OR (${baseRes.periodLabel}): ${baseRes.percent.toFixed(1)}% en ${orLbl} (${baseRes.pass}/${baseRes.evaluated} ítems cumplidos${failSuffix}).`;
+      }
+      return baseRes;
+    }
+
+    function getLinkedOrSummaryForAudit(a) {
+      const period = extractMonthPeriod(a?.date || '');
+      const current = computeLinkedOrCompliance(a?.branch || '', a?.auditee || '', period);
+      const prevPeriod = getPrevMonthPeriod(period);
+      const prev = prevPeriod ? computeLinkedOrCompliance(a?.branch || '', a?.auditee || '', prevPeriod) : null;
+      return { current, prev };
+    }
+
+    function clearAuditAuditeeInputs(clearRef = false) {
+      ['audit-auditee', 'or-resp-asesor', 'or-resp-tecnico'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = '';
+      });
+      if (clearRef) {
+        const refEl = document.getElementById('audit-ref');
+        if (refEl) refEl.value = '';
+      }
+    }
+
+    function buildSingleLinkedPlan(a, r) {
+      const period = extractMonthPeriod(a.date);
+      const base = {
+        auditId: a.id,
+        fecha: a.date,
+        periodo: period,
+        cantidad: 1,
+        sucursal: a.branch,
+        area: a.area,
+        auditado: a.auditee,
+        itemId: String(r.id),
+        referencia: r.ref || a.ref || '',
+        criterio: `${r.act ? r.act + ' — ' : ''}${r.preg || ''}`.trim(),
+        observacion: r.obs || 'No cumple',
+        causaRaiz: '',
+        accionInmediata: '',
+        accionCorrectiva: '',
+        indicadorEficiencia: '',
+        objetivoIndicador: '',
+        responsable: getAreaHeadRole(a.area),
+        fechaCompromiso: '',
+        estado: 'Pendiente',
+        fechaCierre: '',
+        evidencia: ''
+      };
+      base.planId = buildMonthlyPlanId(base);
+      return base;
+    }
+
+    window.syncLinkedOrScoresRetroactively = async function(opts = {}) {
+      const { targetAuditId = '', targetPeriod = '', targetBranch = '', targetPeople = null, fromButton = false, silent = false } = opts;
+      const peopleSet = Array.isArray(targetPeople) && targetPeople.length
+        ? new Set(targetPeople.map(normalizePersonName).filter(Boolean))
+        : null;
+
+      const updates = [];
+      let plansToUpsert = [];
+      let planRemovals = [];
+
+      for (const a of (state.audits || [])) {
+        if (a.isSample) continue;
+        const linkedItemId = getOrLinkedItemIdForArea(a.area);
+        if (!linkedItemId) continue;
+        if (targetAuditId && a.id !== targetAuditId) continue;
+
+        const period = extractMonthPeriod(a.date);
+        if (targetPeriod && period !== targetPeriod) continue;
+        if (targetBranch && a.branch !== targetBranch) continue;
+        if (peopleSet && !peopleSet.has(normalizePersonName(a.auditee))) continue;
+
+        const linked = computeLinkedOrCompliance(a.branch, a.auditee, period);
+        if (linked.autoScore === null) continue;
+
+        if (!Array.isArray(a.responses) || a.responses.length === 0) continue;
+        let r = a.responses.find(it => String(it.id ?? '').replace(/^ID\s*/i, '').trim() === linkedItemId);
+        if (!r) {
+          const defCrit = (AREAS_DATA[a.area]?.criteria || []).find(c => String(c.id) === linkedItemId);
+          if (!defCrit) continue;
+          r = { ...defCrit, score: null, obs: '' };
+          a.responses.push(r);
+        }
+
+        const prevScore = String(r.score ?? '').trim();
+        const prevObs = String(r.obs ?? '').trim();
+        const scoreChanged = prevScore !== linked.autoScore;
+        const obsChanged = prevObs !== linked.obsText;
+        if (!scoreChanged && !obsChanged) continue;
+
+        r.score = linked.autoScore;
+        r.obs = linked.obsText;
+        r.autoLinkedOrPeriod = linked.period;
+        a.metrics = calculateAuditMetrics(a);
+
+        const planObj = buildSingleLinkedPlan(a, r);
+        if (linked.autoScore === '0') {
+          plansToUpsert.push(planObj);
+        } else if (linked.autoScore === '1') {
+          planRemovals.push({ auditId: a.id, auditee: a.auditee, groupKey: getMonthlyPlanGroupKey(planObj), planStub: planObj });
+        }
+
+        updates.push({
+          auditId: a.id,
+          branch: a.branch,
+          area: a.area,
+          date: a.date,
+          auditee: a.auditee,
+          itemId: String(r.id),
+          ref: r.ref || '',
+          act: r.act || '',
+          criterio: r.preg || '',
+          score: linked.autoScore,
+          obs: linked.obsText,
+          metrics: a.metrics,
+          plan: linked.autoScore === '0' ? planObj : null,
+          planStub: linked.autoScore === '1' ? planObj : null
+        });
+
+        await fbSaveDoc('audit_records', a.id, a);
+      }
+
+      if (!updates.length) {
+        if ((fromButton || targetAuditId) && !silent) {
+          showToast('Los puntajes OR vinculados ya están actualizados (o aún no hay Control Documental OR en ese período).', 'info');
+        }
+        return { updatedCount: 0 };
+      }
+
+      // Actualizar planes locales (altas por 0 pts y bajas limpias si pasó de 0 a 1 pt)
+      if (planRemovals.length) {
+        state.plans = state.plans.map(p => {
+          const gk = getMonthlyPlanGroupKey(p);
+          const rem = planRemovals.find(x => x.groupKey === gk && planBelongsToAudit(p, x.auditId));
+          if (!rem) return p;
+          const remainingIds = getPlanAuditIds(p).filter(id => id !== String(rem.auditId));
+          const remainingAuds = splitUniqueCsv(p.auditado).filter(name => normalizePersonName(name) !== normalizePersonName(rem.auditee));
+          if (remainingIds.length === 0 && !p.causaRaiz && !p.accionCorrectiva && p.estado === 'Pendiente') {
+            return null;
+          }
+          return {
+            ...p,
+            auditId: remainingIds.join(', '),
+            auditado: remainingAuds.join(', '),
+            cantidad: Math.max(1, remainingIds.length)
+          };
+        }).filter(Boolean);
+      }
+      if (plansToUpsert.length) {
+        state.plans = consolidatePlansMonthly([...state.plans, ...plansToUpsert]);
+      }
+
+      safeLSSet(LS_KEYS.AUDITS, state.audits);
+      safeLSSet(LS_KEYS.PLANS, state.plans);
+      updateNavBadges();
+      renderDashboard();
+      renderPlansView();
+
+      const detailModalEl = document.getElementById('modal-detail');
+      if (targetAuditId && detailModalEl && !detailModalEl.classList.contains('hidden')) {
+        openDetailModal(targetAuditId);
+      }
+
+      if (state.sheetsCfg.scriptUrl) {
+        try {
+          const res = await postToAppsScript({ action: 'syncOrLinkedScores', updates });
+          if (res.ok) {
+            if (!silent) {
+              showToast(`Se actualizaron ${updates.length} auditoría(s) con el resultado real de Control OR (sincronizado con Sheets).`, 'success');
+            }
+          } else if (!silent) {
+            showToast(`Actualizado en pantalla (${updates.length}). Actualizá Code.gs v7 en Apps Script para guardarlo en Sheets.`, 'warning');
+          }
+        } catch {
+          if (!silent) showToast(`Actualizado localmente (${updates.length}), sin conexión a Sheets.`, 'warning');
+        }
+      } else if (!silent) {
+        showToast(`Se actualizaron ${updates.length} auditoría(s) con el cumplimiento de Control OR.`, 'success');
+      }
+
+      return { updatedCount: updates.length };
+    };
+
+            function resolveCriterionInfo(area, itemId, rawCriterio, rawRef) {
       let criterio = String(rawCriterio || '').trim();
       let referencia = String(rawRef || '').trim();
       if ((!criterio || !referencia) && area && AREAS_DATA[area] && Array.isArray(AREAS_DATA[area].criteria)) {
@@ -1891,7 +2167,7 @@
 
     // ==================== CÓDIGO GOOGLE APPS SCRIPT EMBEBIDO ====================
     const APPS_SCRIPT_CODE = `// =========================================================================
-// AUTOLUX CALIDAD v6 — GOOGLE APPS SCRIPT (Code.gs)
+// AUTOLUX CALIDAD v7 — GOOGLE APPS SCRIPT (Code.gs)
 // Sin columnas duplicadas + Responsable = Jefe del Área + Planes Mensuales
 // + Usuarios con aprobación Admin + Sitio Compartido + Envío Real de Mail con PDF
 // =========================================================================
@@ -2870,6 +3146,176 @@ function doPost(e) {
     if (action === 'consolidateMonthlyPlans') {
       var consolidated = consolidateMonthlyPlansSheet_(sheets.shPlan, sheets.shDet, data.criteriaCatalog || null, today);
       return jsonOut_({ ok: true, planes: consolidated, plans: consolidated, count: consolidated.length });
+    }
+
+    if (action === 'syncOrLinkedScores') {
+      var updates = data.updates || [];
+      if (!updates.length) {
+        return jsonOut_({ ok: true, updatedAudits: 0, updatedDetails: 0, plansUpserted: 0, plansRemoved: 0 });
+      }
+
+      var audMapS = getHeaderMap_(sheets.shAud);
+      var audIdColS = (audMapS['Audit_ID'] || 1) - 1;
+      var audValsS = sheets.shAud.getDataRange().getValues();
+      var audRowById = {};
+      for (var aIdx = 1; aIdx < audValsS.length; aIdx++) {
+        var aid = String(audValsS[aIdx][audIdColS] || '').trim();
+        if (aid) audRowById[aid] = aIdx + 1;
+      }
+
+      var detMapS = getHeaderMap_(sheets.shDet);
+      var detAudColS = (detMapS['Audit_ID'] || 1) - 1;
+      var detItemColS = (detMapS['Item_ID'] || 6) - 1;
+      var detValsS = sheets.shDet.getDataRange().getValues();
+      var detRowByKey = {};
+      for (var dIdx = 1; dIdx < detValsS.length; dIdx++) {
+        var dAud = String(detValsS[dIdx][detAudColS] || '').trim();
+        var dItem = String(detValsS[dIdx][detItemColS] || '').replace(/^ID\\s*/i, '').trim();
+        if (dAud && dItem) detRowByKey[dAud + '|' + dItem] = dIdx + 1;
+      }
+
+      var existingPlanObjsS = readSheetObjects_(sheets.shPlan);
+      var groupRowMapS = {};
+      for (var pIdxS = 0; pIdxS < existingPlanObjsS.length; pIdxS++) {
+        var normExS = normalizePlanInput_(existingPlanObjsS[pIdxS]);
+        var gkS = getPlanGroupKey_(normExS);
+        if (!groupRowMapS[gkS]) groupRowMapS[gkS] = { rowNum: pIdxS + 2, obj: normExS };
+      }
+
+      var updatedAudits = 0, updatedDetails = 0, plansUpserted = 0, plansRemoved = 0;
+      var rowsToDeletePlans = [];
+
+      updates.forEach(function(u) {
+        var aId = String(u.auditId || '').trim();
+        var itemId = String(u.itemId || '').replace(/^ID\\s*/i, '').trim();
+        if (!aId || !itemId) return;
+
+        var mU = u.metrics || {};
+        if (audRowById[aId]) {
+          setFieldsBySpecs_(sheets.shAud, audRowById[aId], {
+            Cumple_1: mU.pass || 0,
+            Desvios_0: mU.fail || 0,
+            No_Aplica: mU.na || 0,
+            Evaluables: mU.evaluated || 0,
+            Porcentaje_Cumplimiento: mU.percent || 0
+          }, AUD_SPECS_);
+          updatedAudits++;
+        }
+
+        var detKey = aId + '|' + itemId;
+        if (detRowByKey[detKey]) {
+          setFieldsBySpecs_(sheets.shDet, detRowByKey[detKey], {
+            Resultado: String(u.score || ''),
+            Observacion: String(u.obs || '')
+          }, DET_SPECS_);
+          updatedDetails++;
+        } else {
+          appendRowBySpecs_(sheets.shDet, {
+            Audit_ID: aId,
+            Fecha: u.date || '',
+            Sucursal: u.branch || '',
+            Area: u.area || '',
+            Auditado: u.auditee || '',
+            Item_ID: itemId,
+            Referencia: u.ref || '',
+            Actividad: u.act || u.ref || '',
+            Criterio: u.criterio || '',
+            Resultado: String(u.score || ''),
+            Observacion: String(u.obs || '')
+          }, DET_SPECS_);
+          detRowByKey[detKey] = sheets.shDet.getLastRow();
+          updatedDetails++;
+        }
+
+        if (String(u.score) === '0' && u.plan) {
+          var plU = normalizePlanInput_(u.plan);
+          var gkU = getPlanGroupKey_(plU);
+          var matchU = groupRowMapS[gkU];
+          if (matchU) {
+            var exU = matchU.obj;
+            var mergedAudIdsU = mergeUniqueCsv_(exU.auditId, plU.auditId);
+            var mergedAuditeesU = mergeUniqueCsv_(exU.auditado, plU.auditado);
+            var mergedObsU = mergeUniqueObs_(exU.observacion, exU.auditado, exU.fecha, plU.observacion || 'No cumple', plU.auditado, plU.fecha);
+            var latestDateU = (plU.fecha > exU.fecha) ? plU.fecha : exU.fecha;
+            var aCountU = mergedAudIdsU ? mergedAudIdsU.split(',').length : 1;
+            var oCountU = mergedObsU ? mergedObsU.split('\\n').filter(Boolean).length : 1;
+            var newQtyU = Math.max(aCountU, oCountU);
+            setFieldsBySpecs_(sheets.shPlan, matchU.rowNum, {
+              Audit_ID: mergedAudIdsU,
+              Periodo: plU.periodo,
+              Fecha_Auditoria: latestDateU,
+              Cantidad_Desvios: newQtyU,
+              Auditado: mergedAuditeesU,
+              Referencia: exU.referencia || plU.referencia,
+              Criterio_Incumplido: exU.criterio || plU.criterio,
+              Observacion_Auditor: mergedObsU,
+              Responsable: plU.responsable || getAreaHeadRole_(plU.area),
+              Ultima_Actualizacion: today
+            }, PLAN_SPECS_);
+            exU.auditId = mergedAudIdsU;
+            exU.fecha = latestDateU;
+            exU.auditado = mergedAuditeesU;
+            exU.observacion = mergedObsU;
+            exU.cantidad = newQtyU;
+          } else {
+            var canonicalIdU = /^PLAN_/i.test(plU.planId) ? plU.planId : buildMonthlyPlanId_(plU);
+            var obsFormattedU = mergeUniqueObs_('', '', '', plU.observacion || 'No cumple', plU.auditado, plU.fecha);
+            var newRowObjU = {
+              Plan_ID: canonicalIdU, Audit_ID: plU.auditId, Periodo: plU.periodo, Fecha_Auditoria: plU.fecha,
+              Sucursal: plU.sucursal, Area: plU.area, Auditado: plU.auditado, Item_ID: plU.itemId,
+              Referencia: plU.referencia, Criterio_Incumplido: plU.criterio, Observacion_Auditor: obsFormattedU,
+              Cantidad_Desvios: 1, Causa_Raiz: plU.causaRaiz, Accion_Inmediata: plU.accionInmediata,
+              Accion_Correctiva: plU.accionCorrectiva, Indicador_Eficiencia: plU.indicadorEficiencia,
+              Objetivo_Indicador: plU.objetivoIndicador, Responsable: plU.responsable || getAreaHeadRole_(plU.area),
+              Fecha_Compromiso: plU.fechaCompromiso, Estado_Plan: plU.estado || 'Pendiente',
+              Fecha_Cierre: plU.fechaCierre, Evidencia: plU.evidencia, Ultima_Actualizacion: today
+            };
+            appendRowBySpecs_(sheets.shPlan, newRowObjU, PLAN_SPECS_);
+            groupRowMapS[gkU] = { rowNum: sheets.shPlan.getLastRow(), obj: normalizePlanInput_(newRowObjU) };
+          }
+          plansUpserted++;
+        } else if (String(u.score) === '1' && u.planStub) {
+          var stubR = normalizePlanInput_(u.planStub);
+          var gkR = getPlanGroupKey_(stubR);
+          var matchR = groupRowMapS[gkR];
+          if (matchR) {
+            var exR = matchR.obj;
+            var origIdsR = String(exR.auditId || '').split(/[,;\\n|]+/).map(function(s) { return s.trim(); }).filter(Boolean);
+            var remIdsR = origIdsR.filter(function(s) { return s !== aId; });
+            if (remIdsR.length === 0 && !exR.causaRaiz && !exR.accionCorrectiva && exR.estado === 'Pendiente') {
+              if (rowsToDeletePlans.indexOf(matchR.rowNum) === -1) rowsToDeletePlans.push(matchR.rowNum);
+              delete groupRowMapS[gkR];
+              plansRemoved++;
+            } else if (remIdsR.length < origIdsR.length) {
+              var remAudsR = String(exR.auditado || '').split(/[,;\\n|]+/).map(function(s) { return s.trim(); }).filter(function(s) {
+                return s && s.toLowerCase() !== String(u.auditee || '').trim().toLowerCase();
+              });
+              setFieldsBySpecs_(sheets.shPlan, matchR.rowNum, {
+                Audit_ID: remIdsR.join(', '),
+                Auditado: remAudsR.join(', '),
+                Cantidad_Desvios: Math.max(1, remIdsR.length),
+                Ultima_Actualizacion: today
+              }, PLAN_SPECS_);
+              exR.auditId = remIdsR.join(', ');
+              exR.auditado = remAudsR.join(', ');
+              exR.cantidad = Math.max(1, remIdsR.length);
+            }
+          }
+        }
+      });
+
+      if (rowsToDeletePlans.length > 0) {
+        rowsToDeletePlans.sort(function(x, y) { return y - x; });
+        rowsToDeletePlans.forEach(function(rn) { sheets.shPlan.deleteRow(rn); });
+      }
+
+      return jsonOut_({
+        ok: true,
+        updatedAudits: updatedAudits,
+        updatedDetails: updatedDetails,
+        plansUpserted: plansUpserted,
+        plansRemoved: plansRemoved
+      });
     }
 
     if (action === 'saveResponsables') {
@@ -3892,10 +4338,14 @@ function doPost(e) {
       closeModal('modal-branch');
     };
 
-    window.onAuditAreaChange = function(preserveManualInputs = false) {
+    window.onAuditAreaChange = function(preserveManualInputs = false, changeSource = '') {
       const branch = document.getElementById('audit-branch')?.value || state.branches[0];
       const area = document.getElementById('audit-area')?.value || AREA_NAMES[0];
       const isOr = area === 'Control Documental OR';
+
+      if (!preserveManualInputs && changeSource === 'area') {
+        clearAuditAuditeeInputs(false);
+      }
 
       const singleWrap = document.getElementById('audit-auditee-single-wrap');
       const orPanel = document.getElementById('or-responsables-panel');
@@ -3946,6 +4396,10 @@ function doPost(e) {
         const personnel = getPersonnelForBranchArea(branch, area);
         const dl = document.getElementById('area-personnel-datalist');
         if (dl) dl.innerHTML = personnel.map(p => `<option value="${escapeHtml(p)}"></option>`).join('');
+        if (!preserveManualInputs && changeSource === 'branch') {
+          const inpAud = document.getElementById('audit-auditee');
+          if (inpAud && inpAud.value && personnel.length && !personnel.includes(inpAud.value)) inpAud.value = '';
+        }
         const hint = document.getElementById('audit-personnel-hint');
         if (hint) {
           hint.textContent = personnel.length
@@ -3995,6 +4449,7 @@ function doPost(e) {
       }
 
       const def = AREAS_DATA[area];
+      let autoLinkedToastMsg = '';
       const responses = def.isStockAudit ? [] : def.criteria.map(c => {
         if (isOr && orResponsables) {
           const rk = getOrRoleKey(c.ref, c.id);
@@ -4008,6 +4463,13 @@ function doPost(e) {
             score: null,
             obs: ''
           };
+        }
+        if (isOrLinkedCriterion(area, c.id)) {
+          const linked = computeLinkedOrCompliance(branch, auditee, extractMonthPeriod(date));
+          if (linked.autoScore !== null) {
+            autoLinkedToastMsg = `Ítem ID ${c.id} vinculado automáticamente con Control OR (${linked.periodLabel}): ${linked.percent.toFixed(1)}% → ${linked.autoScore === '1' ? '1 Punto' : '0 Puntos'}`;
+            return { ...c, score: linked.autoScore, obs: linked.obsText, autoLinkedOrPeriod: linked.period };
+          }
         }
         return { ...c, score: null, obs: '' };
       });
@@ -4039,6 +4501,7 @@ function doPost(e) {
       renderPhotosGallery();
       updateLiveMetrics();
       window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (autoLinkedToastMsg) showToast(autoLinkedToastMsg, 'info');
     };
 
     function getServicioStageStats(a) {
@@ -4099,6 +4562,7 @@ function doPost(e) {
 
       safeLSSet(LS_KEYS.DRAFTS, state.drafts);
       state.activeAudit = null;
+      clearAuditAuditeeInputs(true);
       toggleServicioPauseUI(false);
       document.getElementById('audit-checklist-section').classList.add('hidden');
       document.getElementById('audit-setup-card').classList.remove('hidden');
@@ -4310,6 +4774,8 @@ function doPost(e) {
             </div>
           </div>
 
+          ${isOrLinkedCriterion(a.area, item.id) ? buildOrLinkCardHtml(a, idx) : ''}
+
           <div class="grid grid-cols-3 gap-2 pt-1">
             <button type="button" id="btn-${idx}-1" onclick="setCriterionScore(${idx},'1')" class="py-2.5 px-2 rounded-xl border border-[#E2E8F0] bg-white hover:bg-emerald-50 text-xs font-bold text-slate-700 transition ${item.score==='1'?'score-btn-active-1':''}">
               <i class="fa-solid fa-check mr-1"></i> 1 Punto (Cumple)
@@ -4330,7 +4796,72 @@ function doPost(e) {
       updateItemPhotoBadges();
     }
 
-    window.setCriterionObs = function(idx, val) {
+    function buildOrLinkCardHtml(a, idx) {
+      const { current, prev } = getLinkedOrSummaryForAudit(a);
+      if (current.autoScore !== null) {
+        const ok = current.autoScore === '1';
+        const boxCls = ok ? 'bg-emerald-50/80 border-emerald-200 text-emerald-900' : 'bg-red-50/80 border-red-200 text-red-900';
+        const pillCls = ok ? 'bg-emerald-600 text-white' : 'bg-[#DC2626] text-white';
+        const orLbl = current.orCount === 1 ? '1 OR' : `${current.orCount} ORs`;
+        return `
+          <div class="p-3 rounded-xl border ${boxCls} flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+            <div class="space-y-0.5">
+              <div class="font-bold flex items-center gap-1.5 flex-wrap">
+                <i class="fa-solid fa-link"></i>
+                <span>Vinculado con Control Documental OR (${escapeHtml(current.periodLabel)})</span>
+                <span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold ${pillCls}">${current.percent.toFixed(1)}% → ${ok ? '1 Punto' : '0 Puntos'}</span>
+              </div>
+              <p class="text-[11px] opacity-90">
+                <b>${escapeHtml(a.auditee)}</b>: ${current.pass}/${current.evaluated} ítems cumplidos en ${orLbl}${current.fail > 0 ? ` (${current.fail} desvío/s)` : ''}. Podés modificar el puntaje manualmente si lo necesitás.
+              </p>
+            </div>
+            <button type="button" onclick="applyLinkedOrScore(${idx}, '${escapeHtml(current.period)}')" class="self-start sm:self-center shrink-0 px-3 py-1.5 rounded-lg bg-white/90 hover:bg-white border border-current/20 text-[11px] font-bold transition flex items-center gap-1">
+              <i class="fa-solid fa-arrows-rotate"></i> Recalcular
+            </button>
+          </div>`;
+      }
+      if (prev && prev.autoScore !== null) {
+        const okPrev = prev.autoScore === '1';
+        const prevOrLbl = prev.orCount === 1 ? '1 OR' : `${prev.orCount} ORs`;
+        return `
+          <div class="p-3 rounded-xl border bg-amber-50/80 border-amber-200 text-amber-900 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+            <div class="space-y-0.5">
+              <div class="font-bold flex items-center gap-1.5">
+                <i class="fa-solid fa-link"></i> Sin Control Documental OR en ${escapeHtml(current.periodLabel)}
+              </div>
+              <p class="text-[11px] opacity-90">
+                Sí se encontró resultado de <b>${escapeHtml(a.auditee)}</b> en el mes anterior (<b>${escapeHtml(prev.periodLabel)}</b>): <b>${prev.percent.toFixed(1)}%</b> en ${prevOrLbl} (${prev.pass}/${prev.evaluated} ítems).
+              </p>
+            </div>
+            <button type="button" onclick="applyLinkedOrScore(${idx}, '${escapeHtml(prev.period)}')" class="self-start sm:self-center shrink-0 px-3 py-1.5 rounded-lg bg-[#0F172A] hover:bg-slate-800 text-white text-[11px] font-bold transition flex items-center gap-1">
+              <i class="fa-solid fa-wand-magic-sparkles text-amber-400"></i> Aplicar ${escapeHtml(prev.periodLabel)} (${okPrev ? '1 pt' : '0 pts'})
+            </button>
+          </div>`;
+      }
+      return `
+        <div class="p-3 rounded-xl border bg-slate-50 border-slate-200 text-slate-600 flex items-center justify-between gap-2 text-[11px]">
+          <span><i class="fa-solid fa-circle-info text-blue-500 mr-1.5"></i>Todavía no hay <b>Control Documental OR</b> de <b>${escapeHtml(a.auditee)}</b> en ${escapeHtml(current.periodLabel)}. Podés dejarlo en <b>N/A</b> (o sin evaluar) y guardar: cuando cargues el Control Documental OR del mes, este ítem y el % final se actualizarán automáticamente.</span>
+        </div>`;
+    }
+
+    window.applyLinkedOrScore = function(idx, periodOverride = '') {
+      const a = state.activeAudit;
+      if (!a || !a.responses || !a.responses[idx]) return;
+      syncActiveDomObservations();
+      const period = periodOverride || extractMonthPeriod(a.date);
+      const res = computeLinkedOrCompliance(a.branch, a.auditee, period);
+      if (res.autoScore === null) {
+        return showToast(`No hay auditorías de Control Documental OR para ${a.auditee} en ${formatMonthPeriod(period)}`, 'warning');
+      }
+      a.responses[idx].score = res.autoScore;
+      a.responses[idx].obs = res.obsText;
+      a.responses[idx].autoLinkedOrPeriod = res.period;
+      renderChecklistItems();
+      updateLiveMetrics();
+      showToast(`Aplicado desde Control OR (${res.periodLabel}): ${res.percent.toFixed(1)}% → ${res.autoScore === '1' ? '1 Punto' : '0 Puntos'}`, res.autoScore === '1' ? 'success' : 'warning');
+    };
+
+        window.setCriterionObs = function(idx, val) {
       if (state.activeAudit && state.activeAudit.responses && state.activeAudit.responses[idx]) {
         state.activeAudit.responses[idx].obs = val;
       }
@@ -4676,8 +5207,20 @@ function doPost(e) {
         showToast(`Auditoría guardada (${m.percent.toFixed(1)}%) · ${newPlans.length} plan(es) creados`, 'success');
       }
 
+      // Si se guardó un Control Documental OR, recalcular automáticamente las auditorías ya guardadas de Taller, Servicio y Citas Presencial de ese mes
+      if (isControlDocOr(a)) {
+        await syncLinkedOrScoresRetroactively({
+          targetPeriod: extractMonthPeriod(a.date),
+          targetBranch: a.branch,
+          targetPeople: getAuditParticipants(a),
+          silent: false
+        });
+      }
+
       btn.disabled = false;
       btn.innerHTML = '<i class="fa-solid fa-floppy-disk"></i> Finalizar y Guardar Auditoría';
+      state.activeAudit = null;
+      clearAuditAuditeeInputs(true);
       toggleServicioPauseUI(false);
       updateNavBadges();
       document.getElementById('audit-checklist-section').classList.add('hidden');
@@ -6117,7 +6660,12 @@ function doPost(e) {
         ${a.generalObs ? `<div class="p-3 bg-amber-50 border border-amber-200 rounded-xl"><b>Obs. General:</b> ${escapeHtml(a.generalObs)}</div>` : ''}
         ${itemsHtml}${photosHtml}`;
 
+      const hasOrLink = !a.isSample && Boolean(getOrLinkedItemIdForArea(a.area));
+      const orRefreshBtn = hasOrLink
+        ? `<button onclick="syncLinkedOrScoresRetroactively({ targetAuditId: '${a.id}', fromButton: true })" title="Recalcula el ítem de Control OR de esta auditoría con el acumulado del mes" class="px-3.5 py-2 bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs rounded-xl"><i class="fa-solid fa-link mr-1"></i>Actualizar Ítem OR</button>`
+        : '';
       document.getElementById('detail-footer').innerHTML = `
+        ${orRefreshBtn}
         <button onclick="exportAuditPDF('${a.id}')" class="px-3.5 py-2 bg-[#DC2626] text-white font-bold text-xs rounded-xl"><i class="fa-solid fa-file-pdf mr-1"></i>Descargar PDF</button>
         <button onclick="exportAuditExcel('${a.id}')" class="px-3.5 py-2 bg-emerald-600 text-white font-bold text-xs rounded-xl"><i class="fa-solid fa-file-excel mr-1"></i>Descargar Excel</button>
         <button onclick="closeModal('modal-detail'); openMailModal('${a.id}')" class="px-3.5 py-2 bg-blue-600 text-white font-bold text-xs rounded-xl"><i class="fa-solid fa-paper-plane mr-1"></i>Enviar Mail</button>
