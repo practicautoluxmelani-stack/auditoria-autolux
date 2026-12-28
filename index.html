@@ -3368,27 +3368,64 @@ function doPost(e) {
       }
     }
 
-    function populateStaticSelectors() {
+    function populateStaticSelectors(opts = {}) {
+      const { preserveCurrent = true, preferredBranch = '', fromSync = false } = opts;
       const branchOpts = state.branches.map(b => `<option value="${escapeHtml(b)}">${escapeHtml(b)}</option>`).join('');
-      document.getElementById('audit-branch').innerHTML = branchOpts;
+
+      const auditBranchEl = document.getElementById('audit-branch');
+      const prevAuditBranch = auditBranchEl ? auditBranchEl.value : '';
+      if (auditBranchEl) {
+        auditBranchEl.innerHTML = branchOpts;
+        if (preferredBranch && state.branches.includes(preferredBranch)) {
+          auditBranchEl.value = preferredBranch;
+        } else if (preserveCurrent && prevAuditBranch && state.branches.includes(prevAuditBranch)) {
+          auditBranchEl.value = prevAuditBranch;
+        } else if (state.currentUser?.branch && state.branches.includes(state.currentUser.branch)) {
+          auditBranchEl.value = state.currentUser.branch;
+        } else if (state.branches.length) {
+          auditBranchEl.value = state.branches[0];
+        }
+      }
+
       const regBranch = document.getElementById('reg-branch');
       if (regBranch) {
+        const prevReg = regBranch.value;
         regBranch.innerHTML = branchOpts;
-        if (state.branches.includes('Autolux Jujuy')) regBranch.value = 'Autolux Jujuy';
+        if (preserveCurrent && prevReg && state.branches.includes(prevReg)) regBranch.value = prevReg;
+        else if (state.branches.includes('Autolux Jujuy')) regBranch.value = 'Autolux Jujuy';
       }
+
       const muBranch = document.getElementById('mu-branch');
       if (muBranch) {
+        const prevMu = muBranch.value;
         muBranch.innerHTML = branchOpts;
-        if (state.branches.includes('Autolux Jujuy')) muBranch.value = 'Autolux Jujuy';
+        if (preserveCurrent && prevMu && state.branches.includes(prevMu)) muBranch.value = prevMu;
+        else if (state.branches.includes('Autolux Jujuy')) muBranch.value = 'Autolux Jujuy';
       }
+
       const respBranchSel = document.getElementById('resp-branch-select');
       if (respBranchSel) {
         respBranchSel.innerHTML = branchOpts;
         respBranchSel.value = state.branches.includes(state.selectedRespBranch) ? state.selectedRespBranch : state.branches[0];
       }
-      document.getElementById('audit-area').innerHTML = AREA_NAMES.map(a => `<option value="${escapeHtml(a)}">${escapeHtml(a)}</option>`).join('');
-      document.getElementById('audit-date').value = getTodayISO();
-      onAuditAreaChange();
+
+      const auditAreaEl = document.getElementById('audit-area');
+      const prevAuditArea = auditAreaEl ? auditAreaEl.value : '';
+      if (auditAreaEl) {
+        if (!auditAreaEl.options.length) {
+          auditAreaEl.innerHTML = AREA_NAMES.map(a => `<option value="${escapeHtml(a)}">${escapeHtml(a)}</option>`).join('');
+        }
+        if (preserveCurrent && prevAuditArea && AREA_NAMES.includes(prevAuditArea)) {
+          auditAreaEl.value = prevAuditArea;
+        }
+      }
+
+      const auditDateEl = document.getElementById('audit-date');
+      if (auditDateEl && (!preserveCurrent || !auditDateEl.value)) {
+        auditDateEl.value = getTodayISO();
+      }
+
+      onAuditAreaChange(fromSync);
     }
 
     function updateNavBadges() {
@@ -3549,7 +3586,6 @@ function doPost(e) {
       document.getElementById('audit-auditor').value = user.name || user.email;
 
       if (user.branch && state.branches.includes(user.branch)) {
-        document.getElementById('audit-branch').value = user.branch;
         state.selectedRespBranch = user.branch;
       }
 
@@ -3560,7 +3596,7 @@ function doPost(e) {
       document.getElementById('auth-screen').classList.add('hidden');
       document.getElementById('main-app').classList.remove('hidden');
 
-      populateStaticSelectors();
+      populateStaticSelectors({ preferredBranch: user.branch || '' });
       renderResponsablesView();
       switchMainTab(initialTab || 'dashboard');
 
@@ -3850,15 +3886,13 @@ function doPost(e) {
         ensureResponsablesBranch(name);
         safeLSSet(LS_KEYS.BRANCHES, state.branches);
         safeLSSet(LS_KEYS.RESP, state.responsables);
-        populateStaticSelectors();
-        document.getElementById('audit-branch').value = name;
-        onAuditAreaChange();
+        populateStaticSelectors({ preserveCurrent: true, preferredBranch: name });
         showToast(`Sucursal "${name}" agregada`, 'success');
       }
       closeModal('modal-branch');
     };
 
-    window.onAuditAreaChange = function() {
+    window.onAuditAreaChange = function(preserveManualInputs = false) {
       const branch = document.getElementById('audit-branch')?.value || state.branches[0];
       const area = document.getElementById('audit-area')?.value || AREA_NAMES[0];
       const isOr = area === 'Control Documental OR';
@@ -3867,6 +3901,9 @@ function doPost(e) {
       const orPanel = document.getElementById('or-responsables-panel');
       if (singleWrap) singleWrap.classList.toggle('hidden', isOr);
       if (orPanel) orPanel.classList.toggle('hidden', !isOr);
+
+      const emailEl = document.getElementById('audit-resp-email');
+      const ccEl = document.getElementById('audit-resp-cc');
 
       if (isOr) {
         const asesores = getPersonnelForBranchArea(branch, 'Servicio');
@@ -3885,24 +3922,26 @@ function doPost(e) {
         fillDl('or-dl-lider', lideres);
         fillDl('or-dl-repuestos', repuestos);
 
-        // Si cambió de sucursal, limpiar asesor/técnico si ya no pertenecen a la nueva sucursal
-        const inpAsesor = document.getElementById('or-resp-asesor');
-        const inpTecnico = document.getElementById('or-resp-tecnico');
-        if (inpAsesor && inpAsesor.value && asesores.length && !asesores.includes(inpAsesor.value)) inpAsesor.value = '';
-        if (inpTecnico && inpTecnico.value && tecnicos.length && !tecnicos.includes(inpTecnico.value)) inpTecnico.value = '';
+        if (!preserveManualInputs) {
+          // Si cambió de sucursal manualmente, limpiar asesor/técnico si ya no pertenecen a la nueva sucursal
+          const inpAsesor = document.getElementById('or-resp-asesor');
+          const inpTecnico = document.getElementById('or-resp-tecnico');
+          if (inpAsesor && inpAsesor.value && asesores.length && !asesores.includes(inpAsesor.value)) inpAsesor.value = '';
+          if (inpTecnico && inpTecnico.value && tecnicos.length && !tecnicos.includes(inpTecnico.value)) inpTecnico.value = '';
+        }
 
         const defs = getDefaultOrResponsables(branch);
         const inpCitas = document.getElementById('or-resp-citas');
         const inpLider = document.getElementById('or-resp-lider');
         const inpRep = document.getElementById('or-resp-repuestos');
-        if (inpCitas) inpCitas.value = defs.citas;
-        if (inpLider) inpLider.value = defs.lider;
-        if (inpRep) inpRep.value = defs.repuestos;
+        if (inpCitas && (!preserveManualInputs || !inpCitas.value.trim())) inpCitas.value = defs.citas;
+        if (inpLider && (!preserveManualInputs || !inpLider.value.trim())) inpLider.value = defs.lider;
+        if (inpRep && (!preserveManualInputs || !inpRep.value.trim())) inpRep.value = defs.repuestos;
 
         // Precargar correos de TODOS los jefes involucrados (Servicio/Citas, Taller y Repuestos)
         const chiefMails = getOrAllChiefEmails(branch);
-        document.getElementById('audit-resp-email').value = chiefMails.email;
-        document.getElementById('audit-resp-cc').value = chiefMails.cc;
+        if (emailEl && (!preserveManualInputs || !emailEl.value.trim())) emailEl.value = chiefMails.email;
+        if (ccEl && (!preserveManualInputs || !ccEl.value.trim())) ccEl.value = chiefMails.cc;
       } else {
         const personnel = getPersonnelForBranchArea(branch, area);
         const dl = document.getElementById('area-personnel-datalist');
@@ -3914,8 +3953,8 @@ function doPost(e) {
             : '';
         }
         const r = getRespFor(branch, area);
-        document.getElementById('audit-resp-email').value = r.email || '';
-        document.getElementById('audit-resp-cc').value = r.cc || '';
+        if (emailEl && (!preserveManualInputs || !emailEl.value.trim())) emailEl.value = r.email || '';
+        if (ccEl && (!preserveManualInputs || !ccEl.value.trim())) ccEl.value = r.cc || '';
       }
     };
 
@@ -5243,7 +5282,7 @@ function doPost(e) {
         }
 
         safeLSSet(LS_KEYS.BRANCHES, state.branches);
-        populateStaticSelectors();
+        populateStaticSelectors({ preserveCurrent: true, fromSync: true });
         populateDashboardFilterOptions();
         populatePlansFilterOptions();
         updateNavBadges();
