@@ -1087,10 +1087,10 @@
             </div>
           </div>
 
-          <!-- 4 Tarjetas KPI TWSO -->
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <!-- 5 Tarjetas KPI TWSO (Operación y Calidad separados) -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
             <div class="bg-white rounded-2xl border border-[#E2E8F0] border-t-4 border-t-[#0F172A] p-4 shadow-sm">
-              <div class="flex items-center justify-between">
+              <div class="flex items-center justify-between gap-1">
                 <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Último Resultado TWSO</span>
                 <span id="twso-kpi-badge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-600">Meta 90%</span>
               </div>
@@ -1099,30 +1099,42 @@
             </div>
 
             <div class="bg-white rounded-2xl border border-[#E2E8F0] border-t-4 border-t-blue-600 p-4 shadow-sm">
-              <div class="flex items-center justify-between">
+              <div class="flex items-center justify-between gap-1">
                 <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Puesto de Lavado</span>
                 <span class="text-[10px] font-bold text-blue-600 bg-blue-50 px-2 py-0.5 rounded-full">15%</span>
               </div>
               <div id="twso-kpi-puesto" class="mt-2 text-2xl font-extrabold text-[#0F172A] tabular-nums">—</div>
-              <p id="twso-kpi-puesto-sub" class="text-[11px] text-slate-400 mt-1">11 ítems evaluados</p>
+              <p id="twso-kpi-puesto-sub" class="text-[11px] text-slate-400 mt-1">Ítems 1 al 11</p>
             </div>
 
             <div class="bg-white rounded-2xl border border-[#E2E8F0] border-t-4 border-t-amber-500 p-4 shadow-sm">
-              <div class="flex items-center justify-between">
+              <div class="flex items-center justify-between gap-1">
                 <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Equipamiento / Indum.</span>
                 <span class="text-[10px] font-bold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-full">35%</span>
               </div>
               <div id="twso-kpi-equip" class="mt-2 text-2xl font-extrabold text-[#0F172A] tabular-nums">—</div>
-              <p id="twso-kpi-equip-sub" class="text-[11px] text-slate-400 mt-1">23 ítems evaluados</p>
+              <p id="twso-kpi-equip-sub" class="text-[11px] text-slate-400 mt-1">Ítems 12 al 34</p>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-[#E2E8F0] border-t-4 border-t-purple-600 p-4 shadow-sm">
+              <div class="flex items-center justify-between gap-1">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Operación de Lavado</span>
+                <span class="text-[10px] font-bold text-purple-700 bg-purple-50 px-2 py-0.5 rounded-full">25%</span>
+              </div>
+              <div id="twso-kpi-oper" class="mt-2 text-2xl font-extrabold text-[#0F172A] tabular-nums">—</div>
+              <p id="twso-kpi-oper-sub" class="text-[11px] text-slate-400 mt-1">Ítems 35 al 38</p>
             </div>
 
             <div class="bg-white rounded-2xl border border-[#E2E8F0] border-t-4 border-t-emerald-600 p-4 shadow-sm">
-              <div class="flex items-center justify-between">
-                <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Operación y Calidad</span>
-                <span class="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">50%</span>
+              <div class="flex items-center justify-between gap-1">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Calidad de Lavado</span>
+                <div class="flex items-center gap-1">
+                  <span id="twso-kpi-calidad-badge"></span>
+                  <span class="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">25%</span>
+                </div>
               </div>
-              <div id="twso-kpi-oper" class="mt-2 text-2xl font-extrabold text-[#0F172A] tabular-nums">—</div>
-              <p id="twso-kpi-oper-sub" class="text-[11px] text-slate-400 mt-1">Operación 25% + Calidad 25%</p>
+              <div id="twso-kpi-calidad" class="mt-2 text-2xl font-extrabold text-[#0F172A] tabular-nums">—</div>
+              <p id="twso-kpi-calidad-sub" class="text-[11px] text-slate-400 mt-1">Ítem 39 · 13 puntos OK/NG</p>
             </div>
           </div>
 
@@ -8338,16 +8350,15 @@ function doPost(e) {
       const calidadRaw = okCount * (0.25 / 13.0);
       const qualityRatioPct = Number(((okCount / 13.0) * 100).toFixed(1));
 
-      const item39 = items.find(i => i.isQualityGroup);
-      let item39Eval = String(item39?.eval || '').trim();
+      // Asignación automática de la forma del Ítem 39 según % de sub-ítems OK:
+      // O: >= 90% | Δ: 80% - 89% | X: < 80%
+      let item39Eval = '';
       if (qAnswered > 0) {
         answered++;
-        if (!item39Eval) {
-          item39Eval = qualityRatioPct >= 90 ? 'O' : qualityRatioPct >= 80 ? 'Δ' : 'X';
-        }
+        item39Eval = qualityRatioPct >= 90 ? 'O' : qualityRatioPct >= 80 ? 'Δ' : 'X';
         if (item39Eval === 'O') countO++;
         else if (item39Eval === 'Δ') countTri++;
-        else if (item39Eval.toUpperCase() === 'X') countX++;
+        else if (item39Eval === 'X') countX++;
       }
 
       const totalRaw = puestoRaw + equipRaw + operRaw + calidadRaw;
@@ -8382,6 +8393,22 @@ function doPost(e) {
         return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600 border border-slate-300">N/A</span>`;
       }
       return `<span class="text-slate-400">—</span>`;
+    }
+
+    function renderTwsoItem39ShapeBar(m) {
+      const ev = m.item39Eval || '';
+      const pill = (active, activeCls, iconHtml, titleTxt, rangeTxt) => `
+        <div class="flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl border text-xs font-bold transition ${active ? activeCls : 'bg-white text-slate-400 border-slate-200 opacity-65'}">
+          ${iconHtml}
+          <span>${titleTxt}</span>
+          <span class="text-[10px] font-semibold opacity-90">(${rangeTxt})</span>
+        </div>`;
+      return `
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+          ${pill(ev === 'O', 'bg-emerald-600 text-white border-emerald-600 shadow-sm', `<span class="inline-block w-3.5 h-3.5 rounded-full border-2 ${ev === 'O' ? 'border-white bg-white/25' : 'border-emerald-600 bg-emerald-500'}"></span>`, 'Ο Cumple', '90% o más OK')}
+          ${pill(ev === 'Δ', 'bg-amber-500 text-white border-amber-500 shadow-sm', `<span class="${ev === 'Δ' ? 'text-white' : 'text-amber-500'} text-sm leading-none">▲</span>`, 'Δ Parcial', '80% – 89% OK')}
+          ${pill(ev === 'X', 'bg-[#DC2626] text-white border-[#DC2626] shadow-sm', `<i class="fa-solid fa-xmark text-sm ${ev === 'X' ? 'text-white' : 'text-[#DC2626]'}"></i>`, '× No Cumple', 'Menor al 80% OK')}
+        </div>`;
     }
 
     function updateTwsoAccessUI() {
@@ -8454,6 +8481,9 @@ function doPost(e) {
       const puestoEl = document.getElementById('twso-kpi-puesto');
       const equipEl = document.getElementById('twso-kpi-equip');
       const operEl = document.getElementById('twso-kpi-oper');
+      const calidadEl = document.getElementById('twso-kpi-calidad');
+      const calidadSub = document.getElementById('twso-kpi-calidad-sub');
+      const calidadBadge = document.getElementById('twso-kpi-calidad-badge');
 
       if (!list.length) {
         latestEl.textContent = '—';
@@ -8463,6 +8493,9 @@ function doPost(e) {
         puestoEl.textContent = '—';
         equipEl.textContent = '—';
         operEl.textContent = '—';
+        if (calidadEl) calidadEl.textContent = '—';
+        if (calidadSub) calidadSub.textContent = 'Ítem 39 · 13 puntos OK/NG';
+        if (calidadBadge) calidadBadge.innerHTML = '';
       } else {
         const latest = list[0];
         const lm = calculateTwsoMetrics(latest);
@@ -8474,10 +8507,21 @@ function doPost(e) {
 
         const avgP = list.reduce((s, t) => s + calculateTwsoMetrics(t).puestoPct, 0) / list.length;
         const avgE = list.reduce((s, t) => s + calculateTwsoMetrics(t).equipPct, 0) / list.length;
-        const avgO = list.reduce((s, t) => s + calculateTwsoMetrics(t).operTotalPct, 0) / list.length;
+        const avgOper = list.reduce((s, t) => s + calculateTwsoMetrics(t).operPct, 0) / list.length;
+        const avgCal = list.reduce((s, t) => s + calculateTwsoMetrics(t).calidadPct, 0) / list.length;
+        const avgQualRatio = list.reduce((s, t) => s + calculateTwsoMetrics(t).qualityRatioPct, 0) / list.length;
+        const calSym = avgQualRatio >= 90 ? 'O' : avgQualRatio >= 80 ? 'Δ' : 'X';
+
         puestoEl.textContent = `${avgP.toFixed(1)}% / 15%`;
         equipEl.textContent = `${avgE.toFixed(1)}% / 35%`;
-        operEl.textContent = `${avgO.toFixed(1)}% / 50%`;
+        operEl.textContent = `${avgOper.toFixed(1)}% / 25%`;
+        if (calidadEl) calidadEl.textContent = `${avgCal.toFixed(1)}% / 25%`;
+        if (calidadSub) {
+          calidadSub.textContent = list.length === 1
+            ? `Ítem 39 · ${lm.okCount}/13 OK (${lm.qualityRatioPct.toFixed(1)}%)`
+            : `Ítem 39 · Prom. ${avgQualRatio.toFixed(1)}% OK`;
+        }
+        if (calidadBadge) calidadBadge.innerHTML = renderTwsoSymbolBadge(list.length === 1 ? lm.item39Eval : calSym);
       }
 
       const tbody = document.getElementById('twso-table-body');
@@ -8503,8 +8547,11 @@ function doPost(e) {
             <td class="px-3 py-3 text-center tabular-nums font-semibold">${m.equipPct.toFixed(1)}%</td>
             <td class="px-3 py-3 text-center tabular-nums font-semibold">${m.operPct.toFixed(1)}%</td>
             <td class="px-3 py-3 text-center tabular-nums">
-              <div class="font-bold">${m.calidadPct.toFixed(1)}%</div>
-              <div class="text-[10px]"><span class="text-emerald-700 font-bold">${m.okCount} OK</span> · <span class="text-[#DC2626] font-bold">${m.ngCount} NG</span></div>
+              <div class="flex items-center justify-center gap-1">
+                <span class="font-bold">${m.calidadPct.toFixed(1)}%</span>
+                ${renderTwsoSymbolBadge(m.item39Eval)}
+              </div>
+              <div class="text-[10px]"><span class="text-emerald-700 font-bold">${m.okCount} OK</span> · <span class="text-[#DC2626] font-bold">${m.ngCount} NG</span> (${m.qualityRatioPct.toFixed(0)}%)</div>
             </td>
             <td class="px-3 py-3 text-center whitespace-nowrap text-[11px] tabular-nums">
               <span class="text-emerald-700 font-bold">${m.countO}</span> / <span class="text-amber-700 font-bold">${m.countTri}</span> / <span class="text-[#DC2626] font-bold">${m.countX}</span>
@@ -8705,6 +8752,7 @@ function doPost(e) {
                   </button>
                 </div>
               </div>
+              <div id="twso-q-shape-bar">${renderTwsoItem39ShapeBar(m)}</div>
               <div class="space-y-2">${qRowsHtml}</div>
               <input type="text" data-twso-obs-idx="${idx}" value="${escapeHtml(it.obs || '')}" oninput="setTwsoItemObs(${idx}, this.value)"
                 placeholder="Observación / Plan de acción general de Calidad de Lavado..."
@@ -8841,6 +8889,8 @@ function doPost(e) {
       if (qSum) qSum.textContent = `${m.okCount}/13 (${m.qualityRatioPct.toFixed(1)}%)`;
       const qBadge = document.getElementById('twso-q-eval-badge');
       if (qBadge) qBadge.innerHTML = renderTwsoSymbolBadge(m.item39Eval);
+      const qShapeBar = document.getElementById('twso-q-shape-bar');
+      if (qShapeBar) qShapeBar.innerHTML = renderTwsoItem39ShapeBar(m);
     }
 
     // ==================== FOTOS TWSO ====================
@@ -8889,7 +8939,7 @@ function doPost(e) {
       updateTwsoPhotoBadges();
     };
 
-    function updateTwsoPhotoBadges() {
+    window.updateTwsoPhotoBadges = function() {
       const photos = state.activeTwso?.photos || [];
       TWSO_ITEMS.forEach(it => {
         const badge = document.getElementById(`twso-photo-badge-${it.no}`);
@@ -8916,6 +8966,8 @@ function doPost(e) {
       const m = calculateTwsoMetrics(t);
       if (m.answered === 0) return showToast('Evaluá al menos un punto antes de guardar', 'error');
 
+      const item39Ref = (t.items || []).find(i => i.isQualityGroup);
+      if (item39Ref) item39Ref.eval = m.item39Eval;
       t.metrics = m;
       t.updatedAt = getTodayISO();
 
@@ -9035,7 +9087,7 @@ function doPost(e) {
           <div><span class="text-[10px] uppercase font-bold text-blue-600 block">Puesto (15%)</span><b class="text-sm text-[#0F172A] tabular-nums">${m.puestoPct.toFixed(1)}%</b></div>
           <div><span class="text-[10px] uppercase font-bold text-amber-600 block">Equip. (35%)</span><b class="text-sm text-[#0F172A] tabular-nums">${m.equipPct.toFixed(1)}%</b></div>
           <div><span class="text-[10px] uppercase font-bold text-purple-600 block">Operación (25%)</span><b class="text-sm text-[#0F172A] tabular-nums">${m.operPct.toFixed(1)}%</b></div>
-          <div><span class="text-[10px] uppercase font-bold text-emerald-600 block">Calidad (25%)</span><b class="text-sm text-[#0F172A] tabular-nums">${m.calidadPct.toFixed(1)}% (${m.okCount}/13 OK)</b></div>
+          <div><span class="text-[10px] uppercase font-bold text-emerald-600 block">Calidad (25%)</span><div class="flex items-center gap-1.5 mt-0.5"><b class="text-sm text-[#0F172A] tabular-nums">${m.calidadPct.toFixed(1)}%</b>${renderTwsoSymbolBadge(m.item39Eval)}</div><span class="text-[10px] text-slate-500">${m.okCount}/13 OK (${m.qualityRatioPct.toFixed(1)}%)</span></div>
         </div>
         ${t.generalObs ? `<div class="p-3 bg-amber-50 border border-amber-200 rounded-xl"><b>Obs. General:</b> ${escapeHtml(t.generalObs)}</div>` : ''}
         <div class="rounded-xl border border-[#E2E8F0] overflow-hidden">
@@ -9051,9 +9103,12 @@ function doPost(e) {
           </div>
         </div>
         <div class="rounded-xl border border-emerald-200 overflow-hidden">
-          <div class="bg-emerald-700 text-white px-3.5 py-2 font-bold text-[11px] flex items-center justify-between">
-            <span>Ítem 39 — Calidad de Lavado (13 Puntos: OK / NG)</span>
-            <span>${m.okCount} OK · ${m.ngCount} NG (${m.calidadPct.toFixed(1)}% / 25%)</span>
+          <div class="bg-emerald-700 text-white px-3.5 py-2 font-bold text-[11px] flex flex-wrap items-center justify-between gap-2">
+            <span class="flex items-center gap-2">
+              <span>Ítem 39 — Calidad de Lavado (13 Puntos: OK / NG)</span>
+              ${renderTwsoSymbolBadge(m.item39Eval)}
+            </span>
+            <span>${m.okCount} OK · ${m.ngCount} NG (${m.qualityRatioPct.toFixed(1)}% OK · ${m.calidadPct.toFixed(1)}% / 25%)</span>
           </div>
           <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse text-[11px]">
@@ -9180,9 +9235,40 @@ function doPost(e) {
       });
 
       let yQ = pdf.lastAutoTable.finalY + 7;
-      if (yQ > 255) { pdf.addPage(); yQ = 16; }
-      pdf.setTextColor(15, 23, 42); pdf.setFont('helvetica', 'bold'); pdf.setFontSize(9.5);
-      pdf.text(`Ítem 39 — Calidad de Lavado (25%): ${m.okCount}/13 OK (${m.calidadPct.toFixed(1)}% obtenido)`, 14, yQ);
+      if (yQ > 250) { pdf.addPage(); yQ = 16; }
+      const q39Label = m.item39Eval === 'O' ? 'O - Cumple (>=90%)'
+        : m.item39Eval === 'Δ' ? 'Parcial (80% - 89%)'
+        : m.item39Eval === 'X' ? 'X - No Cumple (<80%)'
+        : 'Sin evaluar';
+      pdf.setTextColor(15, 23, 42); pdf.setFont('helvetica', 'bold'); pdf.setFontSize(9.3);
+      pdf.text(`Ítem 39 — Calidad de Lavado (25%): ${m.okCount}/13 OK (${m.qualityRatioPct.toFixed(1)}% OK · ${m.calidadPct.toFixed(1)}% / 25%)`, 14, yQ);
+
+      // Forma visual asignada automáticamente al Ítem 39 (Círculo Verde / Triángulo Amarillo / X Roja)
+      if (m.item39Eval) {
+        const bx = 152, by = yQ - 4.3, bw = 44, bh = 5.8;
+        if (m.item39Eval === 'O') {
+          pdf.setFillColor(209, 250, 229); pdf.setDrawColor(16, 185, 129);
+          pdf.roundedRect(bx, by, bw, bh, 1.5, 1.5, 'FD');
+          pdf.setFillColor(22, 163, 74); pdf.circle(bx + 4, by + bh / 2, 1.7, 'F');
+          pdf.setTextColor(4, 120, 87);
+        } else if (m.item39Eval === 'Δ') {
+          pdf.setFillColor(254, 243, 199); pdf.setDrawColor(217, 119, 6);
+          pdf.roundedRect(bx, by, bw, bh, 1.5, 1.5, 'FD');
+          pdf.setFillColor(217, 119, 6);
+          pdf.triangle(bx + 4, by + 1.2, bx + 2.2, by + 4.5, bx + 5.8, by + 4.5, 'F');
+          pdf.setTextColor(180, 83, 9);
+        } else {
+          pdf.setFillColor(254, 226, 226); pdf.setDrawColor(220, 38, 38);
+          pdf.roundedRect(bx, by, bw, bh, 1.5, 1.5, 'FD');
+          pdf.setDrawColor(220, 38, 38); pdf.setLineWidth(0.7);
+          pdf.line(bx + 2.5, by + 1.5, bx + 5.5, by + 4.3);
+          pdf.line(bx + 5.5, by + 1.5, bx + 2.5, by + 4.3);
+          pdf.setLineWidth(0.2);
+          pdf.setTextColor(185, 28, 28);
+        }
+        pdf.setFont('helvetica', 'bold'); pdf.setFontSize(7.4);
+        pdf.text(q39Label, bx + 7.5, by + 4.0);
+      }
 
       const qBody = normalizeTwsoQualityChecks(t.qualityChecks).map(qc => [
         String(qc.id),
@@ -9334,7 +9420,7 @@ function doPost(e) {
         `  - Puesto de Lavado (15%): ${m.puestoPct.toFixed(1)}%`,
         `  - Equipamiento / Indumentaria (35%): ${m.equipPct.toFixed(1)}%`,
         `  - Operación de Lavado (25%): ${m.operPct.toFixed(1)}%`,
-        `  - Calidad de Lavado (25%): ${m.calidadPct.toFixed(1)}% (${m.okCount}/13 OK · ${m.ngCount} NG)`, ``,
+        `  - Calidad de Lavado (25%): ${m.calidadPct.toFixed(1)}% (${m.okCount}/13 OK · ${m.qualityRatioPct.toFixed(1)}% · Eval: ${m.item39Eval || '—'})`, ``,
         desvItems.length ? `PUNTOS CON DESVÍO O CUMPLIMIENTO PARCIAL:\n${desvItems.join('\n')}` : `Sin desvíos en ítems 1 al 38.`, ``,
         ngItems.length ? `CALIDAD DE LAVADO — PUNTOS NG (NOT GOOD):\n${ngItems.join('\n')}` : `Calidad de Lavado: 13/13 puntos OK.`, ``,
         `Saludos,\nAutolux Calidad`
