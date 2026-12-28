@@ -209,12 +209,12 @@
             </div>
           </div>
 
-          <!-- Nav Desktop (Sheets & Mail y Usuarios solo Admin; Nueva Auditoría solo Calidad/Admin) -->
+          <!-- Nav Desktop (6 Pestañas, Usuarios solo Admin) -->
           <nav class="hidden lg:flex items-center gap-1 bg-slate-800/80 p-1 rounded-xl">
             <button onclick="switchMainTab('dashboard')" id="nav-btn-dashboard" class="nav-tab-btn px-3 py-2 rounded-lg text-xs font-semibold transition flex items-center gap-1.5">
               <i class="fa-solid fa-chart-line"></i> Dashboard
             </button>
-            <button onclick="switchMainTab('nueva')" id="nav-btn-nueva" class="nav-tab-btn hidden px-3 py-2 rounded-lg text-xs font-semibold transition flex items-center gap-1.5">
+            <button onclick="switchMainTab('nueva')" id="nav-btn-nueva" class="nav-tab-btn px-3 py-2 rounded-lg text-xs font-semibold transition flex items-center gap-1.5">
               <i class="fa-solid fa-plus-circle"></i> Nueva Auditoría
               <span id="nav-drafts-badge" title="Auditorías pausadas" class="ml-0.5 px-1.5 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-500 text-white hidden">0</span>
             </button>
@@ -225,7 +225,7 @@
             <button onclick="switchMainTab('responsables')" id="nav-btn-responsables" class="nav-tab-btn px-3 py-2 rounded-lg text-xs font-semibold transition flex items-center gap-1.5">
               <i class="fa-solid fa-envelope-open-text"></i> Responsables y Mails
             </button>
-            <button onclick="switchMainTab('sheets')" id="nav-btn-sheets" class="nav-tab-btn hidden px-3 py-2 rounded-lg text-xs font-semibold transition flex items-center gap-1.5">
+            <button onclick="switchMainTab('sheets')" id="nav-btn-sheets" class="nav-tab-btn px-3 py-2 rounded-lg text-xs font-semibold transition flex items-center gap-1.5">
               <i class="fa-solid fa-table"></i> Sheets &amp; Mail
               <span id="nav-sheets-dot" class="w-2 h-2 rounded-full bg-slate-400"></span>
             </button>
@@ -253,7 +253,7 @@
           <button onclick="switchMainTab('dashboard')" id="mob-nav-dashboard" class="mob-tab-btn px-3 py-2 rounded-lg text-xs font-semibold whitespace-nowrap">
             <i class="fa-solid fa-chart-line mr-1"></i>Dashboard
           </button>
-          <button onclick="switchMainTab('nueva')" id="mob-nav-nueva" class="mob-tab-btn hidden px-3 py-2 rounded-lg text-xs font-semibold whitespace-nowrap">
+          <button onclick="switchMainTab('nueva')" id="mob-nav-nueva" class="mob-tab-btn px-3 py-2 rounded-lg text-xs font-semibold whitespace-nowrap">
             <i class="fa-solid fa-plus-circle mr-1"></i>Auditar <span id="mob-drafts-badge" class="ml-1 px-1.5 py-0.2 rounded-full text-[10px] bg-amber-500 text-white hidden">0</span>
           </button>
           <button onclick="switchMainTab('planes')" id="mob-nav-planes" class="mob-tab-btn px-3 py-2 rounded-lg text-xs font-semibold whitespace-nowrap">
@@ -262,7 +262,7 @@
           <button onclick="switchMainTab('responsables')" id="mob-nav-responsables" class="mob-tab-btn px-3 py-2 rounded-lg text-xs font-semibold whitespace-nowrap">
             <i class="fa-solid fa-envelope mr-1"></i>Mails
           </button>
-          <button onclick="switchMainTab('sheets')" id="mob-nav-sheets" class="mob-tab-btn hidden px-3 py-2 rounded-lg text-xs font-semibold whitespace-nowrap">
+          <button onclick="switchMainTab('sheets')" id="mob-nav-sheets" class="mob-tab-btn px-3 py-2 rounded-lg text-xs font-semibold whitespace-nowrap">
             <i class="fa-solid fa-table mr-1"></i>Sheets
           </button>
           <button onclick="switchMainTab('usuarios')" id="mob-nav-usuarios" class="mob-tab-btn hidden px-3 py-2 rounded-lg text-xs font-semibold whitespace-nowrap">
@@ -282,8 +282,14 @@
             <p class="text-sm text-slate-500">Seguimiento de cumplimiento por área, sucursal, fecha, auditado y planes de acción (Meta: 90%).</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
-            <button onclick="syncFromGoogleSheets()" class="admin-only-btn hidden px-3.5 py-2 bg-white hover:bg-blue-50 text-blue-700 border border-blue-200 rounded-xl text-xs font-semibold shadow-sm transition flex items-center gap-1.5">
+            <button onclick="syncFromGoogleSheets()" class="px-3.5 py-2 bg-white hover:bg-blue-50 text-blue-700 border border-blue-200 rounded-xl text-xs font-semibold shadow-sm transition flex items-center gap-1.5">
               <i class="fa-solid fa-arrows-rotate"></i> Sincronizar Sheets
+            </button>
+            <button onclick="loadSampleApril2026()" class="px-3.5 py-2 bg-white hover:bg-slate-50 text-slate-700 border border-[#E2E8F0] rounded-xl text-xs font-semibold shadow-sm transition flex items-center gap-1.5">
+              <i class="fa-solid fa-database text-[#DC2626]"></i> Cargar Datos Ejemplo (Abril 2026)
+            </button>
+            <button onclick="clearSampleData()" class="px-3 py-2 bg-white hover:bg-red-50 text-slate-600 hover:text-[#DC2626] border border-[#E2E8F0] rounded-xl text-xs font-semibold shadow-sm transition flex items-center gap-1.5">
+              <i class="fa-solid fa-broom"></i> Limpiar Ejemplos
             </button>
             <button onclick="openAreaPeriodReportModal('dashboard')" class="px-3.5 py-2 bg-[#0F172A] hover:bg-slate-800 text-white rounded-xl text-xs font-semibold shadow-sm transition flex items-center gap-1.5">
               <i class="fa-solid fa-file-invoice text-[#DC2626]"></i> Reporte por Área / Período
@@ -515,7 +521,7 @@
                 <select id="audit-area" onchange="onAuditAreaChange()" class="w-full px-3 py-2.5 text-sm border border-[#E2E8F0] rounded-xl bg-white focus:border-[#DC2626] focus:outline-none"></select>
               </div>
 
-              <div>
+              <div id="audit-auditee-single-wrap">
                 <label class="block text-xs font-semibold text-slate-600 mb-1.5">Auditado (A quién se audita) *</label>
                 <input id="audit-auditee" list="area-personnel-datalist" type="text" placeholder="Seleccioná o escribí el nombre"
                   class="w-full px-3.5 py-2.5 text-sm border border-[#E2E8F0] rounded-xl focus:border-[#DC2626] focus:outline-none" />
@@ -527,6 +533,76 @@
                 <label class="block text-xs font-semibold text-slate-600 mb-1.5">N° OR / Dominio (Opcional)</label>
                 <input id="audit-ref" type="text" placeholder="Ej: OR 206079 / Patente"
                   class="w-full px-3.5 py-2.5 text-sm border border-[#E2E8F0] rounded-xl focus:border-[#DC2626] focus:outline-none" />
+              </div>
+            </div>
+
+            <!-- Panel de Responsables exclusivo para Control Documental OR -->
+            <div id="or-responsables-panel" class="hidden rounded-2xl border-2 border-blue-200 bg-blue-50/50 p-4 sm:p-5 space-y-4">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-blue-200/70 pb-3">
+                <div>
+                  <h3 class="text-sm font-extrabold text-[#0F172A] flex items-center gap-2">
+                    <i class="fa-solid fa-users-viewfinder text-[#DC2626]"></i> Responsables de la OR (Cumplimiento Individual por Rol)
+                  </h3>
+                  <p class="text-[11px] text-slate-600 mt-0.5">Seleccioná el <b>Asesor de Servicio</b> y el <b>Técnico del Taller</b>. Citas, Líder/Jefe de Taller y Repuestos se precargan automáticamente según la sucursal (podés editarlos si hace falta).</p>
+                </div>
+                <span class="self-start sm:self-center px-2.5 py-1 rounded-lg bg-[#0F172A] text-white text-[10px] font-bold whitespace-nowrap">40 ítems · 5 roles</span>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+                <div class="bg-white rounded-xl border border-blue-200 p-3 shadow-sm">
+                  <div class="flex items-center justify-between mb-1.5">
+                    <label for="or-resp-asesor" class="text-xs font-bold text-[#0F172A]">Asesor de Servicio *</label>
+                    <span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-200">12 ítems</span>
+                  </div>
+                  <input id="or-resp-asesor" list="or-dl-asesor" type="text" placeholder="Seleccioná el Asesor de Servicio"
+                    class="w-full px-3 py-2 text-xs border border-[#E2E8F0] rounded-lg focus:border-[#DC2626] focus:outline-none" />
+                  <datalist id="or-dl-asesor"></datalist>
+                  <p class="text-[10px] text-slate-400 mt-1">Jefe de Servicio · IDs 11–18, 27, 30, 32, 33</p>
+                </div>
+
+                <div class="bg-white rounded-xl border border-amber-200 p-3 shadow-sm">
+                  <div class="flex items-center justify-between mb-1.5">
+                    <label for="or-resp-tecnico" class="text-xs font-bold text-[#0F172A]">Técnico del Taller *</label>
+                    <span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-50 text-amber-800 border border-amber-200">9 ítems</span>
+                  </div>
+                  <input id="or-resp-tecnico" list="or-dl-tecnico" type="text" placeholder="Seleccioná el Técnico del Taller"
+                    class="w-full px-3 py-2 text-xs border border-[#E2E8F0] rounded-lg focus:border-[#DC2626] focus:outline-none" />
+                  <datalist id="or-dl-tecnico"></datalist>
+                  <p class="text-[10px] text-slate-400 mt-1">Jefe de Taller · IDs 19–26, 28</p>
+                </div>
+
+                <div class="bg-white rounded-xl border border-purple-200 p-3 shadow-sm">
+                  <div class="flex items-center justify-between mb-1.5">
+                    <label for="or-resp-citas" class="text-xs font-bold text-[#0F172A]">Asesor/a de Citas</label>
+                    <span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-purple-50 text-purple-700 border border-purple-200">Auto · 12 ítems</span>
+                  </div>
+                  <input id="or-resp-citas" list="or-dl-citas" type="text" placeholder="Asesor/a de Citas"
+                    class="w-full px-3 py-2 text-xs border border-[#E2E8F0] rounded-lg bg-slate-50 focus:bg-white focus:border-[#DC2626] focus:outline-none" />
+                  <datalist id="or-dl-citas"></datalist>
+                  <p class="text-[10px] text-slate-400 mt-1">Jefe de Citas · IDs 2–10, 34–36</p>
+                </div>
+
+                <div class="bg-white rounded-xl border border-slate-200 p-3 shadow-sm">
+                  <div class="flex items-center justify-between mb-1.5">
+                    <label for="or-resp-lider" class="text-xs font-bold text-[#0F172A]">Líder / Jefe de Taller</label>
+                    <span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-700 border border-slate-300">Auto · 6 ítems</span>
+                  </div>
+                  <input id="or-resp-lider" list="or-dl-lider" type="text" placeholder="Líder / Jefe de Taller"
+                    class="w-full px-3 py-2 text-xs border border-[#E2E8F0] rounded-lg bg-slate-50 focus:bg-white focus:border-[#DC2626] focus:outline-none" />
+                  <datalist id="or-dl-lider"></datalist>
+                  <p class="text-[10px] text-slate-400 mt-1">Jefe de Taller · IDs 29, 37–41</p>
+                </div>
+
+                <div class="bg-white rounded-xl border border-emerald-200 p-3 shadow-sm sm:col-span-2 lg:col-span-2">
+                  <div class="flex items-center justify-between mb-1.5">
+                    <label for="or-resp-repuestos" class="text-xs font-bold text-[#0F172A]">Repuestos</label>
+                    <span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">Auto · 1 ítem</span>
+                  </div>
+                  <input id="or-resp-repuestos" list="or-dl-repuestos" type="text" placeholder="Responsable de Repuestos"
+                    class="w-full px-3 py-2 text-xs border border-[#E2E8F0] rounded-lg bg-slate-50 focus:bg-white focus:border-[#DC2626] focus:outline-none" />
+                  <datalist id="or-dl-repuestos"></datalist>
+                  <p class="text-[10px] text-slate-400 mt-1">Jefe de Repuestos · ID 31 (Vale de Repuestos)</p>
+                </div>
               </div>
             </div>
 
@@ -603,6 +679,8 @@
               </div>
               <span class="text-[11px] text-amber-700 font-semibold"><i class="fa-solid fa-clock mr-1"></i>Podés pausar tras la recepción y retomar en la entrega</span>
             </div>
+            <!-- Barra en vivo de cumplimiento por responsable para Control Documental OR -->
+            <div id="or-live-breakdown" class="hidden mt-3 pt-3 border-t border-slate-100 flex flex-wrap items-center gap-2"></div>
           </div>
 
           <div id="checklist-items-container" class="space-y-4"></div>
@@ -659,13 +737,13 @@
             <p class="text-sm text-slate-500">Los mismos criterios incumplidos (0 pts) del mismo mes, sucursal y área se consolidan en una sola fila con todos los auditados y observaciones agrupados.</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
-            <button onclick="syncFromGoogleSheets()" class="admin-only-btn hidden px-3.5 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-semibold shadow-sm transition flex items-center gap-1.5">
+            <button onclick="syncFromGoogleSheets()" class="px-3.5 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-semibold shadow-sm transition flex items-center gap-1.5">
               <i class="fa-solid fa-arrows-rotate"></i> Sincronizar Sheets
             </button>
-            <button onclick="consolidatePlansInSheets()" title="Agrupa en Google Sheets las filas repetidas del mismo criterio y mes en una sola fila" class="admin-only-btn hidden px-3.5 py-2 bg-[#0F172A] hover:bg-slate-800 text-white rounded-xl text-xs font-semibold shadow-sm transition flex items-center gap-1.5">
+            <button onclick="consolidatePlansInSheets()" title="Agrupa en Google Sheets las filas repetidas del mismo criterio y mes en una sola fila" class="px-3.5 py-2 bg-[#0F172A] hover:bg-slate-800 text-white rounded-xl text-xs font-semibold shadow-sm transition flex items-center gap-1.5">
               <i class="fa-solid fa-layer-group text-amber-400"></i> Agrupar en Sheets
             </button>
-            <button onclick="openGoogleSheetUrl()" class="admin-only-btn hidden px-3.5 py-2 bg-white hover:bg-slate-50 text-slate-700 border border-[#E2E8F0] rounded-xl text-xs font-semibold shadow-sm transition flex items-center gap-1.5">
+            <button onclick="openGoogleSheetUrl()" class="px-3.5 py-2 bg-white hover:bg-slate-50 text-slate-700 border border-[#E2E8F0] rounded-xl text-xs font-semibold shadow-sm transition flex items-center gap-1.5">
               <i class="fa-solid fa-up-right-from-square text-emerald-600"></i> Abrir Hoja
             </button>
             <button onclick="openAreaPeriodReportModal('planes')" class="px-3.5 py-2 bg-[#DC2626] hover:bg-[#B91C1C] text-white rounded-xl text-xs font-semibold shadow-sm transition flex items-center gap-1.5">
@@ -1415,7 +1493,7 @@
           { id: 22, ref: "Técnico", act: "HOJA DEL TÉCNICO", preg: "Ampliaciones de trabajo", evid: "Hoja Técnico", desc: "Descripción y autorización completas." },
           { id: 23, ref: "Técnico", act: "HOJA DEL TÉCNICO", preg: "Tiempo de trabajo", evid: "Hoja Técnico", desc: "Tiempos de técnicos completos." },
           { id: 24, ref: "Técnico", act: "HOJA DEL TÉCNICO", preg: "Detalle de la reparación (Trabajo Realizado)", evid: "Hoja Técnico", desc: "Registro detallado del trabajo." },
-          { id: 25, ref: "Técnico", act: "HOJA DEL TÉCNICO", preg: "Control de batería", evid: "Hoja Técnico", desc: "Control realizado según servicio." },
+          { id: 25, ref: "Técnico", act: "HOJA DEL TÉCNICO", preg: "Control de batería", evid: "Hoja Técnico", desc: "Solo en servicios (menos el de 1000 km, promos y reparaciones, salvo indicado)." },
           { id: 26, ref: "Técnico", act: "HOJA DEL TÉCNICO", preg: "Chequeo del servicio", evid: "Hoja Técnico", desc: "Control del servicio por técnico auditor." },
           { id: 27, ref: "Asesor de servicio", act: "HOJA DEL TÉCNICO", preg: "Chequeo de limpieza", evid: "Hoja Técnico", desc: "Control de limpieza completo." },
           { id: 28, ref: "Técnico", act: "FIRMAS", preg: "Firma del técnico", evid: "Hoja Técnico", desc: "Firma presente." },
@@ -1569,7 +1647,218 @@
       return head;
     }
 
-    function resolveCriterionInfo(area, itemId, rawCriterio, rawRef) {
+    // ==================== ROLES Y RESPONSABLES EN CONTROL DOCUMENTAL OR ====================
+    const OR_ROLE_META = {
+      asesor:    { label: 'Asesor de Servicio',     shortRef: 'Asesor de servicio',   chiefRole: 'Jefe de Servicio',  areaForEmail: 'Servicio',         badgeCls: 'bg-blue-50 text-blue-700 border-blue-200' },
+      tecnico:   { label: 'Técnico del Taller',     shortRef: 'Técnico',              chiefRole: 'Jefe de Taller',    areaForEmail: 'Taller',           badgeCls: 'bg-amber-50 text-amber-800 border-amber-200' },
+      citas:     { label: 'Asesor/a de Citas',      shortRef: 'Asesora de citas',     chiefRole: 'Jefe de Citas',     areaForEmail: 'Citas Presencial', badgeCls: 'bg-purple-50 text-purple-700 border-purple-200' },
+      lider:     { label: 'Líder / Jefe de Taller', shortRef: 'Líder/Jefe de Taller', chiefRole: 'Jefe de Taller',    areaForEmail: 'Taller',           badgeCls: 'bg-slate-100 text-slate-700 border-slate-300' },
+      repuestos: { label: 'Repuestos',              shortRef: 'Repuestos',            chiefRole: 'Jefe de Repuestos', areaForEmail: 'Repuestos',        badgeCls: 'bg-emerald-50 text-emerald-700 border-emerald-200' }
+    };
+    const OR_ROLE_ORDER = ['asesor', 'tecnico', 'citas', 'lider', 'repuestos'];
+
+    function normalizeRoleText(str) {
+      return String(str || '').trim().normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+    }
+
+    function getOrRoleKey(ref, itemId = '') {
+      const prefix = String(ref || '').split(':')[0];
+      const t = normalizeRoleText(prefix);
+      if (t.includes('cita')) return 'citas';
+      if (t.includes('asesor')) return 'asesor';
+      if (t.includes('lider') || t.includes('jefe')) return 'lider';
+      if (t.includes('tecnic')) return 'tecnico';
+      if (t.includes('repuest')) return 'repuestos';
+      const cleanId = String(itemId ?? '').replace(/^ID\s*/i, '').trim();
+      const crit = (AREAS_DATA['Control Documental OR']?.criteria || []).find(c => String(c.id) === cleanId);
+      if (crit) {
+        const ct = normalizeRoleText(crit.ref);
+        if (ct.includes('cita')) return 'citas';
+        if (ct.includes('asesor')) return 'asesor';
+        if (ct.includes('lider') || ct.includes('jefe')) return 'lider';
+        if (ct.includes('tecnic')) return 'tecnico';
+        if (ct.includes('repuest')) return 'repuestos';
+      }
+      return 'asesor';
+    }
+
+    function parseOrRefName(rawRef, itemId = '') {
+      const s = String(rawRef || '').trim();
+      const colonIdx = s.indexOf(':');
+      if (colonIdx !== -1) {
+        const prefix = s.slice(0, colonIdx).trim();
+        const personName = s.slice(colonIdx + 1).trim();
+        const roleKey = getOrRoleKey(prefix, itemId);
+        return { roleKey, baseRef: OR_ROLE_META[roleKey]?.shortRef || prefix, personName };
+      }
+      const roleKey = getOrRoleKey(s, itemId);
+      return { roleKey, baseRef: OR_ROLE_META[roleKey]?.shortRef || s, personName: '' };
+    }
+
+    function getOrItemChiefRole(itemId, rawRef = '') {
+      const rk = getOrRoleKey(rawRef, itemId);
+      return OR_ROLE_META[rk]?.chiefRole || 'Jefe de Servicio';
+    }
+
+    function getDefaultOrResponsables(branch) {
+      const citasList = getPersonnelForBranchArea(branch, 'Citas Presencial');
+      const citasCallList = getPersonnelForBranchArea(branch, 'Citas Call');
+      const citasDefault = citasList[0] || citasCallList[0] || '';
+      const liderDefault = getRespFor(branch, 'Taller').name || 'Jefe de Taller';
+      const repList = getPersonnelForBranchArea(branch, 'Repuestos');
+      const repDefault = getRespFor(branch, 'Repuestos').name || repList[0] || '';
+      return { citas: citasDefault, lider: liderDefault, repuestos: repDefault };
+    }
+
+    function getOrAllChiefEmails(branch) {
+      const areas = ['Servicio', 'Taller', 'Repuestos', 'Citas Presencial', 'Control Documental OR'];
+      const toList = [], ccList = [];
+      areas.forEach(ar => {
+        const r = getRespFor(branch, ar);
+        if (r.email) toList.push(r.email);
+        if (r.cc) ccList.push(r.cc);
+      });
+      return {
+        email: splitUniqueCsv(toList.join(',')).join(', '),
+        cc: splitUniqueCsv(ccList.join(',')).join(', ')
+      };
+    }
+
+    function isControlDocOr(a) {
+      return String(a?.area || '').trim() === 'Control Documental OR';
+    }
+
+    function hasNamedOrResponsables(a) {
+      if (!isControlDocOr(a)) return false;
+      if (a.orResponsables && Object.values(a.orResponsables).some(v => String(v || '').trim() !== '')) return true;
+      return (a.responses || []).some(r => {
+        if (String(r.respName || '').trim()) return true;
+        return Boolean(parseOrRefName(r.ref, r.id).personName);
+      });
+    }
+
+    function getItemResponsibleInfo(a, r) {
+      if (!isControlDocOr(a)) {
+        return {
+          isOrMulti: false,
+          roleKey: null,
+          roleLabel: '',
+          shortRef: r.ref || '',
+          personName: String(a.auditee || '').trim(),
+          chiefRole: getAreaHeadRole(a.area),
+          badgeCls: 'bg-slate-100 text-slate-600 border-slate-200',
+          displayRef: r.ref || ''
+        };
+      }
+      const parsed = parseOrRefName(r.ref, r.id);
+      const roleKey = r.roleKey || parsed.roleKey || 'asesor';
+      const meta = OR_ROLE_META[roleKey] || OR_ROLE_META.asesor;
+      let personName = String(r.respName || parsed.personName || a.orResponsables?.[roleKey] || '').trim();
+      if (!personName) {
+        if (roleKey === 'asesor' && a.auditee && !String(a.auditee).includes('|')) {
+          personName = String(a.auditee).trim();
+        } else {
+          personName = meta.label;
+        }
+      }
+      const hasName = personName && personName !== meta.label;
+      return {
+        isOrMulti: true,
+        roleKey,
+        roleLabel: meta.label,
+        shortRef: meta.shortRef,
+        personName,
+        chiefRole: meta.chiefRole,
+        badgeCls: meta.badgeCls,
+        displayRef: hasName ? `${meta.shortRef}: ${personName}` : meta.shortRef
+      };
+    }
+
+    function calculateOrRoleBreakdown(a) {
+      if (!isControlDocOr(a) || !(a.responses && a.responses.length)) return [];
+      const buckets = {};
+      OR_ROLE_ORDER.forEach(rk => {
+        const meta = OR_ROLE_META[rk];
+        const fallbackName = String(a.orResponsables?.[rk] || '').trim();
+        buckets[rk] = {
+          roleKey: rk,
+          roleLabel: meta.label,
+          shortRef: meta.shortRef,
+          chiefRole: meta.chiefRole,
+          badgeCls: meta.badgeCls,
+          name: fallbackName,
+          pass: 0, fail: 0, na: 0, evaluated: 0, total: 0, percent: null
+        };
+      });
+
+      (a.responses || []).forEach(r => {
+        const info = getItemResponsibleInfo(a, r);
+        const b = buckets[info.roleKey];
+        if (!b) return;
+        if (!b.name || b.name === info.roleLabel) b.name = info.personName;
+        b.total++;
+        const sc = String(r.score ?? '').trim();
+        if (sc === '1') b.pass++;
+        else if (sc === '0') b.fail++;
+        else if (sc === 'NA' || sc === 'N/A') b.na++;
+      });
+
+      return OR_ROLE_ORDER
+        .map(rk => {
+          const b = buckets[rk];
+          b.evaluated = b.pass + b.fail;
+          b.percent = b.evaluated > 0 ? Number(((b.pass / b.evaluated) * 100).toFixed(1)) : null;
+          if (!b.name) b.name = b.roleLabel;
+          return b;
+        })
+        .filter(b => b.total > 0);
+    }
+
+    function getAuditParticipants(a) {
+      if (hasNamedOrResponsables(a)) {
+        const seen = new Set();
+        const out = [];
+        const add = name => {
+          const clean = String(name || '').trim();
+          if (!clean) return;
+          const k = clean.toLowerCase();
+          if (!seen.has(k)) { seen.add(k); out.push(clean); }
+        };
+        OR_ROLE_ORDER.forEach(rk => { if (a.orResponsables?.[rk]) add(a.orResponsables[rk]); });
+        (a.responses || []).forEach(r => {
+          const parsed = parseOrRefName(r.ref, r.id);
+          if (r.respName) add(r.respName);
+          else if (parsed.personName) add(parsed.personName);
+        });
+        if (out.length) return out;
+      }
+      return a.auditee ? [String(a.auditee).trim()] : [];
+    }
+
+    function getAuditMetricsForAuditeeFilter(a, filterAuditee) {
+      if (!filterAuditee || !hasNamedOrResponsables(a)) {
+        return { ...(a.metrics || calculateAuditMetrics(a)), isPersonFiltered: false, allNaForPerson: false };
+      }
+      const target = String(filterAuditee).trim().toLowerCase();
+      let total = 0, answered = 0, pass = 0, fail = 0, na = 0;
+      (a.responses || []).forEach(r => {
+        const info = getItemResponsibleInfo(a, r);
+        if (info.personName.toLowerCase() !== target) return;
+        total++;
+        const sc = String(r.score ?? '').trim();
+        if (sc) {
+          answered++;
+          if (sc === '1') pass++;
+          else if (sc === '0') fail++;
+          else if (sc === 'NA' || sc === 'N/A') na++;
+        }
+      });
+      const evaluated = pass + fail;
+      const percent = evaluated > 0 ? Number(((pass / evaluated) * 100).toFixed(1)) : 0;
+      return { total, answered, pass, fail, na, evaluated, percent, isPersonFiltered: true, allNaForPerson: evaluated === 0 };
+    }
+
+        function resolveCriterionInfo(area, itemId, rawCriterio, rawRef) {
       let criterio = String(rawCriterio || '').trim();
       let referencia = String(rawRef || '').trim();
       if ((!criterio || !referencia) && area && AREAS_DATA[area] && Array.isArray(AREAS_DATA[area].criteria)) {
@@ -1602,7 +1891,7 @@
 
     // ==================== CÓDIGO GOOGLE APPS SCRIPT EMBEBIDO ====================
     const APPS_SCRIPT_CODE = `// =========================================================================
-// AUTOLUX CALIDAD v6 — GOOGLE APPS SCRIPT (Code.gs) [Borrado sincronizado + Permisos Calidad]
+// AUTOLUX CALIDAD v6 — GOOGLE APPS SCRIPT (Code.gs)
 // Sin columnas duplicadas + Responsable = Jefe del Área + Planes Mensuales
 // + Usuarios con aprobación Admin + Sitio Compartido + Envío Real de Mail con PDF
 // =========================================================================
@@ -1628,8 +1917,25 @@ function getAreaHeadRole_(area) {
   return a ? ('Jefe de ' + a) : 'Jefe de Área';
 }
 
-function normalizeResponsableRole_(rawResp, area) {
-  var head = getAreaHeadRole_(area);
+function getOrItemChiefRole_(itemId, rawRef) {
+  var prefix = String(rawRef || '').split(':')[0].toLowerCase();
+  try { prefix = prefix.normalize('NFD').replace(/[\\u0300-\\u036f]/g, ''); } catch (e) {}
+  if (prefix.indexOf('cita') !== -1) return 'Jefe de Citas';
+  if (prefix.indexOf('asesor') !== -1) return 'Jefe de Servicio';
+  if (prefix.indexOf('lider') !== -1 || prefix.indexOf('jefe') !== -1) return 'Jefe de Taller';
+  if (prefix.indexOf('tecnic') !== -1) return 'Jefe de Taller';
+  if (prefix.indexOf('repuest') !== -1) return 'Jefe de Repuestos';
+  var num = parseInt(String(itemId || '').replace(/^ID\\s*/i, '').trim(), 10);
+  if ((num >= 2 && num <= 10) || (num >= 34 && num <= 36)) return 'Jefe de Citas';
+  if ((num >= 19 && num <= 26) || num === 28 || num === 29 || (num >= 37 && num <= 41)) return 'Jefe de Taller';
+  if (num === 31) return 'Jefe de Repuestos';
+  return 'Jefe de Servicio';
+}
+
+function normalizeResponsableRole_(rawResp, area, itemId, rawRef) {
+  var head = (String(area || '').trim() === 'Control Documental OR')
+    ? getOrItemChiefRole_(itemId, rawRef)
+    : getAreaHeadRole_(area);
   var r = String(rawResp || '').trim();
   if (!r) return head;
   if (r.toLowerCase() === head.toLowerCase()) return head;
@@ -1711,7 +2017,7 @@ function normalizePlanInput_(r) {
     accionCorrectiva: pickField_(r, ['Accion_Correctiva', 'accionCorrectiva']),
     indicadorEficiencia: pickField_(r, ['Indicador_Eficiencia', 'indicadorEficiencia']),
     objetivoIndicador: pickField_(r, ['Objetivo_Indicador', 'objetivoIndicador']),
-    responsable: normalizeResponsableRole_(pickField_(r, ['Responsable', 'responsable']), area),
+    responsable: normalizeResponsableRole_(pickField_(r, ['Responsable', 'responsable']), area, itemId, referencia),
     fechaCompromiso: pickField_(r, ['Fecha_Compromiso', 'fechaCompromiso']),
     estado: estado,
     fechaCierre: pickField_(r, ['Fecha_Cierre', 'fechaCierre']),
@@ -2160,7 +2466,7 @@ function consolidateMonthlyPlansSheet_(shPlan, shDet, criteriaCatalog, today) {
         Accion_Correctiva: p.accionCorrectiva,
         Indicador_Eficiencia: p.indicadorEficiencia,
         Objetivo_Indicador: p.objetivoIndicador,
-        Responsable: getAreaHeadRole_(p.area),
+        Responsable: normalizeResponsableRole_(p.responsable, p.area, p.itemId, p.referencia),
         Fecha_Compromiso: p.fechaCompromiso,
         Estado_Plan: p.estado,
         Fecha_Cierre: p.fechaCierre,
@@ -2185,7 +2491,7 @@ function consolidateMonthlyPlansSheet_(shPlan, shDet, criteriaCatalog, today) {
       g.Accion_Correctiva = mergeDistinctText_(g.Accion_Correctiva, p.accionCorrectiva);
       g.Indicador_Eficiencia = mergeDistinctText_(g.Indicador_Eficiencia, p.indicadorEficiencia);
       g.Objetivo_Indicador = mergeDistinctText_(g.Objetivo_Indicador, p.objetivoIndicador);
-      g.Responsable = getAreaHeadRole_(g.Area);
+      g.Responsable = normalizeResponsableRole_(g.Responsable || p.responsable, g.Area, g.Item_ID, g.Referencia);
       if (!g.Fecha_Compromiso && p.fechaCompromiso) g.Fecha_Compromiso = p.fechaCompromiso;
       if (!g.Fecha_Cierre && p.fechaCierre) g.Fecha_Cierre = p.fechaCierre;
       g.Evidencia = mergeDistinctText_(g.Evidencia, p.evidencia);
@@ -2413,7 +2719,7 @@ function doPost(e) {
         }, AUD_SPECS_);
         (data.detailItems || []).forEach(function(it) {
           appendRowBySpecs_(sheets.shDet, {
-            Audit_ID: a.id, Fecha: a.date, Sucursal: a.branch, Area: a.area, Auditado: a.auditee,
+            Audit_ID: a.id, Fecha: a.date, Sucursal: a.branch, Area: a.area, Auditado: it.auditado || a.auditee,
             Item_ID: it.id, Referencia: it.ref || '', Actividad: it.act || it.ref || '',
             Criterio: it.criterio || '', Resultado: it.estado || '', Observacion: it.obs || ''
           }, DET_SPECS_);
@@ -2453,7 +2759,7 @@ function doPost(e) {
             Referencia: ex.referencia || pl.referencia,
             Criterio_Incumplido: ex.criterio || pl.criterio,
             Observacion_Auditor: mergedObs,
-            Responsable: getAreaHeadRole_(pl.area),
+            Responsable: pl.responsable || getAreaHeadRole_(pl.area),
             Ultima_Actualizacion: today
           };
           setFieldsBySpecs_(sheets.shPlan, match.rowNum, updFields, PLAN_SPECS_);
@@ -2471,7 +2777,7 @@ function doPost(e) {
             Referencia: pl.referencia, Criterio_Incumplido: pl.criterio, Observacion_Auditor: obsFormatted,
             Cantidad_Desvios: 1, Causa_Raiz: pl.causaRaiz, Accion_Inmediata: pl.accionInmediata,
             Accion_Correctiva: pl.accionCorrectiva, Indicador_Eficiencia: pl.indicadorEficiencia,
-            Objetivo_Indicador: pl.objetivoIndicador, Responsable: getAreaHeadRole_(pl.area),
+            Objetivo_Indicador: pl.objetivoIndicador, Responsable: pl.responsable || getAreaHeadRole_(pl.area),
             Fecha_Compromiso: pl.fechaCompromiso, Estado_Plan: pl.estado || 'Pendiente',
             Fecha_Cierre: pl.fechaCierre, Evidencia: pl.evidencia, Ultima_Actualizacion: today
           };
@@ -2566,76 +2872,6 @@ function doPost(e) {
       return jsonOut_({ ok: true, planes: consolidated, plans: consolidated, count: consolidated.length });
     }
 
-    if (action === 'deleteAudit') {
-      var delAuditId = String(data.auditId || '').trim();
-      if (!delAuditId) return jsonOut_({ ok: false, error: 'Falta Audit_ID a eliminar.' });
-
-      var caller = findUserRow_(sheets.shUsers, data.userEmail);
-      if (!caller) return jsonOut_({ ok: false, error: 'Usuario no autorizado.' });
-      if (String(caller.user.Estado || '') !== 'Aprobado' || String(caller.user.Password_Hash || '') !== String(data.userPasswordHash || '')) {
-        return jsonOut_({ ok: false, error: 'Credenciales inválidas para eliminar auditorías.' });
-      }
-      var callerCargo = String(caller.user.Cargo || '');
-      try { callerCargo = callerCargo.normalize('NFD').replace(/[\u0300-\u036f]/g, ''); } catch (e) {}
-      if (callerCargo.toLowerCase().indexOf('calidad') === -1) {
-        return jsonOut_({ ok: false, error: 'Solo los usuarios cuyo cargo incluye la palabra Calidad pueden eliminar auditorías.' });
-      }
-
-      var deletedAudits = 0;
-      var audMapDel = getHeaderMap_(sheets.shAud);
-      var audIdColDel = (audMapDel['Audit_ID'] || 1) - 1;
-      var audRowsDel = sheets.shAud.getDataRange().getValues();
-      for (var ra = audRowsDel.length - 1; ra >= 1; ra--) {
-        if (String(audRowsDel[ra][audIdColDel] || '').trim() === delAuditId) {
-          sheets.shAud.deleteRow(ra + 1);
-          deletedAudits++;
-        }
-      }
-
-      var deletedDetails = 0;
-      var detMapDel = getHeaderMap_(sheets.shDet);
-      var detIdColDel = (detMapDel['Audit_ID'] || 1) - 1;
-      var detRowsDel = sheets.shDet.getDataRange().getValues();
-      for (var rd = detRowsDel.length - 1; rd >= 1; rd--) {
-        if (String(detRowsDel[rd][detIdColDel] || '').trim() === delAuditId) {
-          sheets.shDet.deleteRow(rd + 1);
-          deletedDetails++;
-        }
-      }
-
-      var deletedPlans = 0;
-      var updatedPlans = 0;
-      var planMapDel = getHeaderMap_(sheets.shPlan);
-      var planAudColDel = (planMapDel['Audit_ID'] || 2) - 1;
-      var planRowsDel = sheets.shPlan.getDataRange().getValues();
-      for (var rp = planRowsDel.length - 1; rp >= 1; rp--) {
-        var rawAuditIds = String(planRowsDel[rp][planAudColDel] || '');
-        var idParts = rawAuditIds.split(/[,;\n|]+/).map(function(s) { return String(s || '').trim(); }).filter(Boolean);
-        if (idParts.indexOf(delAuditId) !== -1) {
-          var remainingIds = idParts.filter(function(id) { return id !== delAuditId; });
-          if (remainingIds.length === 0) {
-            sheets.shPlan.deleteRow(rp + 1);
-            deletedPlans++;
-          } else {
-            setFieldsBySpecs_(sheets.shPlan, rp + 1, {
-              Audit_ID: remainingIds.join(', '),
-              Cantidad_Desvios: remainingIds.length,
-              Ultima_Actualizacion: today
-            }, PLAN_SPECS_);
-            updatedPlans++;
-          }
-        }
-      }
-
-      return jsonOut_({
-        ok: true,
-        deletedAudits: deletedAudits,
-        deletedDetails: deletedDetails,
-        deletedPlans: deletedPlans,
-        updatedPlans: updatedPlans
-      });
-    }
-
     if (action === 'saveResponsables') {
       var list = data.responsables || [];
       if (sheets.shResp.getLastRow() > 1) {
@@ -2698,63 +2934,6 @@ function doPost(e) {
 
     function normEmail(e) { return String(e || '').trim().toLowerCase(); }
     function isAdminUser() { return normEmail(state.currentUser?.email) === ADMIN_EMAIL; }
-    function isCalidadUser() {
-      const cargo = String(state.currentUser?.roleTitle || state.currentUser?.role || '')
-        .normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-      return cargo.includes('calidad');
-    }
-    function canDeleteAudits() { return isCalidadUser(); }
-    function canCreateAudits() { return isCalidadUser() || isAdminUser(); }
-
-    let isSyncingSheets = false;
-    let lastSyncTs = 0;
-    let autoSyncTimer = null;
-
-    function applyRolePermissionsUI() {
-      const admin = isAdminUser();
-      const canAudit = canCreateAudits();
-
-      document.getElementById('nav-btn-usuarios')?.classList.toggle('hidden', !admin);
-      document.getElementById('mob-nav-usuarios')?.classList.toggle('hidden', !admin);
-      document.getElementById('nav-btn-sheets')?.classList.toggle('hidden', !admin);
-      document.getElementById('mob-nav-sheets')?.classList.toggle('hidden', !admin);
-      document.getElementById('nav-btn-nueva')?.classList.toggle('hidden', !canAudit);
-      document.getElementById('mob-nav-nueva')?.classList.toggle('hidden', !canAudit);
-
-      document.querySelectorAll('.admin-only-btn').forEach(el => {
-        el.classList.toggle('hidden', !admin);
-      });
-    }
-
-    function isAnyEditModalOpen() {
-      return ['modal-edit-plan', 'modal-admin-user', 'modal-mail', 'modal-confirm-delete'].some(id => {
-        const el = document.getElementById(id);
-        return el && !el.classList.contains('hidden');
-      });
-    }
-
-    function getCurrentActiveTab() {
-      try { return sessionStorage.getItem('autolux_active_tab') || 'dashboard'; } catch { return 'dashboard'; }
-    }
-
-    async function autoSyncSheets(force = false) {
-      if (!state.currentUser || !state.sheetsCfg?.scriptUrl) return;
-      if (isSyncingSheets) return;
-      if (!force && (Date.now() - lastSyncTs < 15000)) return;
-      if (state.activeAudit || isAnyEditModalOpen()) return;
-      await syncFromGoogleSheets(true);
-    }
-
-    function startAutoSyncLoop() {
-      if (autoSyncTimer) clearInterval(autoSyncTimer);
-      autoSyncTimer = setInterval(() => {
-        if (document.visibilityState === 'visible') autoSyncSheets(false);
-      }, 60000);
-    }
-
-    function stopAutoSyncLoop() {
-      if (autoSyncTimer) { clearInterval(autoSyncTimer); autoSyncTimer = null; }
-    }
 
     function showAuthBanner(msg, type = 'info') {
       const el = document.getElementById('auth-status-banner');
@@ -2922,7 +3101,7 @@ function doPost(e) {
         );
         const obsRaw = String(raw.observacion || raw.Observacion_Auditor || raw.Observacion || '');
         const auditeeRaw = String(raw.auditado || raw.Auditado || '');
-        const respRole = normalizePlanResponsable(raw.responsable || raw.Responsable || '', areaVal);
+        const respRole = areaVal === 'Control Documental OR' ? (raw.responsable && raw.responsable !== 'Jefe de Servicio' ? normalizePlanResponsable(raw.responsable, areaVal) : getOrItemChiefRole(itemIdVal, resolved.referencia)) : normalizePlanResponsable(raw.responsable || raw.Responsable || '', areaVal);
 
         const normItem = {
           ...raw,
@@ -3129,13 +3308,8 @@ function doPost(e) {
       safeLSSet(LS_KEYS.SHEETS, state.sheetsCfg);
 
       normalizeResponsablesMap(safeLSGet(LS_KEYS.RESP, {}));
-      // Limpiar cualquier dato de ejemplo viejo guardado en localStorage
-      const rawCachedAudits = safeLSGet(LS_KEYS.AUDITS, []);
-      state.audits = rawCachedAudits.filter(a => !a.isSample && !String(a.id || '').startsWith('sample_'));
-      const rawCachedPlans = safeLSGet(LS_KEYS.PLANS, []);
-      state.plans = consolidatePlansMonthly(rawCachedPlans.filter(p => !String(p.auditId || '').includes('sample_')));
-      if (state.audits.length !== rawCachedAudits.length) safeLSSet(LS_KEYS.AUDITS, state.audits);
-      if (state.plans.length !== rawCachedPlans.length) safeLSSet(LS_KEYS.PLANS, state.plans);
+      state.audits = safeLSGet(LS_KEYS.AUDITS, []);
+      state.plans = consolidatePlansMonthly(safeLSGet(LS_KEYS.PLANS, []));
       state.drafts = safeLSGet(LS_KEYS.DRAFTS, []);
 
       populateUserDatalist();
@@ -3167,19 +3341,12 @@ function doPost(e) {
               document.getElementById('auth-screen').classList.remove('hidden');
               if (res.error) showAuthBanner(escapeHtml(res.error), 'warning');
             } else if (res.user) {
-              // Actualizar datos de perfil y permisos silenciosamente en memoria y sesión guardada
+              // Actualizar datos de perfil silenciosamente en memoria y sesión guardada
               state.currentUser = res.user;
               safeLSSet(LS_KEYS.SESSION, { ...res.user, passwordHash: savedSession.passwordHash });
               const admin = isAdminUser();
               document.getElementById('header-user-name').textContent = res.user.name || res.user.email;
               document.getElementById('header-user-role').textContent = `${res.user.roleTitle || res.user.role || 'Auditor'}${res.user.branch ? ' · ' + res.user.branch : ''}${admin ? ' (Admin)' : ''}`;
-              applyRolePermissionsUI();
-              const curTab = getCurrentActiveTab();
-              if (((curTab === 'usuarios' || curTab === 'sheets') && !admin) || (curTab === 'nueva' && !canCreateAudits())) {
-                switchMainTab('dashboard');
-              } else {
-                renderDashboard();
-              }
             }
           }).catch(() => {});
         }
@@ -3386,8 +3553,9 @@ function doPost(e) {
         state.selectedRespBranch = user.branch;
       }
 
-      // Aplicar visibilidad estricta según rol/cargo
-      applyRolePermissionsUI();
+      // Mostrar pestaña Usuarios solo al administrador
+      document.getElementById('nav-btn-usuarios').classList.toggle('hidden', !admin);
+      document.getElementById('mob-nav-usuarios').classList.toggle('hidden', !admin);
 
       document.getElementById('auth-screen').classList.add('hidden');
       document.getElementById('main-app').classList.remove('hidden');
@@ -3397,7 +3565,6 @@ function doPost(e) {
       switchMainTab(initialTab || 'dashboard');
 
       // Sincronizar automáticamente desde Google Sheets para que todo el equipo vea los datos compartidos
-      startAutoSyncLoop();
       if (state.sheetsCfg.scriptUrl) {
         await syncFromGoogleSheets(true);
         if (admin) await loadAdminUsers(false);
@@ -3405,7 +3572,6 @@ function doPost(e) {
     }
 
     window.handleLogout = function() {
-      stopAutoSyncLoop();
       localStorage.removeItem(LS_KEYS.SESSION);
       try { sessionStorage.removeItem('autolux_active_tab'); } catch {}
       state.currentUser = null;
@@ -3564,29 +3730,24 @@ function doPost(e) {
     // ==================== NAVEGACIÓN ====================
     window.switchMainTab = function(tab) {
       const tabs = ['dashboard', 'nueva', 'planes', 'responsables', 'sheets', 'usuarios'];
-      const admin = isAdminUser();
-      const canAudit = canCreateAudits();
-      if ((tab === 'usuarios' || tab === 'sheets') && !admin) tab = 'dashboard';
-      if (tab === 'nueva' && !canAudit) tab = 'dashboard';
+      if (tab === 'usuarios' && !isAdminUser()) tab = 'dashboard';
       try { sessionStorage.setItem('autolux_active_tab', tab); } catch {}
       tabs.forEach(t => {
         const viewEl = document.getElementById('view-' + t);
         if (viewEl) viewEl.classList.toggle('hidden', t !== tab);
         const dBtn = document.getElementById('nav-btn-' + t);
         const mBtn = document.getElementById('mob-nav-' + t);
-        const isHiddenTab = ((t === 'usuarios' || t === 'sheets') && !admin) || (t === 'nueva' && !canAudit);
-        const hiddenCls = isHiddenTab ? ' hidden' : '';
+        const hiddenAdmin = (t === 'usuarios' && !isAdminUser()) ? ' hidden' : '';
         if (dBtn) dBtn.className = (t === tab
           ? 'nav-tab-btn px-3 py-2 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 bg-[#DC2626] text-white shadow'
-          : 'nav-tab-btn px-3 py-2 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 text-slate-300 hover:text-white hover:bg-slate-700') + hiddenCls;
+          : 'nav-tab-btn px-3 py-2 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 text-slate-300 hover:text-white hover:bg-slate-700') + hiddenAdmin;
         if (mBtn) mBtn.className = (t === tab
           ? 'mob-tab-btn px-3 py-2 rounded-lg text-xs font-semibold whitespace-nowrap bg-[#DC2626] text-white'
-          : 'mob-tab-btn px-3 py-2 rounded-lg text-xs font-semibold whitespace-nowrap bg-slate-800 text-slate-300') + hiddenCls;
+          : 'mob-tab-btn px-3 py-2 rounded-lg text-xs font-semibold whitespace-nowrap bg-slate-800 text-slate-300') + hiddenAdmin;
       });
-      applyRolePermissionsUI();
-      if (tab === 'dashboard') { populateDashboardFilterOptions(); renderDashboard(); autoSyncSheets(false); }
-      else if (tab === 'planes') { populatePlansFilterOptions(); renderPlansView(); autoSyncSheets(false); }
-      else if (tab === 'responsables') { renderResponsablesView(); }
+      if (tab === 'dashboard') { populateDashboardFilterOptions(); renderDashboard(); }
+      else if (tab === 'planes') { populatePlansFilterOptions(); renderPlansView(); }
+      else if (tab === 'responsables') renderResponsablesView();
       else if (tab === 'sheets') populateSheetsConfigUI();
       else if (tab === 'nueva') renderPausedAudits();
       else if (tab === 'usuarios') loadAdminUsers(false);
@@ -3700,44 +3861,124 @@ function doPost(e) {
     window.onAuditAreaChange = function() {
       const branch = document.getElementById('audit-branch')?.value || state.branches[0];
       const area = document.getElementById('audit-area')?.value || AREA_NAMES[0];
-      const personnel = getPersonnelForBranchArea(branch, area);
-      const dl = document.getElementById('area-personnel-datalist');
-      if (dl) dl.innerHTML = personnel.map(p => `<option value="${escapeHtml(p)}"></option>`).join('');
-      const hint = document.getElementById('audit-personnel-hint');
-      if (hint) {
-        hint.textContent = personnel.length
-          ? `Personal sugerido (${branch} · ${area}): ${personnel.length} cargado(s)`
-          : '';
+      const isOr = area === 'Control Documental OR';
+
+      const singleWrap = document.getElementById('audit-auditee-single-wrap');
+      const orPanel = document.getElementById('or-responsables-panel');
+      if (singleWrap) singleWrap.classList.toggle('hidden', isOr);
+      if (orPanel) orPanel.classList.toggle('hidden', !isOr);
+
+      if (isOr) {
+        const asesores = getPersonnelForBranchArea(branch, 'Servicio');
+        const tecnicos = getPersonnelForBranchArea(branch, 'Taller');
+        const citas = Array.from(new Set([...getPersonnelForBranchArea(branch, 'Citas Presencial'), ...getPersonnelForBranchArea(branch, 'Citas Call')]));
+        const lideres = Array.from(new Set([getRespFor(branch, 'Taller').name, ...getPersonnelForBranchArea(branch, 'Gestión PVT')].filter(Boolean)));
+        const repuestos = Array.from(new Set([getRespFor(branch, 'Repuestos').name, ...getPersonnelForBranchArea(branch, 'Repuestos')].filter(Boolean)));
+
+        const fillDl = (id, arr) => {
+          const el = document.getElementById(id);
+          if (el) el.innerHTML = arr.map(p => `<option value="${escapeHtml(p)}"></option>`).join('');
+        };
+        fillDl('or-dl-asesor', asesores);
+        fillDl('or-dl-tecnico', tecnicos);
+        fillDl('or-dl-citas', citas);
+        fillDl('or-dl-lider', lideres);
+        fillDl('or-dl-repuestos', repuestos);
+
+        // Si cambió de sucursal, limpiar asesor/técnico si ya no pertenecen a la nueva sucursal
+        const inpAsesor = document.getElementById('or-resp-asesor');
+        const inpTecnico = document.getElementById('or-resp-tecnico');
+        if (inpAsesor && inpAsesor.value && asesores.length && !asesores.includes(inpAsesor.value)) inpAsesor.value = '';
+        if (inpTecnico && inpTecnico.value && tecnicos.length && !tecnicos.includes(inpTecnico.value)) inpTecnico.value = '';
+
+        const defs = getDefaultOrResponsables(branch);
+        const inpCitas = document.getElementById('or-resp-citas');
+        const inpLider = document.getElementById('or-resp-lider');
+        const inpRep = document.getElementById('or-resp-repuestos');
+        if (inpCitas) inpCitas.value = defs.citas;
+        if (inpLider) inpLider.value = defs.lider;
+        if (inpRep) inpRep.value = defs.repuestos;
+
+        // Precargar correos de TODOS los jefes involucrados (Servicio/Citas, Taller y Repuestos)
+        const chiefMails = getOrAllChiefEmails(branch);
+        document.getElementById('audit-resp-email').value = chiefMails.email;
+        document.getElementById('audit-resp-cc').value = chiefMails.cc;
+      } else {
+        const personnel = getPersonnelForBranchArea(branch, area);
+        const dl = document.getElementById('area-personnel-datalist');
+        if (dl) dl.innerHTML = personnel.map(p => `<option value="${escapeHtml(p)}"></option>`).join('');
+        const hint = document.getElementById('audit-personnel-hint');
+        if (hint) {
+          hint.textContent = personnel.length
+            ? `Personal sugerido (${branch} · ${area}): ${personnel.length} cargado(s)`
+            : '';
+        }
+        const r = getRespFor(branch, area);
+        document.getElementById('audit-resp-email').value = r.email || '';
+        document.getElementById('audit-resp-cc').value = r.cc || '';
       }
-      const r = getRespFor(branch, area);
-      document.getElementById('audit-resp-email').value = r.email || '';
-      document.getElementById('audit-resp-cc').value = r.cc || '';
     };
 
     window.startAuditChecklist = function() {
-      if (!canCreateAudits()) return showToast('Solo el personal de Calidad puede cargar nuevas auditorías', 'error');
       const branch = document.getElementById('audit-branch').value;
       const auditor = document.getElementById('audit-auditor').value.trim();
       const date = document.getElementById('audit-date').value;
       const area = document.getElementById('audit-area').value;
-      const auditee = document.getElementById('audit-auditee').value.trim();
       const ref = document.getElementById('audit-ref').value.trim();
       const respEmail = document.getElementById('audit-resp-email').value.trim();
       const respCC = document.getElementById('audit-resp-cc').value.trim();
+      const isOr = area === 'Control Documental OR';
 
-      if (!auditor || !date || !auditee) return showToast('Completá Auditor, Fecha y Auditado', 'error');
+      let auditee = '';
+      let orResponsables = null;
 
-      if (respEmail || respCC) {
-        setRespFor(branch, area, { email: respEmail, cc: respCC });
-        safeLSSet(LS_KEYS.RESP, state.responsables);
+      if (isOr) {
+        const defs = getDefaultOrResponsables(branch);
+        const asesor = document.getElementById('or-resp-asesor').value.trim();
+        const tecnico = document.getElementById('or-resp-tecnico').value.trim();
+        const citas = document.getElementById('or-resp-citas').value.trim() || defs.citas || 'Asesora de citas';
+        const lider = document.getElementById('or-resp-lider').value.trim() || defs.lider || 'Jefe de Taller';
+        const repuestos = document.getElementById('or-resp-repuestos').value.trim() || defs.repuestos || 'Repuestos';
+
+        if (!auditor || !date) return showToast('Completá Auditor y Fecha', 'error');
+        if (!asesor) return showToast('Seleccioná o escribí el nombre del Asesor de Servicio', 'error');
+        if (!tecnico) return showToast('Seleccioná o escribí el nombre del Técnico del Taller', 'error');
+
+        orResponsables = { asesor, tecnico, citas, lider, repuestos };
+        auditee = `${asesor} | Téc: ${tecnico}`;
+      } else {
+        auditee = document.getElementById('audit-auditee').value.trim();
+        if (!auditor || !date || !auditee) return showToast('Completá Auditor, Fecha y Auditado', 'error');
+        if (respEmail || respCC) {
+          setRespFor(branch, area, { email: respEmail, cc: respCC });
+          safeLSSet(LS_KEYS.RESP, state.responsables);
+        }
       }
 
       const def = AREAS_DATA[area];
+      const responses = def.isStockAudit ? [] : def.criteria.map(c => {
+        if (isOr && orResponsables) {
+          const rk = getOrRoleKey(c.ref, c.id);
+          const meta = OR_ROLE_META[rk] || OR_ROLE_META.asesor;
+          const respName = orResponsables[rk] || meta.label;
+          return {
+            ...c,
+            roleKey: rk,
+            respName,
+            ref: `${meta.shortRef}: ${respName}`,
+            score: null,
+            obs: ''
+          };
+        }
+        return { ...c, score: null, obs: '' };
+      });
+
       state.activeAudit = {
         id: 'aud_' + Date.now(),
         branch, auditor, date, area, auditee, ref, respEmail, respCC,
+        orResponsables,
         isStockAudit: !!def.isStockAudit,
-        responses: def.isStockAudit ? [] : def.criteria.map(c => ({ ...c, score: null, obs: '' })),
+        responses,
         stockParts: def.isStockAudit ? def.defaultParts.map((p, i) => ({
           rowId: i + 1, code: p.code, name: p.name, qtyPhys: '', qtySys: '', scoreQty: null, locPhys: '', locSys: '', scoreLoc: null, obs: ''
         })) : [],
@@ -3746,7 +3987,9 @@ function doPost(e) {
       };
 
       document.getElementById('sticky-area-badge').textContent = area;
-      document.getElementById('sticky-meta-info').textContent = `${branch} · Auditado: ${auditee} · ${formatDateDDMMYYYY(date)}`;
+      document.getElementById('sticky-meta-info').textContent = isOr
+        ? `${branch} · Asesor: ${orResponsables.asesor} · Téc: ${orResponsables.tecnico} · ${formatDateDDMMYYYY(date)}`
+        : `${branch} · Auditado: ${auditee} · ${formatDateDDMMYYYY(date)}`;
       document.getElementById('audit-general-obs').value = '';
       document.getElementById('paused-audits-card').classList.add('hidden');
       document.getElementById('audit-setup-card').classList.add('hidden');
@@ -3995,14 +4238,20 @@ function doPost(e) {
           }
         }
 
+        const rInfo = getItemResponsibleInfo(a, item);
+        const refBadgeHtml = rInfo.isOrMulti
+          ? `<span class="px-2 py-0.5 rounded-md border text-[11px] font-bold ${rInfo.badgeCls}"><i class="fa-solid fa-user-check mr-1"></i>${escapeHtml(rInfo.displayRef)}</span>
+             <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-500 text-[10px] font-semibold">${escapeHtml(rInfo.chiefRole)}</span>`
+          : `<span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 text-[11px] font-semibold">${escapeHtml(item.ref)}</span>`;
+
         return `${stageBanner}
         <div class="bg-white rounded-2xl border border-[#E2E8F0] p-4 sm:p-5 shadow-sm space-y-3">
           <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-2">
             <div class="space-y-1 flex-1">
               <div class="flex flex-wrap items-center gap-2">
                 <span class="px-2 py-0.5 rounded-md bg-[#0F172A] text-white text-[11px] font-bold">ID ${item.id}</span>
-                <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 text-[11px] font-semibold">${item.ref}</span>
-                <span class="text-xs font-bold text-[#DC2626]">${item.act}</span>
+                ${refBadgeHtml}
+                <span class="text-xs font-bold text-[#DC2626]">${escapeHtml(item.act)}</span>
               </div>
               <p class="text-sm font-semibold text-[#0F172A] pt-1">${item.preg}</p>
             </div>
@@ -4161,6 +4410,30 @@ function doPost(e) {
         if (eEl) eEl.textContent = `${st.entDone}/${st.entTotal}`;
         if (gEl) gEl.textContent = `${st.genDone}/${st.genTotal}`;
       }
+
+      const orBar = document.getElementById('or-live-breakdown');
+      if (orBar) {
+        if (isControlDocOr(state.activeAudit)) {
+          const breakdown = calculateOrRoleBreakdown(state.activeAudit);
+          orBar.innerHTML = `<span class="text-[10px] font-bold uppercase text-slate-400 mr-1">Cumpl. por Responsable:</span>` +
+            breakdown.map(b => {
+              const pctTxt = b.percent === null ? 'N/A' : `${b.percent.toFixed(1)}%`;
+              const cls = b.percent === null
+                ? 'bg-slate-100 text-slate-500 border-slate-200'
+                : getScoreInfo(b.percent).badge;
+              return `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-[11px] font-semibold ${cls}" title="${escapeHtml(b.roleLabel)} (${escapeHtml(b.chiefRole)})">
+                <span class="font-bold">${escapeHtml(b.name)}</span>
+                <span class="text-[10px] opacity-80">(${escapeHtml(b.shortRef)})</span>
+                <span class="font-extrabold tabular-nums">${pctTxt}</span>
+                <span class="text-[10px] opacity-75 tabular-nums">${b.pass}/${b.evaluated}</span>
+              </span>`;
+            }).join('');
+          orBar.classList.remove('hidden');
+        } else {
+          orBar.classList.add('hidden');
+          orBar.innerHTML = '';
+        }
+      }
     }
 
     // ==================== FOTOS ====================
@@ -4268,11 +4541,15 @@ function doPost(e) {
         });
       } else {
         (a.responses || []).filter(r => r.score === '0').forEach(r => {
+          const rInfo = getItemResponsibleInfo(a, r);
           const base = {
-            auditId: a.id, fecha: a.date, periodo: period, cantidad: 1, sucursal: a.branch, area: a.area, auditado: a.auditee,
-            itemId: String(r.id), referencia: r.ref || a.ref || '', criterio: `${r.act} — ${r.preg}`, observacion: r.obs || 'No cumple',
+            auditId: a.id, fecha: a.date, periodo: period, cantidad: 1, sucursal: a.branch, area: a.area,
+            auditado: rInfo.personName || a.auditee,
+            itemId: String(r.id), referencia: rInfo.displayRef || r.ref || a.ref || '',
+            criterio: `${r.act} — ${r.preg}`, observacion: r.obs || 'No cumple',
             causaRaiz: '', accionInmediata: '', accionCorrectiva: '', indicadorEficiencia: '', objetivoIndicador: '',
-            responsable: headRole, fechaCompromiso: '', estado: 'Pendiente', fechaCierre: '', evidencia: ''
+            responsable: rInfo.chiefRole || headRole,
+            fechaCompromiso: '', estado: 'Pendiente', fechaCierre: '', evidencia: ''
           };
           base.planId = buildMonthlyPlanId(base);
           plans.push(base);
@@ -4329,8 +4606,11 @@ function doPost(e) {
           pdfBase64 = buildAuditPdfBase64(a);
         }
         const detailItems = a.isStockAudit
-          ? (a.stockParts || []).map((p, i) => ({ id: i+1, ref: p.code, criterio: p.name, estado: `C:${p.scoreQty||'-'} U:${p.scoreLoc||'-'}`, obs: p.obs || '' }))
-          : (a.responses || []).map(r => ({ id: r.id, ref: r.ref, act: r.act || r.ref, criterio: r.preg, estado: r.score || '-', obs: r.obs || '' }));
+          ? (a.stockParts || []).map((p, i) => ({ id: i+1, ref: p.code, criterio: p.name, estado: `C:${p.scoreQty||'-'} U:${p.scoreLoc||'-'}`, obs: p.obs || '', auditado: a.auditee }))
+          : (a.responses || []).map(r => {
+              const rInfo = getItemResponsibleInfo(a, r);
+              return { id: r.id, ref: rInfo.displayRef || r.ref, act: r.act || r.ref, criterio: r.preg, estado: r.score || '-', obs: r.obs || '', auditado: rInfo.personName || a.auditee };
+            });
 
         try {
           const res = await postToAppsScript({
@@ -4471,7 +4751,58 @@ function doPost(e) {
       const genLines = pdf.splitTextToSize(genObs, 182);
       pdf.text(genLines, 14, obsY + 4.5);
 
-      const tableY = obsY + 4.5 + genLines.length * 4 + 3.5;
+      let tableY = obsY + 4.5 + genLines.length * 4 + 3.5;
+
+      // Desglose por Responsable para Control Documental OR
+      const orBreakdownPdf = calculateOrRoleBreakdown(a);
+      if (orBreakdownPdf.length > 0) {
+        pdf.setTextColor(15, 23, 42);
+        pdf.setFont('helvetica', 'bold');
+        pdf.setFontSize(9);
+        pdf.text('Cumplimiento por Responsable (Control Documental OR):', 14, tableY + 1);
+        pdf.autoTable({
+          startY: tableY + 3,
+          head: [['Rol', 'Responsable', 'Jefe de Área', '1 pt', '0 pts', 'N/A', '% Cumpl.']],
+          body: orBreakdownPdf.map(b => [
+            b.roleLabel,
+            b.name,
+            b.chiefRole,
+            String(b.pass),
+            String(b.fail),
+            String(b.na),
+            b.percent === null ? 'N/A' : `${b.percent.toFixed(1)}%`
+          ]),
+          theme: 'grid',
+          margin: { left: 14, right: 14 },
+          styles: { font: 'helvetica', fontSize: 7.5, cellPadding: 2, valign: 'middle', lineColor: [203, 213, 225], lineWidth: 0.2 },
+          headStyles: { fillColor: [30, 41, 59], textColor: [255, 255, 255], fontStyle: 'bold', fontSize: 7.6 },
+          columnStyles: {
+            0: { cellWidth: 34 },
+            1: { cellWidth: 42, fontStyle: 'bold' },
+            2: { cellWidth: 34 },
+            3: { cellWidth: 14, halign: 'center' },
+            4: { cellWidth: 14, halign: 'center' },
+            5: { cellWidth: 14, halign: 'center' },
+            6: { cellWidth: 30, halign: 'center', fontStyle: 'bold' }
+          },
+          didParseCell: function(data) {
+            if (data.section === 'body' && data.column.index === 6) {
+              const raw = String(data.cell.raw).trim();
+              if (raw === 'N/A') {
+                data.cell.styles.fillColor = [226, 232, 240];
+                data.cell.styles.textColor = [71, 85, 105];
+              } else {
+                const v = parseFloat(raw);
+                if (v >= 90) { data.cell.styles.fillColor = [209, 250, 229]; data.cell.styles.textColor = [4, 120, 87]; }
+                else if (v >= 75) { data.cell.styles.fillColor = [254, 243, 199]; data.cell.styles.textColor = [180, 83, 9]; }
+                else { data.cell.styles.fillColor = [254, 226, 226]; data.cell.styles.textColor = [185, 28, 28]; }
+              }
+            }
+          }
+        });
+        tableY = pdf.lastAutoTable.finalY + 5;
+      }
+
       const photos = a.photos || [];
       let head = [], body = [], colStyles = {};
 
@@ -4485,8 +4816,10 @@ function doPost(e) {
         ]);
         colStyles = { 0: { cellWidth: 9, halign: 'center' }, 4: { halign: 'center', fontStyle: 'bold' }, 6: { halign: 'center', fontStyle: 'bold' }, 7: { cellWidth: 34 } };
       } else {
-        head = [['ID', 'Referencia', 'Criterio / Pregunta', 'Estado', 'Observaciones']];
+        const isOrPdf = isControlDocOr(a);
+        head = [['ID', isOrPdf ? 'Responsable' : 'Referencia', 'Criterio / Pregunta', 'Estado', 'Observaciones']];
         body = (a.responses || []).map(r => {
+          const rInfo = getItemResponsibleInfo(a, r);
           const hasPhoto = photos.some(ph => {
             const t = String(ph.tag || '').trim().toUpperCase();
             return t === `ID ${String(r.id).toUpperCase()}` || t === String(r.id).toUpperCase();
@@ -4497,14 +4830,14 @@ function doPost(e) {
           else if (rawObs) obsTxt = rawObs;
           else if (hasPhoto) obsTxt = '[Foto adjunta]';
           const est = r.score === '1' ? '1' : r.score === '0' ? '0' : (r.score === 'NA' || r.score === 'N/A') ? 'N/A' : '—';
-          return [String(r.id), r.ref || '—', r.preg || r.act || '—', est, obsTxt];
+          return [String(r.id), (isOrPdf ? rInfo.displayRef : r.ref) || '—', r.preg || r.act || '—', est, obsTxt];
         });
         colStyles = {
           0: { cellWidth: 11, halign: 'center' },
-          1: { cellWidth: 26 },
-          2: { cellWidth: 78 },
-          3: { cellWidth: 16, halign: 'center', fontStyle: 'bold' },
-          4: { cellWidth: 51 }
+          1: { cellWidth: isOrPdf ? 34 : 26 },
+          2: { cellWidth: isOrPdf ? 72 : 78 },
+          3: { cellWidth: 15, halign: 'center', fontStyle: 'bold' },
+          4: { cellWidth: isOrPdf ? 50 : 52 }
         };
       }
 
@@ -4613,19 +4946,28 @@ function doPost(e) {
       if (!a) return;
       const m = a.metrics || calculateAuditMetrics(a);
       const wb = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([
+      const summaryRows = [
         ["AUTOLUX CALIDAD — REPORTE DE AUDITORÍA INTERNA"], [],
         ["Sucursal", a.branch], ["Área", a.area], ["Fecha", formatDateDDMMYYYY(a.date)],
         ["Auditor", a.auditor], ["Auditado", a.auditee], ["OR/Dom.", a.ref || "N/A"],
         ["Evaluables", m.evaluated], ["Cumplidos (1)", m.pass], ["Desvíos (0)", m.fail],
         ["No Aplica", m.na], ["% Cumplimiento", `${m.percent.toFixed(1)}%`], ["Obs. General", a.generalObs || "-"]
-      ]), "Resumen");
+      ];
+      const orBrEx = calculateOrRoleBreakdown(a);
+      if (orBrEx.length > 0) {
+        summaryRows.push([], ["CUMPLIMIENTO POR RESPONSABLE"], ["Rol", "Responsable", "Jefe de Área", "Cumple (1)", "Desvíos (0)", "N/A", "Evaluables", "% Cumplimiento"]);
+        orBrEx.forEach(b => summaryRows.push([b.roleLabel, b.name, b.chiefRole, b.pass, b.fail, b.na, b.evaluated, b.percent === null ? 'N/A' : `${b.percent.toFixed(1)}%`]));
+      }
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(summaryRows), "Resumen");
 
       const det = a.isStockAudit
         ? [["#", "Código", "Pieza", "Cant Fís", "Cant Sist", "Ptje Cant", "Ubic Fís", "Ubic Sist", "Ptje Ubic"],
            ...(a.stockParts || []).map((p, i) => [i+1, p.code, p.name, p.qtyPhys, p.qtySys, p.scoreQty||'-', p.locPhys, p.locSys, p.scoreLoc||'-'])]
-        : [["ID", "Referencia", "Actividad", "Criterio", "Estado", "Observaciones"],
-           ...(a.responses || []).map(r => [r.id, r.ref, r.act, r.preg, r.score||'-', r.obs||''])];
+        : isControlDocOr(a)
+          ? [["ID", "Rol", "Responsable", "Jefe_Area", "Actividad", "Criterio", "Estado", "Observaciones"],
+             ...(a.responses || []).map(r => { const ri = getItemResponsibleInfo(a, r); return [r.id, ri.roleLabel, ri.personName, ri.chiefRole, r.act, r.preg, r.score||'-', r.obs||'']; })]
+          : [["ID", "Referencia", "Actividad", "Criterio", "Estado", "Observaciones"],
+             ...(a.responses || []).map(r => [r.id, r.ref, r.act, r.preg, r.score||'-', r.obs||''])];
       XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(det), "Detalle Auditoria");
 
       const relPlans = state.plans.filter(p => planBelongsToAudit(p, a.id));
@@ -4668,7 +5010,6 @@ function doPost(e) {
     };
 
     window.openGoogleSheetUrl = function() {
-      if (!isAdminUser()) return showToast('Acción exclusiva del administrador', 'error');
       if (!state.sheetsCfg.sheetUrl) return showToast('Cargá el enlace de Google Sheets en la pestaña Sheets & Mail', 'warning');
       window.open(state.sheetsCfg.sheetUrl, '_blank');
     };
@@ -4741,11 +5082,9 @@ function doPost(e) {
         if (!silent) showToast('Configurá tu URL de Apps Script en "Sheets & Mail"', 'warning');
         return;
       }
-      if (isSyncingSheets) return;
-      isSyncingSheets = true;
       if (!silent) showToast('Sincronizando auditorías, planes y responsables desde Google Sheets...', 'info');
       try {
-        const res = await fetch(`${state.sheetsCfg.scriptUrl}?action=getAll&_t=${Date.now()}`, { cache: 'no-store' });
+        const res = await fetch(`${state.sheetsCfg.scriptUrl}?action=getAll`);
         const json = await res.json();
         if (!json.ok) throw new Error(json.error || 'Error en getAll');
 
@@ -4755,12 +5094,14 @@ function doPost(e) {
           populateSheetsConfigUI();
         }
 
-        // 1. Google Sheets es la ÚNICA fuente de verdad: si Sheets está en blanco o se borraron filas,
-        //    se limpia automáticamente la caché local en todos los dispositivos.
-        const remoteAuds = Array.isArray(json.auditorias) ? json.auditorias : (Array.isArray(json.audits) ? json.audits : []);
-        const remoteDets = Array.isArray(json.detalles) ? json.detalles : (Array.isArray(json.details) ? json.details : []);
+        // 1. Reconstruir y fusionar Auditorías + Detalle_Items (sitio 100% compartido)
+        const remoteAuds = json.auditorias || json.audits || [];
+        const remoteDets = json.detalles || json.details || [];
         const existingAudMap = new Map(state.audits.map(a => [String(a.id), a]));
-        const freshAudMap = new Map();
+        const mergedAudMap = new Map();
+
+        // Conservar auditorías de ejemplo o locales que aún no existan en Sheets
+        state.audits.forEach(a => { mergedAudMap.set(String(a.id), a); });
 
         remoteAuds.forEach(row => {
           const id = String(row.Audit_ID || '').trim();
@@ -4778,35 +5119,54 @@ function doPost(e) {
           const pct = Number(parseFloat(String(rawPct).replace('%', '').replace(',', '.')) || (evaluated > 0 ? (pass / evaluated) * 100 : 0));
 
           const isStock = area === 'Control Repuesto (Stock y Ubicación)' && Array.isArray(prev.stockParts) && prev.stockParts.length > 0;
+          const audAuditeeStr = String(row.Auditado || prev.auditee || '');
+          const isOrArea = area === 'Control Documental OR';
+          let reconstructedOr = prev.orResponsables ? { ...prev.orResponsables } : null;
+
           const mappedResponses = dets.length
             ? dets.map(d => {
                 const rawScore = String(d.Resultado ?? d.Estado ?? '').trim();
                 const score = rawScore === 'N/A' ? 'NA' : rawScore;
-                return {
+                const refStr = String(d.Referencia || '');
+                const baseItem = {
                   id: d.Item_ID,
-                  ref: String(d.Referencia || ''),
+                  ref: refStr,
                   act: String(d.Actividad || d.Referencia || ''),
                   preg: String(d.Criterio || ''),
                   score,
                   obs: String(d.Observacion || '')
                 };
+                if (isOrArea) {
+                  const parsed = parseOrRefName(refStr, d.Item_ID);
+                  const rowAud = String(d.Auditado || '').trim();
+                  const rowAudIndividual = (rowAud && rowAud !== audAuditeeStr && !rowAud.includes('|')) ? rowAud : '';
+                  const respName = parsed.personName || rowAudIndividual || reconstructedOr?.[parsed.roleKey] || '';
+                  baseItem.roleKey = parsed.roleKey;
+                  if (respName) {
+                    baseItem.respName = respName;
+                    if (!reconstructedOr) reconstructedOr = {};
+                    if (!reconstructedOr[parsed.roleKey]) reconstructedOr[parsed.roleKey] = respName;
+                  }
+                }
+                return baseItem;
               })
             : (prev.responses || []);
 
           if (branch && !state.branches.includes(branch)) state.branches.push(branch);
 
-          freshAudMap.set(id, {
+          mergedAudMap.set(id, {
             ...prev,
             id,
             date: String(row.Fecha || prev.date || ''),
             branch,
             area,
-            auditee: String(row.Auditado || prev.auditee || ''),
+            auditee: audAuditeeStr,
             auditor: String(row.Auditor || prev.auditor || ''),
             ref: String(row.OR_Referencia ?? row.OR_Ref ?? prev.ref ?? 'N/A'),
             generalObs: String(row.Observacion_General ?? row.Obs_General ?? prev.generalObs ?? ''),
             respEmail: String(row.Email_Responsable ?? row.Destinatarios ?? prev.respEmail ?? ''),
             respCC: String(row.Email_CC ?? prev.respCC ?? ''),
+            orResponsables: reconstructedOr,
             isStockAudit: isStock,
             responses: isStock ? [] : mappedResponses,
             stockParts: isStock ? prev.stockParts : (prev.stockParts || []),
@@ -4815,11 +5175,11 @@ function doPost(e) {
           });
         });
 
-        state.audits = Array.from(freshAudMap.values()).sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+        state.audits = Array.from(mergedAudMap.values()).sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
         safeLSSet(LS_KEYS.AUDITS, state.audits);
 
-        // 2. Reemplazar Planes de Acción estrictamente desde Google Sheets (sin conservar ejemplos ni borrados)
-        const remotePlans = Array.isArray(json.planes) ? json.planes : (Array.isArray(json.plans) ? json.plans : []);
+        // 2. Fusionar y consolidar Planes de Acción por período mensual + criterio (compatible con todos los alias de Sheets)
+        const remotePlans = json.planes || json.plans || [];
         const parsedRemote = [];
         remotePlans.forEach(row => {
           const pid = String(row.Plan_ID || '').trim();
@@ -4851,7 +5211,7 @@ function doPost(e) {
             accionCorrectiva: String(row.Accion_Correctiva || ''),
             indicadorEficiencia: String(row.Indicador_Eficiencia || ''),
             objetivoIndicador: String(row.Objetivo_Indicador || ''),
-            responsable: normalizePlanResponsable(row.Responsable || '', areaStr),
+            responsable: areaStr === 'Control Documental OR' ? getOrItemChiefRole(itemIdStr, rawRef) : normalizePlanResponsable(row.Responsable || '', areaStr),
             fechaCompromiso: String(row.Fecha_Compromiso || ''),
             estado: String(row.Estado_Plan || row.Estado || 'Pendiente'),
             fechaCierre: String(row.Fecha_Cierre || ''),
@@ -4859,10 +5219,13 @@ function doPost(e) {
             ultimaActualizacion: String(row.Ultima_Actualizacion || '')
           });
         });
-        state.plans = consolidatePlansMonthly(parsedRemote);
+        // Conservar planes de ejemplo locales que no existen en Sheets
+        const sampleIds = new Set(state.audits.filter(a => a.isSample).map(a => String(a.id)));
+        const localSamples = state.plans.filter(p => planBelongsToAuditSet(p, sampleIds));
+        state.plans = consolidatePlansMonthly([...parsedRemote, ...localSamples]);
         safeLSSet(LS_KEYS.PLANS, state.plans);
 
-        // 3. Sincronizar Responsables por Sucursal y Área
+        // 3. Fusionar Responsables por Sucursal y Área
         const remoteResps = json.responsables || [];
         if (Array.isArray(remoteResps) && remoteResps.length) {
           remoteResps.forEach(r => {
@@ -4880,26 +5243,19 @@ function doPost(e) {
         }
 
         safeLSSet(LS_KEYS.BRANCHES, state.branches);
-        lastSyncTs = Date.now();
-
-        if (!state.activeAudit) populateStaticSelectors();
+        populateStaticSelectors();
         populateDashboardFilterOptions();
         populatePlansFilterOptions();
         updateNavBadges();
         renderDashboard();
         renderPlansView();
-        // No pisar los campos si el usuario está editando Responsables y Mails en una sync automática
-        if (!silent || getCurrentActiveTab() !== 'responsables') {
-          renderResponsablesView();
-        }
+        renderResponsablesView();
 
         if (!silent) {
           showToast(`Sincronización completa: ${state.audits.length} auditoría(s) y ${state.plans.length} plan(es)`, 'success');
         }
       } catch (err) {
         if (!silent) showToast('Error al sincronizar: ' + err.message, 'error');
-      } finally {
-        isSyncingSheets = false;
       }
     };
 
@@ -4911,29 +5267,36 @@ function doPost(e) {
       state.mailContext = { type: 'audit', auditId };
       const m = a.metrics || calculateAuditMetrics(a);
       const resp = getRespFor(a.branch, a.area);
+      const orChiefs = isControlDocOr(a) ? getOrAllChiefEmails(a.branch) : { email: '', cc: '' };
 
       document.getElementById('mail-modal-title').innerHTML = `<i class="fa-solid fa-paper-plane text-[#DC2626]"></i> Enviar Reporte por Mail`;
       document.getElementById('mail-modal-subtitle').textContent = `${a.area} · ${a.auditee} · ${formatDateDDMMYYYY(a.date)} (PDF adjunto)`;
 
-      document.getElementById('mail-to').value = a.respEmail || resp.email || '';
-      document.getElementById('mail-cc').value = a.respCC || resp.cc || '';
+      document.getElementById('mail-to').value = a.respEmail || orChiefs.email || resp.email || '';
+      document.getElementById('mail-cc').value = a.respCC || orChiefs.cc || resp.cc || '';
       document.getElementById('mail-subject').value = `Auditoría Interna - ${a.area} - ${a.branch} - ${a.auditee} (${m.percent.toFixed(1)}%)`;
 
-      const desvios = buildPlansForAudit(a).map(p => `- Ítem ${p.itemId}: ${p.criterio} (${p.observacion})`);
+      const orBrMail = calculateOrRoleBreakdown(a);
+      const orBrText = orBrMail.length
+        ? `CUMPLIMIENTO POR RESPONSABLE:\n` + orBrMail.map(b => `• ${b.roleLabel} — ${b.name} (${b.chiefRole}): ${b.percent === null ? 'N/A' : b.percent.toFixed(1) + '%'} (Cumple: ${b.pass} | Desvíos: ${b.fail} | N/A: ${b.na})`).join('\n')
+        : '';
+
+      const desvios = buildPlansForAudit(a).map(p => `- Ítem ${p.itemId} [${p.auditado} · ${p.responsable}]: ${p.criterio} (${p.observacion})`);
       document.getElementById('mail-body').value = [
         `Estimado/a,`, ``,
         `Resultado de Auditoría Interna de Calidad:`,
         `• Sucursal: ${a.branch} | Área: ${a.area}`,
         `• Fecha: ${formatDateDDMMYYYY(a.date)} | Auditado: ${a.auditee} | Auditor: ${a.auditor}`,
-        `• Cumplimiento: ${m.percent.toFixed(1)}% (Cumple: ${m.pass} | Desvíos: ${m.fail} | N/A: ${m.na})`, ``,
+        `• Cumplimiento Global: ${m.percent.toFixed(1)}% (Cumple: ${m.pass} | Desvíos: ${m.fail} | N/A: ${m.na})`, ``,
+        ...(orBrText ? [orBrText, ``] : []),
         desvios.length ? `DESVÍOS DETECTADOS (0 PTS):\n${desvios.join('\n')}` : `Sin desvíos detectados.`, ``,
-        state.sheetsCfg.sheetUrl ? `Plan de Acción en Google Sheets: ${state.sheetsCfg.sheetUrl}` : '',
+        ...(state.sheetsCfg.sheetUrl ? [`Plan de Acción en Google Sheets: ${state.sheetsCfg.sheetUrl}`, ``] : []),
         `Saludos,\nAutolux Calidad`
-      ].filter(Boolean).join('\n');
+      ].filter(line => line !== null && line !== undefined && line !== false).join('\n');
 
       const hasScript = !!state.sheetsCfg.scriptUrl;
       document.getElementById('btn-send-auto-mail').classList.toggle('hidden', !hasScript);
-      document.getElementById('mail-no-script-hint').classList.toggle('hidden', hasScript || !isAdminUser());
+      document.getElementById('mail-no-script-hint').classList.toggle('hidden', hasScript);
       document.getElementById('modal-mail').classList.remove('hidden');
     };
 
@@ -4941,6 +5304,12 @@ function doPost(e) {
       const toEmails = [];
       const ccEmails = [];
       const pushResp = (b, ar) => {
+        if (ar === 'Control Documental OR') {
+          const all = getOrAllChiefEmails(b);
+          if (all.email) toEmails.push(all.email);
+          if (all.cc) ccEmails.push(all.cc);
+          return;
+        }
         const r = getRespFor(b, ar);
         if (r.email) toEmails.push(r.email);
         if (r.cc) ccEmails.push(r.cc);
@@ -5020,6 +5389,29 @@ function doPost(e) {
       });
       if (recurring.length > 15) recLines.push(`... y ${recurring.length - 15} desvío(s) adicional(es) detallados en el PDF adjunto.`);
 
+      const orAudsInMail = audits.filter(isControlDocOr);
+      let orPersonSummaryLines = [];
+      if (orAudsInMail.length > 0) {
+        const pMap = {};
+        orAudsInMail.forEach(a => {
+          calculateOrRoleBreakdown(a).forEach(b => {
+            if (b.evaluated === 0) return;
+            const k = `${b.roleKey}|${b.name}`;
+            if (!pMap[k]) pMap[k] = { name: b.name, roleLabel: b.roleLabel, chiefRole: b.chiefRole, count: 0, pass: 0, fail: 0, evaluated: 0 };
+            pMap[k].count++;
+            pMap[k].pass += b.pass;
+            pMap[k].fail += b.fail;
+            pMap[k].evaluated += b.evaluated;
+          });
+        });
+        orPersonSummaryLines = Object.values(pMap)
+          .sort((a, b) => (b.pass / Math.max(1, b.evaluated)) - (a.pass / Math.max(1, a.evaluated)))
+          .map(st => {
+            const pct = st.evaluated > 0 ? ((st.pass / st.evaluated) * 100).toFixed(1) : '0.0';
+            return `• ${st.name} (${st.roleLabel} · ${st.chiefRole}): ${pct}% en ${st.count} OR (Cumple: ${st.pass} | Desvíos: ${st.fail})`;
+          });
+      }
+
       document.getElementById('mail-body').value = [
         `Estimado/a,`, ``,
         `Se adjunta el reporte consolidado de auditorías internas correspondiente al siguiente período:`,
@@ -5027,6 +5419,7 @@ function doPost(e) {
         `• Período: ${periodLabel}`,
         `• Total auditorías: ${agg.count} (${agg.uniqueAuditees} auditado/s)`,
         `• Promedio de cumplimiento: ${agg.avgPct.toFixed(1)}% (En meta 90% o más: ${agg.inMeta}/${agg.count} | Cumple: ${agg.pass} | Desvíos: ${agg.fail} | N/A: ${agg.na})`, ``,
+        ...(orPersonSummaryLines.length ? [`CUMPLIMIENTO POR RESPONSABLE (CONTROL DOCUMENTAL OR):`, ...orPersonSummaryLines, ``] : []),
         `AUDITORÍAS REALIZADAS:`,
         ...audListLines, ``,
         recLines.length ? `DESVÍOS DETECTADOS (0 PTS):\n${recLines.join('\n')}` : `Sin desvíos detectados en el período.`, ``,
@@ -5037,7 +5430,7 @@ function doPost(e) {
 
       const hasScript = !!state.sheetsCfg.scriptUrl;
       document.getElementById('btn-send-auto-mail').classList.toggle('hidden', !hasScript);
-      document.getElementById('mail-no-script-hint').classList.toggle('hidden', hasScript || !isAdminUser());
+      document.getElementById('mail-no-script-hint').classList.toggle('hidden', hasScript);
 
       closeModal('modal-area-report');
       document.getElementById('modal-mail').classList.remove('hidden');
@@ -5166,7 +5559,6 @@ function doPost(e) {
 
     // ==================== PLANES DE ACCIÓN (VISTA AGRUPADA MENSUAL Y EDICIÓN) ====================
     window.consolidatePlansInSheets = async function() {
-      if (!isAdminUser()) return showToast('Acción exclusiva del administrador', 'error');
       if (!state.sheetsCfg.scriptUrl) {
         state.plans = consolidatePlansMonthly(state.plans);
         safeLSSet(LS_KEYS.PLANS, state.plans);
@@ -5392,10 +5784,12 @@ function doPost(e) {
       const uSel = document.getElementById('filter-auditee');
       const cb = bSel.value, ca = aSel.value, cu = uSel.value;
       const branches = Array.from(new Set([...state.branches, ...state.audits.map(a => a.branch)])).sort();
-      const auditees = Array.from(new Set(state.audits.map(a => a.auditee))).sort();
-      bSel.innerHTML = `<option value="">Todas las sucursales</option>` + branches.map(b => `<option value="${b}">${b}</option>`).join('');
-      aSel.innerHTML = `<option value="">Todas las áreas</option>` + AREA_NAMES.map(a => `<option value="${a}">${a}</option>`).join('');
-      uSel.innerHTML = `<option value="">Todos los auditados</option>` + auditees.map(u => `<option value="${u}">${u}</option>`).join('');
+      const auditeeSet = new Set();
+      state.audits.forEach(a => getAuditParticipants(a).forEach(n => auditeeSet.add(n)));
+      const auditees = Array.from(auditeeSet).sort((a, b) => a.localeCompare(b));
+      bSel.innerHTML = `<option value="">Todas las sucursales</option>` + branches.map(b => `<option value="${escapeHtml(b)}">${escapeHtml(b)}</option>`).join('');
+      aSel.innerHTML = `<option value="">Todas las áreas</option>` + AREA_NAMES.map(a => `<option value="${escapeHtml(a)}">${escapeHtml(a)}</option>`).join('');
+      uSel.innerHTML = `<option value="">Todos los auditados</option>` + auditees.map(u => `<option value="${escapeHtml(u)}">${escapeHtml(u)}</option>`).join('');
       bSel.value = cb; aSel.value = ca; uSel.value = cu;
     }
 
@@ -5410,39 +5804,94 @@ function doPost(e) {
       const branch = document.getElementById('filter-branch').value;
       const area = document.getElementById('filter-area').value;
       const auditee = document.getElementById('filter-auditee').value;
-      return state.audits.filter(a => (!from || a.date >= from) && (!to || a.date <= to) && (!branch || a.branch === branch) && (!area || a.area === area) && (!auditee || a.auditee === auditee));
+      return state.audits.filter(a => {
+        if (from && a.date < from) return false;
+        if (to && a.date > to) return false;
+        if (branch && a.branch !== branch) return false;
+        if (area && a.area !== area) return false;
+        if (auditee) {
+          const parts = getAuditParticipants(a).map(x => x.toLowerCase());
+          if (!parts.includes(auditee.toLowerCase()) && String(a.auditee || '').toLowerCase() !== auditee.toLowerCase()) return false;
+        }
+        return true;
+      });
     }
 
-    function groupAvg(list, key, sortByKey = false) {
+    function groupAvg(list, key, sortByKey = false, filterAuditee = '') {
       const m = {};
       list.forEach(a => {
+        const met = getAuditMetricsForAuditeeFilter(a, filterAuditee);
+        if (met.allNaForPerson) return;
         const k = a[key] || 'Sin dato';
         if (!m[k]) m[k] = { s: 0, c: 0 };
-        m[k].s += (a.metrics?.percent ?? 0); m[k].c++;
+        m[k].s += (met.percent ?? 0); m[k].c++;
       });
       const res = {};
       (sortByKey ? Object.keys(m).sort() : Object.keys(m)).forEach(k => res[k] = Number((m[k].s / m[k].c).toFixed(1)));
       return res;
     }
 
+    function buildAuditeeRankingMap(list, filterAuditee = '') {
+      const m = {};
+      const addScore = (name, pct) => {
+        const k = String(name || 'Sin dato').trim();
+        if (!k) return;
+        if (filterAuditee && k.toLowerCase() !== filterAuditee.toLowerCase()) return;
+        if (!m[k]) m[k] = { s: 0, c: 0 };
+        m[k].s += pct; m[k].c++;
+      };
+      list.forEach(a => {
+        if (hasNamedOrResponsables(a)) {
+          const breakdown = calculateOrRoleBreakdown(a);
+          const perPerson = {};
+          breakdown.forEach(b => {
+            if (b.evaluated === 0) return;
+            if (!perPerson[b.name]) perPerson[b.name] = { pass: 0, evaluated: 0 };
+            perPerson[b.name].pass += b.pass;
+            perPerson[b.name].evaluated += b.evaluated;
+          });
+          Object.entries(perPerson).forEach(([name, st]) => {
+            if (st.evaluated > 0) addScore(name, Number(((st.pass / st.evaluated) * 100).toFixed(1)));
+          });
+        } else {
+          const met = a.metrics || calculateAuditMetrics(a);
+          addScore(a.auditee, met.percent ?? 0);
+        }
+      });
+      const res = {};
+      Object.keys(m).forEach(k => res[k] = Number((m[k].s / m[k].c).toFixed(1)));
+      return res;
+    }
+
     window.renderDashboard = function() {
       const list = getFilteredAudits();
+      const filterAuditee = document.getElementById('filter-auditee').value;
       const total = list.length;
-      const avg = total ? list.reduce((acc, a) => acc + (a.metrics?.percent ?? 0), 0) / total : 0;
-      const inMeta = list.filter(a => (a.metrics?.percent ?? 0) >= 90).length;
-      const totalDev = list.reduce((acc, a) => acc + (a.metrics?.fail ?? 0), 0);
+
+      const evalMetrics = list.map(a => getAuditMetricsForAuditeeFilter(a, filterAuditee));
+      const scoredList = evalMetrics.filter(m => !m.allNaForPerson);
+      const avg = scoredList.length ? scoredList.reduce((acc, m) => acc + (m.percent ?? 0), 0) / scoredList.length : 0;
+      const inMeta = scoredList.filter(m => (m.percent ?? 0) >= 90).length;
+      const totalDev = evalMetrics.reduce((acc, m) => acc + (m.fail ?? 0), 0);
 
       const auditIds = new Set(list.map(a => a.id));
-      const relPlans = state.plans.filter(p => planBelongsToAuditSet(p, auditIds));
+      const relPlans = state.plans.filter(p => {
+        if (!planBelongsToAuditSet(p, auditIds)) return false;
+        if (filterAuditee) {
+          const audList = splitUniqueCsv(p.auditado).map(x => x.toLowerCase());
+          if (!audList.includes(filterAuditee.toLowerCase())) return false;
+        }
+        return true;
+      });
       const pCerr = relPlans.filter(p => p.estado === 'Cerrado').length;
       const pProc = relPlans.filter(p => p.estado === 'En Proceso').length;
       const pPend = relPlans.filter(p => p.estado === 'Pendiente').length;
       const pVenc = relPlans.filter(isPlanOverdue).length;
 
-      document.getElementById('kpi-avg-value').textContent = total ? `${avg.toFixed(1)}%` : '—';
+      document.getElementById('kpi-avg-value').textContent = scoredList.length ? `${avg.toFixed(1)}%` : '—';
       document.getElementById('kpi-total-audits').textContent = total;
       document.getElementById('kpi-meta-count').textContent = inMeta;
-      document.getElementById('kpi-meta-pct').textContent = `(${total ? Math.round((inMeta / total) * 100) : 0}%)`;
+      document.getElementById('kpi-meta-pct').textContent = `(${scoredList.length ? Math.round((inMeta / scoredList.length) * 100) : 0}%)`;
       document.getElementById('kpi-total-deviations').textContent = totalDev;
       document.getElementById('kpi-plans-pct').textContent = relPlans.length ? `${Math.round((pCerr / relPlans.length) * 100)}%` : '100%';
       document.getElementById('kpi-plans-sub').textContent = `${relPlans.length - pCerr} pendiente(s) de ${relPlans.length}`;
@@ -5450,7 +5899,7 @@ function doPost(e) {
       const bar = document.getElementById('kpi-avg-bar');
       const badge = document.getElementById('kpi-avg-badge');
       bar.style.width = `${Math.min(100, avg)}%`;
-      if (!total) {
+      if (!scoredList.length) {
         bar.style.backgroundColor = '#94A3B8';
         badge.textContent = 'Meta 90%';
         badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-600';
@@ -5461,8 +5910,13 @@ function doPost(e) {
         badge.className = `px-2 py-0.5 rounded-full text-[10px] font-bold border ${info.badge}`;
       }
 
-      renderCharts(groupAvg(list, 'area'), groupAvg(list, 'date', true), groupAvg(list, 'auditee'), { pCerr, pProc, pPend, pVenc });
-      renderHistoryTable(list);
+      renderCharts(
+        groupAvg(list, 'area', false, filterAuditee),
+        groupAvg(list, 'date', true, filterAuditee),
+        buildAuditeeRankingMap(list, filterAuditee),
+        { pCerr, pProc, pPend, pVenc }
+      );
+      renderHistoryTable(list, filterAuditee);
     };
 
     function renderCharts(byArea, byDate, byAuditee, pStats) {
@@ -5517,7 +5971,7 @@ function doPost(e) {
       });
     }
 
-    function renderHistoryTable(list) {
+    function renderHistoryTable(list, filterAuditee = '') {
       const tbody = document.getElementById('history-table-body');
       document.getElementById('history-count-badge').textContent = `${list.length} registro(s)`;
       if (!list.length) {
@@ -5525,27 +5979,39 @@ function doPost(e) {
         return;
       }
       tbody.innerHTML = list.map(a => {
-        const m = a.metrics || calculateAuditMetrics(a);
-        const info = getScoreInfo(m.percent);
+        const m = getAuditMetricsForAuditeeFilter(a, filterAuditee);
+        const scoreBadgeHtml = m.allNaForPerson
+          ? `<span class="px-2.5 py-1 rounded-lg font-bold border bg-slate-100 text-slate-500 border-slate-200">N/A</span>`
+          : `<span class="px-2.5 py-1 rounded-lg font-extrabold border tabular-nums ${getScoreInfo(m.percent).badge}">${m.percent.toFixed(1)}%</span>`;
         const relP = state.plans.filter(p => planBelongsToAudit(p, a.id));
         const closedP = relP.filter(p => p.estado === 'Cerrado').length;
         const pBadge = !relP.length ? '<span class="text-slate-400">Sin desvíos</span>' : `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold border ${closedP===relP.length?'bg-emerald-50 text-emerald-700 border-emerald-200':'bg-amber-50 text-amber-700 border-amber-200'}">${closedP}/${relP.length} cerr.</span>`;
+
+        let auditeeCellHtml = escapeHtml(a.auditee);
+        if (hasNamedOrResponsables(a)) {
+          const br = calculateOrRoleBreakdown(a).filter(b => b.evaluated > 0 || b.roleKey === 'asesor' || b.roleKey === 'tecnico');
+          auditeeCellHtml = `<div class="flex flex-wrap gap-1">${br.map(b => {
+            const pTxt = b.percent === null ? 'N/A' : `${b.percent.toFixed(0)}%`;
+            const hi = filterAuditee && b.name.toLowerCase() === filterAuditee.toLowerCase() ? 'ring-2 ring-[#DC2626]' : '';
+            return `<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded border text-[10px] font-semibold ${b.badgeCls} ${hi}" title="${escapeHtml(b.roleLabel)} (${escapeHtml(b.chiefRole)})">${escapeHtml(b.name)} <b>${pTxt}</b></span>`;
+          }).join('')}</div>`;
+        }
         return `
           <tr class="hover:bg-slate-50">
             <td class="px-4 py-3 whitespace-nowrap">${formatDateDDMMYYYY(a.date)}</td>
-            <td class="px-4 py-3 whitespace-nowrap">${a.branch}</td>
-            <td class="px-4 py-3 font-semibold">${a.area}</td>
-            <td class="px-4 py-3">${a.auditee}</td>
-            <td class="px-4 py-3 text-slate-500">${a.auditor}</td>
+            <td class="px-4 py-3 whitespace-nowrap">${escapeHtml(a.branch)}</td>
+            <td class="px-4 py-3 font-semibold">${escapeHtml(a.area)}</td>
+            <td class="px-4 py-3">${auditeeCellHtml}</td>
+            <td class="px-4 py-3 text-slate-500">${escapeHtml(a.auditor)}</td>
             <td class="px-4 py-3 text-center"><span class="px-2 py-0.5 rounded-full bg-slate-100 font-semibold">${(a.photos||[]).length}</span></td>
             <td class="px-4 py-3 text-center whitespace-nowrap">${pBadge}</td>
-            <td class="px-4 py-3 text-center"><span class="px-2.5 py-1 rounded-lg font-extrabold border tabular-nums ${info.badge}">${m.percent.toFixed(1)}%</span></td>
+            <td class="px-4 py-3 text-center">${scoreBadgeHtml}</td>
             <td class="px-4 py-3 text-right whitespace-nowrap space-x-1">
               <button onclick="openDetailModal('${a.id}')" title="Ver Detalle" class="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700"><i class="fa-solid fa-eye"></i></button>
               <button onclick="exportAuditPDF('${a.id}')" title="Descargar PDF" class="p-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-[#DC2626]"><i class="fa-solid fa-file-pdf"></i></button>
               <button onclick="exportAuditExcel('${a.id}')" title="Descargar Excel" class="p-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700"><i class="fa-solid fa-file-excel"></i></button>
               <button onclick="openMailModal('${a.id}')" title="Enviar Mail" class="p-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700"><i class="fa-solid fa-paper-plane"></i></button>
-              ${canDeleteAudits() ? `<button onclick="askDeleteAudit('${a.id}')" title="Eliminar auditoría (Solo Calidad)" class="p-1.5 rounded-lg bg-slate-100 hover:bg-red-100 text-slate-500 hover:text-[#DC2626]"><i class="fa-solid fa-trash"></i></button>` : ''}
+              <button onclick="askDeleteAudit('${a.id}')" title="Eliminar" class="p-1.5 rounded-lg bg-slate-100 hover:bg-red-100 text-slate-500 hover:text-[#DC2626]"><i class="fa-solid fa-trash"></i></button>
             </td>
           </tr>`;
       }).join('');
@@ -5559,12 +6025,47 @@ function doPost(e) {
       document.getElementById('detail-title').textContent = `${a.area} — ${a.auditee} (${m.percent.toFixed(1)}%)`;
       document.getElementById('detail-subtitle').textContent = `${a.branch} · Fecha: ${formatDateDDMMYYYY(a.date)} · Auditor: ${a.auditor}`;
 
+      const orBrDetail = calculateOrRoleBreakdown(a);
+      const orBreakdownHtml = orBrDetail.length
+        ? `<div class="rounded-xl border border-[#E2E8F0] overflow-hidden">
+             <div class="bg-slate-800 text-white px-3.5 py-2 text-[11px] font-bold flex items-center justify-between">
+               <span><i class="fa-solid fa-users-viewfinder text-[#DC2626] mr-1.5"></i>Cumplimiento por Responsable (Control Documental OR)</span>
+               <span class="text-[10px] font-normal text-slate-300">Asignado individualmente según ítem</span>
+             </div>
+             <div class="overflow-x-auto">
+               <table class="w-full text-left border-collapse text-[11px]">
+                 <thead><tr class="bg-slate-50 border-b text-[10px] font-bold uppercase text-slate-500">
+                   <th class="px-3 py-2">Rol</th><th class="px-3 py-2">Responsable</th><th class="px-3 py-2">Jefe de Área</th>
+                   <th class="px-2 py-2 text-center">1 pt</th><th class="px-2 py-2 text-center">0 pts</th><th class="px-2 py-2 text-center">N/A</th><th class="px-3 py-2 text-right">% Cumpl.</th>
+                 </tr></thead>
+                 <tbody class="divide-y divide-slate-100">${orBrDetail.map(b => {
+                   const bCls = b.percent === null ? 'bg-slate-100 text-slate-500 border-slate-200' : getScoreInfo(b.percent).badge;
+                   const pTxt = b.percent === null ? 'N/A' : `${b.percent.toFixed(1)}%`;
+                   return `<tr>
+                     <td class="px-3 py-2"><span class="px-2 py-0.5 rounded border text-[10px] font-semibold ${b.badgeCls}">${escapeHtml(b.roleLabel)}</span></td>
+                     <td class="px-3 py-2 font-bold text-[#0F172A]">${escapeHtml(b.name)}</td>
+                     <td class="px-3 py-2 text-slate-500">${escapeHtml(b.chiefRole)}</td>
+                     <td class="px-2 py-2 text-center font-bold text-emerald-600">${b.pass}</td>
+                     <td class="px-2 py-2 text-center font-bold text-[#DC2626]">${b.fail}</td>
+                     <td class="px-2 py-2 text-center text-slate-500">${b.na}</td>
+                     <td class="px-3 py-2 text-right"><span class="px-2 py-0.5 rounded-md border font-extrabold tabular-nums ${bCls}">${pTxt}</span></td>
+                   </tr>`;
+                 }).join('')}</tbody>
+               </table>
+             </div>
+           </div>`
+        : '';
+
       const itemsHtml = a.isStockAudit
-        ? `<table class="w-full border-collapse border"><thead><tr class="bg-slate-100"><th class="p-2 border">Código</th><th class="p-2 border">Pieza</th><th class="p-2 border">Cant</th><th class="p-2 border">Ubic</th></tr></thead><tbody>` + (a.stockParts||[]).map(p=>`<tr><td class="p-2 border">${p.code}</td><td class="p-2 border">${p.name}</td><td class="p-2 border text-center font-bold">${p.scoreQty||'-'}</td><td class="p-2 border text-center font-bold">${p.scoreLoc||'-'}</td></tr>`).join('') + `</tbody></table>`
-        : `<div class="space-y-1.5">` + (a.responses||[]).map(r => `<div class="p-2.5 rounded-xl border flex justify-between gap-3"><div><b>ID ${r.id}</b> · ${r.preg}${r.obs?`<div class="text-[#DC2626] italic mt-0.5">Obs: ${r.obs}</div>`:''}</div><span class="px-2 py-0.5 rounded font-bold shrink-0 ${r.score==='1'?'bg-emerald-100 text-emerald-700':r.score==='0'?'bg-red-100 text-[#DC2626]':'bg-slate-100 text-slate-600'}">${r.score||'-'}</span></div>`).join('') + `</div>`;
+        ? `<table class="w-full border-collapse border"><thead><tr class="bg-slate-100"><th class="p-2 border">Código</th><th class="p-2 border">Pieza</th><th class="p-2 border">Cant</th><th class="p-2 border">Ubic</th></tr></thead><tbody>` + (a.stockParts||[]).map(p=>`<tr><td class="p-2 border">${escapeHtml(p.code)}</td><td class="p-2 border">${escapeHtml(p.name)}</td><td class="p-2 border text-center font-bold">${p.scoreQty||'-'}</td><td class="p-2 border text-center font-bold">${p.scoreLoc||'-'}</td></tr>`).join('') + `</tbody></table>`
+        : `<div class="space-y-1.5">` + (a.responses||[]).map(r => {
+            const rInfo = getItemResponsibleInfo(a, r);
+            const rTag = rInfo.isOrMulti ? `<span class="inline-block mr-1.5 px-1.5 py-0.5 rounded border text-[10px] font-semibold ${rInfo.badgeCls}">${escapeHtml(rInfo.displayRef)}</span>` : '';
+            return `<div class="p-2.5 rounded-xl border flex justify-between items-start gap-3"><div><b>ID ${r.id}</b> · ${rTag}${escapeHtml(r.preg)}${r.obs?`<div class="text-[#DC2626] italic mt-0.5">Obs: ${escapeHtml(r.obs)}</div>`:''}</div><span class="px-2 py-0.5 rounded font-bold shrink-0 ${r.score==='1'?'bg-emerald-100 text-emerald-700':r.score==='0'?'bg-red-100 text-[#DC2626]':'bg-slate-100 text-slate-600'}">${r.score||'-'}</span></div>`;
+          }).join('') + `</div>`;
 
       const photosHtml = (a.photos && a.photos.length)
-        ? `<div><h4 class="font-bold text-sm mb-2">Evidencia Fotográfica (${a.photos.length})</h4><div class="grid grid-cols-2 sm:grid-cols-3 gap-3">` + a.photos.map(ph => `<div class="border rounded-xl overflow-hidden cursor-pointer" onclick="openLightbox('${ph.id}','${a.id}')"><img src="${ph.dataUrl}" class="h-28 w-full object-cover"/><div class="p-1.5 text-[11px] truncate"><b>${ph.tag}</b> ${ph.caption||''}</div></div>`).join('') + `</div></div>` : '';
+        ? `<div><h4 class="font-bold text-sm mb-2">Evidencia Fotográfica (${a.photos.length})</h4><div class="grid grid-cols-2 sm:grid-cols-3 gap-3">` + a.photos.map(ph => `<div class="border rounded-xl overflow-hidden cursor-pointer" onclick="openLightbox('${ph.id}','${a.id}')"><img src="${ph.dataUrl}" class="h-28 w-full object-cover"/><div class="p-1.5 text-[11px] truncate"><b>${escapeHtml(ph.tag)}</b> ${escapeHtml(ph.caption||'')}</div></div>`).join('') + `</div></div>` : '';
 
       document.getElementById('detail-body').innerHTML = `
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 bg-slate-50 p-3 rounded-xl border">
@@ -5573,7 +6074,8 @@ function doPost(e) {
           <div><span class="text-slate-400 block">No Aplica</span><b class="text-slate-600 text-sm">${m.na}</b></div>
           <div><span class="text-slate-400 block">Promedio</span><b class="text-[#0F172A] text-sm">${m.percent.toFixed(1)}%</b></div>
         </div>
-        ${a.generalObs ? `<div class="p-3 bg-amber-50 border border-amber-200 rounded-xl"><b>Obs. General:</b> ${a.generalObs}</div>` : ''}
+        ${orBreakdownHtml}
+        ${a.generalObs ? `<div class="p-3 bg-amber-50 border border-amber-200 rounded-xl"><b>Obs. General:</b> ${escapeHtml(a.generalObs)}</div>` : ''}
         ${itemsHtml}${photosHtml}`;
 
       document.getElementById('detail-footer').innerHTML = `
@@ -5585,56 +6087,19 @@ function doPost(e) {
     };
 
     window.askDeleteAudit = function(auditId) {
-      if (!canDeleteAudits()) {
-        return showToast('Solo el personal cuyo cargo incluye la palabra Calidad puede eliminar auditorías', 'error');
-      }
       document.getElementById('modal-confirm-delete').classList.remove('hidden');
-      const btn = document.getElementById('btn-confirm-delete-exec');
-      btn.disabled = false;
-      btn.innerHTML = 'Sí, Eliminar';
-      btn.onclick = async () => {
-        if (!canDeleteAudits()) {
-          closeModal('modal-confirm-delete');
-          return showToast('No tenés permisos para eliminar auditorías', 'error');
-        }
-        btn.disabled = true;
-        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1"></i>Eliminando...';
-
-        try {
-          if (state.sheetsCfg.scriptUrl) {
-            const res = await postToAppsScript({
-              action: 'deleteAudit',
-              auditId,
-              userEmail: state.currentUser?.email || '',
-              userPasswordHash: state.authHash || ''
-            });
-            if (!res.ok) {
-              throw new Error(res.error || 'No se pudo eliminar en Google Sheets (verificá que Code.gs v6 esté implementado)');
-            }
-          }
-
-          state.audits = state.audits.filter(a => a.id !== auditId);
-          state.plans = state.plans.map(p => {
-            const remaining = getPlanAuditIds(p).filter(id => id !== String(auditId));
-            return { ...p, auditId: remaining.join(', '), cantidad: Math.max(1, remaining.length) };
-          }).filter(p => getPlanAuditIds(p).length > 0);
-          safeLSSet(LS_KEYS.AUDITS, state.audits);
-          safeLSSet(LS_KEYS.PLANS, state.plans);
-          await fbDeleteDoc('audit_records', auditId);
-
-          closeModal('modal-confirm-delete');
-          updateNavBadges();
-          populateDashboardFilterOptions();
-          populatePlansFilterOptions();
-          renderDashboard();
-          renderPlansView();
-          showToast('Auditoría eliminada de la app y de Google Sheets', 'success');
-        } catch (err) {
-          showToast('Error al eliminar: ' + err.message, 'error');
-        } finally {
-          btn.disabled = false;
-          btn.innerHTML = 'Sí, Eliminar';
-        }
+      document.getElementById('btn-confirm-delete-exec').onclick = async () => {
+        state.audits = state.audits.filter(a => a.id !== auditId);
+        state.plans = state.plans.map(p => {
+          const remaining = getPlanAuditIds(p).filter(id => id !== String(auditId));
+          return { ...p, auditId: remaining.join(', '), cantidad: Math.max(1, remaining.length) };
+        }).filter(p => getPlanAuditIds(p).length > 0);
+        safeLSSet(LS_KEYS.AUDITS, state.audits);
+        safeLSSet(LS_KEYS.PLANS, state.plans);
+        await fbDeleteDoc('audit_records', auditId);
+        closeModal('modal-confirm-delete');
+        updateNavBadges(); populateDashboardFilterOptions(); renderDashboard();
+        showToast('Auditoría eliminada', 'info');
       };
     };
 
@@ -5647,6 +6112,64 @@ function doPost(e) {
       XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(rows), "Dashboard");
       XLSX.writeFile(wb, `Dashboard_Autolux_${getTodayISO()}.xlsx`);
       showToast('Dashboard exportado a Excel', 'success');
+    };
+
+    window.loadSampleApril2026 = function() {
+      const samples = [
+        { id: 'sample_1', date: '2026-04-06', branch: 'Autolux Salta', area: 'Citas Presencial', auditee: 'Oscar Tolaba', pass: 11, fail: 0, na: 0, percent: 100.0 },
+        { id: 'sample_2', date: '2026-04-07', branch: 'Autolux Salta', area: 'Citas Call', auditee: 'Luciana', pass: 14, fail: 0, na: 0, percent: 100.0 },
+        { id: 'sample_3', date: '2026-04-08', branch: 'Autolux Salta', area: 'Citas Call', auditee: 'Dana', pass: 9, fail: 1, na: 4, percent: 90.0 },
+        { id: 'sample_4', date: '2026-04-10', branch: 'Autolux Salta', area: 'Servicio', auditee: 'Nahuel López', pass: 17, fail: 4, na: 4, percent: 81.0 },
+        { id: 'sample_5', date: '2026-04-11', branch: 'Autolux Salta', area: 'Servicio', auditee: 'Tamara Padilla', pass: 18, fail: 3, na: 4, percent: 85.7 },
+        { id: 'sample_6', date: '2026-04-13', branch: 'Autolux Salta', area: 'Servicio', auditee: 'Maximiliano Ontiveros', pass: 20, fail: 1, na: 4, percent: 95.2 },
+        { id: 'sample_7', date: '2026-04-17', branch: 'Autolux Salta', area: 'Repuestos', auditee: 'Gaetano Choqui', pass: 13, fail: 3, na: 0, percent: 81.3 },
+        { id: 'sample_8', date: '2026-04-20', branch: 'Autolux Jujuy', area: 'Gestión PVT', auditee: 'Jefe de Servicios', pass: 10, fail: 1, na: 0, percent: 90.9 }
+      ];
+      let added = 0;
+      const newPlans = [];
+      samples.forEach(s => {
+        if (!state.audits.some(a => a.id === s.id)) {
+          let pL = s.pass, fL = s.fail;
+          const responses = (AREAS_DATA[s.area].criteria || []).map(c => {
+            let sc = 'NA';
+            if (pL > 0) { sc = '1'; pL--; } else if (fL > 0) { sc = '0'; fL--; }
+            return { ...c, score: sc, obs: sc === '0' ? 'Desvío detectado en Abril 2026' : '' };
+          });
+          const obj = {
+            id: s.id, isSample: true, branch: s.branch, auditor: state.currentUser?.name || 'Nelson Calidad',
+            date: s.date, area: s.area, auditee: s.auditee, ref: 'Abril 2026', respEmail: '', respCC: '',
+            isStockAudit: false, responses, stockParts: [], photos: [],
+            generalObs: 'Auditoría de ejemplo precargada.',
+            metrics: { total: responses.length, answered: responses.length, pass: s.pass, fail: s.fail, na: s.na, evaluated: s.pass + s.fail, percent: s.percent }
+          };
+          state.audits.push(obj);
+          const pls = buildPlansForAudit(obj);
+          pls.forEach((p, idx) => {
+            if (idx % 3 === 0) { p.estado = 'Cerrado'; p.causaRaiz = 'Falta de estandarización'; p.accionCorrectiva = 'Capacitación y control diario'; p.fechaCierre = '2026-04-25'; }
+            else if (idx % 3 === 1) { p.estado = 'En Proceso'; p.causaRaiz = 'Demora en carga'; p.accionCorrectiva = 'Seguimiento semanal'; p.fechaCompromiso = '2026-12-30'; }
+          });
+          newPlans.push(...pls);
+          added++;
+        }
+      });
+      if (newPlans.length) { state.plans = consolidatePlansMonthly([...state.plans, ...newPlans]); safeLSSet(LS_KEYS.PLANS, state.plans); }
+      safeLSSet(LS_KEYS.AUDITS, state.audits);
+      updateNavBadges(); populateDashboardFilterOptions(); renderDashboard();
+      showToast(added ? `${added} auditorías de ejemplo y ${newPlans.length} planes cargados` : 'Los ejemplos ya estaban cargados', 'success');
+    };
+
+    window.clearSampleData = function() {
+      const ids = new Set(state.audits.filter(a => a.isSample).map(a => a.id));
+      if (!ids.size) return showToast('No hay datos de ejemplo', 'info');
+      state.audits = state.audits.filter(a => !a.isSample);
+      state.plans = state.plans.map(p => {
+        const remaining = getPlanAuditIds(p).filter(id => !ids.has(id));
+        return { ...p, auditId: remaining.join(', '), cantidad: Math.max(1, remaining.length) };
+      }).filter(p => getPlanAuditIds(p).length > 0);
+      safeLSSet(LS_KEYS.AUDITS, state.audits);
+      safeLSSet(LS_KEYS.PLANS, state.plans);
+      updateNavBadges(); populateDashboardFilterOptions(); renderDashboard();
+      showToast('Datos de ejemplo eliminados', 'info');
     };
 
         // ==================== REPORTE COMPLETO POR ÁREA Y PERÍODO (PDF + EXCEL) ====================
@@ -5710,11 +6233,14 @@ function doPost(e) {
       }
       return (a.responses || []).map(r => {
         const resolved = resolveCriterionInfo(a.area, r.id, r.preg || '', r.ref || '');
+        const rInfo = getItemResponsibleInfo(a, r);
         const rawScore = String(r.score ?? '').trim();
         const score = (rawScore === 'NA' || rawScore === 'N/A') ? 'N/A' : (rawScore || '—');
         return {
           id: String(r.id ?? ''),
-          ref: resolved.referencia || r.ref || '—',
+          ref: rInfo.isOrMulti ? (rInfo.displayRef || '—') : (resolved.referencia || r.ref || '—'),
+          respName: rInfo.personName || a.auditee || '',
+          chiefRole: rInfo.chiefRole || getAreaHeadRole(a.area),
           act: r.act || resolved.referencia || '—',
           preg: r.preg || resolved.criterio || '—',
           score,
@@ -5725,10 +6251,11 @@ function doPost(e) {
 
     function buildRecurringDeviations(auditsList) {
       const map = new Map();
-      const pushFinding = (a, key, itemId, ref, criterio, obs) => {
+      const pushFinding = (a, key, itemId, ref, criterio, obs, itemAuditee = '') => {
         const fullKey = `${slugKey(a.area)}|${key}`;
+        const who = String(itemAuditee || a.auditee || 'Sin nombre').trim();
         const obsClean = String(obs || '').trim() || 'No cumple';
-        const line = `${a.auditee || 'Sin nombre'} (${shortDateDM(a.date)}): ${obsClean}`;
+        const line = `${who} (${shortDateDM(a.date)}): ${obsClean}`;
         if (!map.has(fullKey)) {
           map.set(fullKey, {
             area: a.area,
@@ -5736,13 +6263,13 @@ function doPost(e) {
             ref: String(ref || ''),
             criterio: String(criterio || 'Sin descripción'),
             count: 1,
-            auditees: new Set([a.auditee || 'Sin nombre']),
+            auditees: new Set([who]),
             obsList: [line]
           });
         } else {
           const entry = map.get(fullKey);
           entry.count++;
-          entry.auditees.add(a.auditee || 'Sin nombre');
+          entry.auditees.add(who);
           if (!entry.obsList.includes(line)) entry.obsList.push(line);
         }
       };
@@ -5781,7 +6308,8 @@ function doPost(e) {
             const resolved = resolveCriterionInfo(a.area, r.id, r.preg || '', r.ref || '');
             const critBase = resolved.criterio || `${r.act ? r.act + ' — ' : ''}${r.preg || ''}`.trim() || `Ítem ${r.id}`;
             if (isZero) {
-              pushFinding(a, `ID_${slugKey(r.id || critBase)}`, String(r.id), resolved.referencia || r.ref, critBase, r.obs || 'No cumple');
+              const rInfo = getItemResponsibleInfo(a, r);
+              pushFinding(a, `ID_${slugKey(r.id || critBase)}`, String(r.id), rInfo.displayRef || resolved.referencia || r.ref, critBase, r.obs || 'No cumple', rInfo.personName);
             } else {
               if (isStockQtyZero) pushFinding(a, `STOCK_QTY_${slugKey(r.ref || critBase)}`, String(r.id), resolved.referencia || r.ref, `Diferencia Cantidad: ${critBase}`, r.obs || 'No cumple');
               if (isStockLocZero) pushFinding(a, `STOCK_LOC_${slugKey(r.ref || critBase)}`, String(r.id), resolved.referencia || r.ref, `Diferencia Ubicación: ${critBase}`, r.obs || 'No cumple');
@@ -6213,47 +6741,87 @@ function doPost(e) {
         });
         y = pdf.lastAutoTable.finalY + 7;
 
-        // 2. Resumen por auditado si hay más de 1 auditado
+        // 2. Resumen por auditado / responsable
+        const isOrSec = ar === 'Control Documental OR';
         const byAuditee = {};
-        arAuds.forEach(a => {
-          const k = a.auditee || 'Sin dato';
-          const m = a.metrics || calculateAuditMetrics(a);
-          if (!byAuditee[k]) byAuditee[k] = { count: 0, sumPct: 0, pass: 0, fail: 0 };
-          byAuditee[k].count++;
-          byAuditee[k].sumPct += (m.percent || 0);
-          byAuditee[k].pass += (m.pass || 0);
-          byAuditee[k].fail += (m.fail || 0);
-        });
-        const auditeeEntries = Object.entries(byAuditee).sort((a, b) => (b[1].sumPct / b[1].count) - (a[1].sumPct / a[1].count));
-        if (auditeeEntries.length > 1) {
+        if (isOrSec) {
+          arAuds.forEach(a => {
+            const br = calculateOrRoleBreakdown(a);
+            br.forEach(b => {
+              if (b.evaluated === 0) return;
+              const k = `${b.roleKey}|${b.name}`;
+              if (!byAuditee[k]) byAuditee[k] = { name: b.name, roleLabel: b.roleLabel, chiefRole: b.chiefRole, count: 0, sumPct: 0, pass: 0, fail: 0, evaluated: 0 };
+              byAuditee[k].count++;
+              byAuditee[k].sumPct += (b.percent || 0);
+              byAuditee[k].pass += b.pass;
+              byAuditee[k].fail += b.fail;
+              byAuditee[k].evaluated += b.evaluated;
+            });
+          });
+        } else {
+          arAuds.forEach(a => {
+            const k = a.auditee || 'Sin dato';
+            const m = a.metrics || calculateAuditMetrics(a);
+            if (!byAuditee[k]) byAuditee[k] = { name: k, roleLabel: ar, chiefRole: getAreaHeadRole(ar), count: 0, sumPct: 0, pass: 0, fail: 0, evaluated: 0 };
+            byAuditee[k].count++;
+            byAuditee[k].sumPct += (m.percent || 0);
+            byAuditee[k].pass += (m.pass || 0);
+            byAuditee[k].fail += (m.fail || 0);
+            byAuditee[k].evaluated += (m.evaluated || 0);
+          });
+        }
+        const auditeeEntries = Object.values(byAuditee).sort((a, b) => (b.sumPct / Math.max(1, b.count)) - (a.sumPct / Math.max(1, a.count)));
+        const showAuditeeTable = isOrSec ? auditeeEntries.length > 0 : auditeeEntries.length > 1;
+        if (showAuditeeTable) {
           y = ensureSpace(y, 28);
           pdf.setTextColor(15, 23, 42);
           pdf.setFont('helvetica', 'bold');
           pdf.setFontSize(9.5);
-          pdf.text('2. Desempeño Promedio por Auditado', marginX, y);
+          pdf.text(isOrSec ? '2. Desempeño Promedio por Responsable (Ítems Asignados)' : '2. Desempeño Promedio por Auditado', marginX, y);
           y += 2;
-          pdf.autoTable({
-            startY: y,
-            head: [['Auditado', 'Auditorías', 'Cumplidos (1)', 'Desvíos (0)', 'Promedio %', 'Clasificación']],
-            body: auditeeEntries.map(([name, st]) => {
-              const avg = Number((st.sumPct / st.count).toFixed(1));
-              return [name, String(st.count), String(st.pass), String(st.fail), `${avg.toFixed(1)}%`, getScoreInfo(avg).label];
-            }),
-            theme: 'grid',
-            margin: { left: marginX, right: marginX, top: 14, bottom: 16 },
-            styles: { font: 'helvetica', fontSize: 7.5, cellPadding: 2, lineColor: [203, 213, 225], lineWidth: 0.2 },
-            headStyles: { fillColor: [30, 41, 59], textColor: [255, 255, 255], fontStyle: 'bold' },
-            columnStyles: { 1: { halign: 'center' }, 2: { halign: 'center' }, 3: { halign: 'center' }, 4: { halign: 'center', fontStyle: 'bold' }, 5: { halign: 'center', fontStyle: 'bold' } },
-            didParseCell: function(data) {
-              if (data.section === 'body' && data.column.index === 4) {
-                data.cell.styles.textColor = scoreRgb(parseFloat(String(data.cell.raw)));
+          if (isOrSec) {
+            pdf.autoTable({
+              startY: y,
+              head: [['Responsable', 'Rol', 'Jefe de Área', 'ORs', '1 pt', '0 pts', 'Promedio %', 'Estado']],
+              body: auditeeEntries.map(st => {
+                const avg = st.evaluated > 0 ? Number(((st.pass / st.evaluated) * 100).toFixed(1)) : 0;
+                return [st.name, st.roleLabel, st.chiefRole, String(st.count), String(st.pass), String(st.fail), `${avg.toFixed(1)}%`, getScoreInfo(avg).label];
+              }),
+              theme: 'grid',
+              margin: { left: marginX, right: marginX, top: 14, bottom: 16 },
+              styles: { font: 'helvetica', fontSize: 7.3, cellPadding: 2, lineColor: [203, 213, 225], lineWidth: 0.2 },
+              headStyles: { fillColor: [30, 41, 59], textColor: [255, 255, 255], fontStyle: 'bold' },
+              columnStyles: { 0: { fontStyle: 'bold' }, 3: { halign: 'center' }, 4: { halign: 'center' }, 5: { halign: 'center' }, 6: { halign: 'center', fontStyle: 'bold' }, 7: { halign: 'center', fontStyle: 'bold' } },
+              didParseCell: function(data) {
+                if (data.section === 'body' && data.column.index === 6) {
+                  data.cell.styles.textColor = scoreRgb(parseFloat(String(data.cell.raw)));
+                }
               }
-            }
-          });
+            });
+          } else {
+            pdf.autoTable({
+              startY: y,
+              head: [['Auditado', 'Auditorías', 'Cumplidos (1)', 'Desvíos (0)', 'Promedio %', 'Clasificación']],
+              body: auditeeEntries.map(st => {
+                const avg = Number((st.sumPct / st.count).toFixed(1));
+                return [st.name, String(st.count), String(st.pass), String(st.fail), `${avg.toFixed(1)}%`, getScoreInfo(avg).label];
+              }),
+              theme: 'grid',
+              margin: { left: marginX, right: marginX, top: 14, bottom: 16 },
+              styles: { font: 'helvetica', fontSize: 7.5, cellPadding: 2, lineColor: [203, 213, 225], lineWidth: 0.2 },
+              headStyles: { fillColor: [30, 41, 59], textColor: [255, 255, 255], fontStyle: 'bold' },
+              columnStyles: { 1: { halign: 'center' }, 2: { halign: 'center' }, 3: { halign: 'center' }, 4: { halign: 'center', fontStyle: 'bold' }, 5: { halign: 'center', fontStyle: 'bold' } },
+              didParseCell: function(data) {
+                if (data.section === 'body' && data.column.index === 4) {
+                  data.cell.styles.textColor = scoreRgb(parseFloat(String(data.cell.raw)));
+                }
+              }
+            });
+          }
           y = pdf.lastAutoTable.finalY + 7;
         }
 
-        let secNum = auditeeEntries.length > 1 ? 3 : 2;
+        let secNum = showAuditeeTable ? 3 : 2;
 
         // 3. Desvíos recurrentes del sector
         if (opts.incMatrix) {
@@ -6320,6 +6888,18 @@ function doPost(e) {
             pdf.text(`${m.percent.toFixed(1)}%`, pageW - marginX - 3, y + 7, { align: 'right' });
             y += 12.5;
 
+            if (isControlDocOr(a)) {
+              const orMini = calculateOrRoleBreakdown(a).map(b => `${b.name} (${b.shortRef}): ${b.percent === null ? 'N/A' : b.percent.toFixed(1) + '%'}`).join('  |  ');
+              if (orMini) {
+                pdf.setFont('helvetica', 'bold');
+                pdf.setFontSize(7.0);
+                pdf.setTextColor(30, 58, 138);
+                const mLines = pdf.splitTextToSize(`Por responsable: ${orMini}`, contentW - 2);
+                y = ensureSpace(y, mLines.length * 3.3 + 3);
+                pdf.text(mLines, marginX + 1, y + 2.2);
+                y += mLines.length * 3.3 + 1.5;
+              }
+            }
             if (a.generalObs && a.generalObs.trim()) {
               pdf.setFont('helvetica', 'italic');
               pdf.setFontSize(7.3);
@@ -6544,26 +7124,41 @@ function doPost(e) {
       });
       XLSX.utils.book_append_sheet(wb, setWidths(XLSX.utils.aoa_to_sheet(audRows), [18, 12, 16, 24, 22, 20, 14, 11, 10, 10, 10, 14, 12, 8, 28, 36]), 'Auditorias');
 
-      // Hoja 3: Resumen por Auditado
+      // Hoja 3: Resumen por Auditado / Responsable
       const auditeeMap = {};
       audits.forEach(a => {
-        const k = `${a.branch || ''}|${a.area || ''}|${a.auditee || ''}`;
-        const m = a.metrics || calculateAuditMetrics(a);
-        if (!auditeeMap[k]) auditeeMap[k] = { branch: a.branch, area: a.area, auditee: a.auditee, count: 0, evaluated: 0, pass: 0, fail: 0, sumPct: 0 };
-        auditeeMap[k].count++;
-        auditeeMap[k].evaluated += (m.evaluated || 0);
-        auditeeMap[k].pass += (m.pass || 0);
-        auditeeMap[k].fail += (m.fail || 0);
-        auditeeMap[k].sumPct += (m.percent || 0);
+        if (isControlDocOr(a)) {
+          calculateOrRoleBreakdown(a).forEach(b => {
+            if (b.evaluated === 0) return;
+            const k = `${a.branch || ''}|${a.area || ''}|${b.roleKey}|${b.name}`;
+            if (!auditeeMap[k]) auditeeMap[k] = { branch: a.branch, area: a.area, role: b.roleLabel, chief: b.chiefRole, auditee: b.name, count: 0, evaluated: 0, pass: 0, fail: 0, sumPct: 0, useWeighted: true };
+            auditeeMap[k].count++;
+            auditeeMap[k].evaluated += b.evaluated;
+            auditeeMap[k].pass += b.pass;
+            auditeeMap[k].fail += b.fail;
+            auditeeMap[k].sumPct += (b.percent || 0);
+          });
+        } else {
+          const k = `${a.branch || ''}|${a.area || ''}|${a.auditee || ''}`;
+          const m = a.metrics || calculateAuditMetrics(a);
+          if (!auditeeMap[k]) auditeeMap[k] = { branch: a.branch, area: a.area, role: a.area, chief: getAreaHeadRole(a.area), auditee: a.auditee, count: 0, evaluated: 0, pass: 0, fail: 0, sumPct: 0, useWeighted: false };
+          auditeeMap[k].count++;
+          auditeeMap[k].evaluated += (m.evaluated || 0);
+          auditeeMap[k].pass += (m.pass || 0);
+          auditeeMap[k].fail += (m.fail || 0);
+          auditeeMap[k].sumPct += (m.percent || 0);
+        }
       });
-      const auditeeRows = [['Sucursal', 'Área', 'Auditado', 'Auditorías', 'Evaluables', 'Cumple_1', 'Desvios_0', '%_Promedio', 'Estado']];
+      const auditeeRows = [['Sucursal', 'Área', 'Rol', 'Jefe_Area', 'Auditado / Responsable', 'Auditorías', 'Evaluables', 'Cumple_1', 'Desvios_0', '%_Promedio', 'Estado']];
       Object.values(auditeeMap)
-        .sort((a, b) => a.area.localeCompare(b.area) || (b.sumPct / b.count) - (a.sumPct / a.count))
+        .sort((a, b) => a.area.localeCompare(b.area) || (b.sumPct / Math.max(1, b.count)) - (a.sumPct / Math.max(1, a.count)))
         .forEach(st => {
-          const avg = Number((st.sumPct / st.count).toFixed(1));
-          auditeeRows.push([st.branch, st.area, st.auditee, st.count, st.evaluated, st.pass, st.fail, `${avg.toFixed(1)}%`, getScoreInfo(avg).label]);
+          const avg = st.useWeighted
+            ? (st.evaluated > 0 ? Number(((st.pass / st.evaluated) * 100).toFixed(1)) : 0)
+            : Number((st.sumPct / Math.max(1, st.count)).toFixed(1));
+          auditeeRows.push([st.branch, st.area, st.role, st.chief, st.auditee, st.count, st.evaluated, st.pass, st.fail, `${avg.toFixed(1)}%`, getScoreInfo(avg).label]);
         });
-      XLSX.utils.book_append_sheet(wb, setWidths(XLSX.utils.aoa_to_sheet(auditeeRows), [16, 24, 24, 11, 11, 10, 10, 12, 13]), 'Resumen por Auditado');
+      XLSX.utils.book_append_sheet(wb, setWidths(XLSX.utils.aoa_to_sheet(auditeeRows), [16, 22, 22, 18, 24, 11, 11, 10, 10, 12, 13]), 'Resumen por Auditado');
 
       // Hoja 4: Desvíos Recurrentes
       if (opts.incMatrix) {
@@ -6575,13 +7170,13 @@ function doPost(e) {
 
       // Hoja 5: Detalle Ítem por Ítem
       if (opts.incDetails) {
-        const detRows = [['Audit_ID', 'Fecha', 'Sucursal', 'Área', 'Auditado', 'Auditor', 'Item_ID', 'Referencia', 'Actividad', 'Criterio', 'Resultado', 'Observación']];
+        const detRows = [['Audit_ID', 'Fecha', 'Sucursal', 'Área', 'Responsable_Item', 'Jefe_Area', 'Auditor', 'Item_ID', 'Referencia', 'Actividad', 'Criterio', 'Resultado', 'Observación']];
         audits.forEach(a => {
           getNormalizedAuditItems(a).forEach(it => {
-            detRows.push([a.id, formatDateDDMMYYYY(a.date), a.branch, a.area, a.auditee, a.auditor, it.id, it.ref, it.act, it.preg, it.score, it.obs]);
+            detRows.push([a.id, formatDateDDMMYYYY(a.date), a.branch, a.area, it.respName || a.auditee, it.chiefRole || getAreaHeadRole(a.area), a.auditor, it.id, it.ref, it.act, it.preg, it.score, it.obs]);
           });
         });
-        XLSX.utils.book_append_sheet(wb, setWidths(XLSX.utils.aoa_to_sheet(detRows), [18, 12, 16, 22, 20, 18, 10, 18, 26, 48, 12, 36]), 'Detalle Items');
+        XLSX.utils.book_append_sheet(wb, setWidths(XLSX.utils.aoa_to_sheet(detRows), [18, 12, 16, 22, 22, 18, 18, 10, 24, 24, 48, 12, 36]), 'Detalle Items');
       }
 
       const fileName = `${getAreaPeriodBaseFileName(period, branch, areaSel)}.xlsx`;
@@ -6626,9 +7221,6 @@ function doPost(e) {
       }, 40);
     };
 
-    document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'visible') autoSyncSheets(false);
-    });
     window.addEventListener('DOMContentLoaded', bootstrap);
   </script>
 </body>
