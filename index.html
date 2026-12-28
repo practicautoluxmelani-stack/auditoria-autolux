@@ -76,6 +76,42 @@
     .toast-enter {
       animation: slideInRight 0.25s ease-out forwards;
     }
+    .twso-btn-O {
+      background-color: #16A34A !important;
+      color: #FFFFFF !important;
+      border-color: #16A34A !important;
+      box-shadow: 0 2px 6px rgba(22, 163, 74, 0.35);
+    }
+    .twso-btn-tri {
+      background-color: #D97706 !important;
+      color: #FFFFFF !important;
+      border-color: #D97706 !important;
+      box-shadow: 0 2px 6px rgba(217, 119, 6, 0.35);
+    }
+    .twso-btn-X {
+      background-color: #DC2626 !important;
+      color: #FFFFFF !important;
+      border-color: #DC2626 !important;
+      box-shadow: 0 2px 6px rgba(220, 38, 38, 0.35);
+    }
+    .twso-btn-NA {
+      background-color: #64748B !important;
+      color: #FFFFFF !important;
+      border-color: #64748B !important;
+      box-shadow: 0 2px 6px rgba(100, 116, 139, 0.35);
+    }
+    .twso-ok-active {
+      background-color: #16A34A !important;
+      color: #FFFFFF !important;
+      border-color: #16A34A !important;
+      box-shadow: 0 2px 6px rgba(22, 163, 74, 0.35);
+    }
+    .twso-ng-active {
+      background-color: #DC2626 !important;
+      color: #FFFFFF !important;
+      border-color: #DC2626 !important;
+      box-shadow: 0 2px 6px rgba(220, 38, 38, 0.35);
+    }
     .tabular-nums { font-variant-numeric: tabular-nums; }
   </style>
 </head>
@@ -222,6 +258,9 @@
               <i class="fa-solid fa-list-check"></i> Planes de Acción
               <span id="nav-plans-badge" class="ml-0.5 px-1.5 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-500 text-white hidden">0</span>
             </button>
+            <button onclick="switchMainTab('twso')" id="nav-btn-twso" class="nav-tab-btn px-2.5 py-2 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 whitespace-nowrap">
+              <i class="fa-solid fa-droplet"></i> TWSO
+            </button>
             <button onclick="switchMainTab('responsables')" id="nav-btn-responsables" class="nav-tab-btn px-3 py-2 rounded-lg text-xs font-semibold transition flex items-center gap-1.5">
               <i class="fa-solid fa-envelope-open-text"></i> Responsables y Mails
             </button>
@@ -258,6 +297,9 @@
           </button>
           <button onclick="switchMainTab('planes')" id="mob-nav-planes" class="mob-tab-btn px-3 py-2 rounded-lg text-xs font-semibold whitespace-nowrap">
             <i class="fa-solid fa-list-check mr-1"></i>Planes <span id="mob-plans-badge" class="ml-1 px-1.5 py-0.2 rounded-full text-[10px] bg-amber-500 text-white hidden">0</span>
+          </button>
+          <button onclick="switchMainTab('twso')" id="mob-nav-twso" class="mob-tab-btn px-3 py-2 rounded-lg text-xs font-semibold whitespace-nowrap">
+            <i class="fa-solid fa-droplet mr-1"></i>TWSO
           </button>
           <button onclick="switchMainTab('responsables')" id="mob-nav-responsables" class="mob-tab-btn px-3 py-2 rounded-lg text-xs font-semibold whitespace-nowrap">
             <i class="fa-solid fa-envelope mr-1"></i>Mails
@@ -998,6 +1040,249 @@
         </div>
       </section>
 
+      <!-- ==================== PESTAÑA 7: AUDITORÍA TWSO ==================== -->
+      <section id="view-twso" class="hidden space-y-6">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div>
+            <div class="flex items-center gap-2.5 flex-wrap">
+              <h2 class="text-2xl font-extrabold text-[#0F172A] tracking-tight flex items-center gap-2">
+                <i class="fa-solid fa-droplet text-[#DC2626]"></i> Auditoría TWSO — Programa de Lavado
+              </h2>
+              <span id="twso-access-badge" class="px-2.5 py-1 rounded-full text-[11px] font-bold border bg-slate-100 text-slate-600 border-slate-200">
+                Verificando permiso...
+              </span>
+            </div>
+            <p class="text-sm text-slate-500 mt-0.5">Evaluación ponderada TSWO: Puesto de Lavado (15%), Equipamiento / Indumentaria (35%) y Operación / Calidad de Lavado (50%).</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="syncFromGoogleSheets()" class="px-3.5 py-2 bg-white hover:bg-blue-50 text-blue-700 border border-blue-200 rounded-xl text-xs font-semibold shadow-sm transition flex items-center gap-1.5">
+              <i class="fa-solid fa-arrows-rotate"></i> Sincronizar Sheets
+            </button>
+            <button id="btn-twso-new" onclick="startNewTwsoAudit()" class="hidden px-4 py-2.5 bg-[#DC2626] hover:bg-[#B91C1C] text-white rounded-xl text-xs font-bold shadow transition flex items-center gap-1.5">
+              <i class="fa-solid fa-plus-circle"></i> Nueva Auditoría TWSO
+            </button>
+          </div>
+        </div>
+
+        <!-- Vista Listado / Resumen TWSO (Todos los usuarios pueden ver y descargar informes) -->
+        <div id="twso-list-view" class="space-y-5">
+          <!-- Filtros TWSO -->
+          <div class="bg-white rounded-2xl border border-[#E2E8F0] p-4 shadow-sm grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-500 mb-1">Sucursal / Concesionario</label>
+              <select id="twso-filter-branch" onchange="renderTwsoList()" class="w-full px-3 py-2 text-xs border border-[#E2E8F0] rounded-xl bg-white focus:border-[#DC2626] focus:outline-none">
+                <option value="">Todas las sucursales</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-500 mb-1">Período (Mes / Año)</label>
+              <select id="twso-filter-period" onchange="renderTwsoList()" class="w-full px-3 py-2 text-xs border border-[#E2E8F0] rounded-xl bg-white focus:border-[#DC2626] focus:outline-none">
+                <option value="">Todos los períodos</option>
+              </select>
+            </div>
+            <div class="flex justify-end">
+              <button type="button" onclick="resetTwsoFilters()" class="text-xs font-semibold text-[#DC2626] hover:underline flex items-center gap-1 py-2">
+                <i class="fa-solid fa-rotate-left"></i> Limpiar Filtros
+              </button>
+            </div>
+          </div>
+
+          <!-- 4 Tarjetas KPI TWSO -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="bg-white rounded-2xl border border-[#E2E8F0] border-t-4 border-t-[#0F172A] p-4 shadow-sm">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Último Resultado TWSO</span>
+                <span id="twso-kpi-badge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-600">Meta 90%</span>
+              </div>
+              <div id="twso-kpi-latest" class="mt-2 text-3xl font-extrabold text-[#0F172A] tabular-nums">—</div>
+              <p id="twso-kpi-latest-sub" class="text-[11px] text-slate-400 mt-1">Sin auditorías registradas</p>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-[#E2E8F0] border-t-4 border-t-blue-600 p-4 shadow-sm">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Puesto de Lavado</span>
+                <span class="text-[10px] font-bold text-blue-600 bg-blue-50 px-2 py-0.5 rounded-full">15%</span>
+              </div>
+              <div id="twso-kpi-puesto" class="mt-2 text-2xl font-extrabold text-[#0F172A] tabular-nums">—</div>
+              <p id="twso-kpi-puesto-sub" class="text-[11px] text-slate-400 mt-1">11 ítems evaluados</p>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-[#E2E8F0] border-t-4 border-t-amber-500 p-4 shadow-sm">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Equipamiento / Indum.</span>
+                <span class="text-[10px] font-bold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-full">35%</span>
+              </div>
+              <div id="twso-kpi-equip" class="mt-2 text-2xl font-extrabold text-[#0F172A] tabular-nums">—</div>
+              <p id="twso-kpi-equip-sub" class="text-[11px] text-slate-400 mt-1">23 ítems evaluados</p>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-[#E2E8F0] border-t-4 border-t-emerald-600 p-4 shadow-sm">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Operación y Calidad</span>
+                <span class="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">50%</span>
+              </div>
+              <div id="twso-kpi-oper" class="mt-2 text-2xl font-extrabold text-[#0F172A] tabular-nums">—</div>
+              <p id="twso-kpi-oper-sub" class="text-[11px] text-slate-400 mt-1">Operación 25% + Calidad 25%</p>
+            </div>
+          </div>
+
+          <!-- Leyenda de Evaluación TWSO -->
+          <div class="bg-white rounded-2xl border border-[#E2E8F0] px-4 py-3 shadow-sm flex flex-wrap items-center gap-3 text-xs">
+            <span class="font-bold text-slate-500 uppercase text-[10px] tracking-wider">Escala TWSO:</span>
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 font-semibold"><span class="inline-block w-3 h-3 rounded-full bg-emerald-600"></span> O = Cumple (100%)</span>
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-50 text-amber-800 border border-amber-200 font-semibold"><span class="text-amber-500 font-black">▲</span> Δ = Cumplido Parcial (50%)</span>
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-red-50 text-[#DC2626] border border-red-200 font-semibold"><i class="fa-solid fa-xmark"></i> X = No Cumple (0%)</span>
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 border border-slate-200 font-semibold">Calidad de Lavado (Ítem 39): <b class="text-emerald-700">OK</b> Cumple / <b class="text-[#DC2626]">NG</b> No Cumple</span>
+          </div>
+
+          <!-- Tabla Historial TWSO -->
+          <div class="bg-white rounded-2xl border border-[#E2E8F0] shadow-sm overflow-hidden">
+            <div class="px-5 py-4 border-b border-[#E2E8F0] flex items-center justify-between">
+              <h3 class="text-sm font-bold text-[#0F172A]">Historial de Auditorías TWSO</h3>
+              <span id="twso-count-badge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">0 registros</span>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse min-w-[960px]">
+                <thead>
+                  <tr class="bg-slate-50 border-b border-[#E2E8F0] text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                    <th class="px-4 py-3">Fecha</th>
+                    <th class="px-4 py-3">Sucursal / Conc.</th>
+                    <th class="px-4 py-3">Auditor</th>
+                    <th class="px-3 py-3 text-center">Puesto (15%)</th>
+                    <th class="px-3 py-3 text-center">Equip. (35%)</th>
+                    <th class="px-3 py-3 text-center">Oper. (25%)</th>
+                    <th class="px-3 py-3 text-center">Calidad (25%)</th>
+                    <th class="px-3 py-3 text-center">O / Δ / X</th>
+                    <th class="px-4 py-3 text-center">Resultado</th>
+                    <th class="px-4 py-3 text-right">Acciones</th>
+                  </tr>
+                </thead>
+                <tbody id="twso-table-body" class="divide-y divide-[#E2E8F0] text-xs"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Vista Editor / Nueva Auditoría TWSO (Solo usuarios con "Calidad" en su cargo) -->
+        <div id="twso-editor-view" class="hidden space-y-5">
+          <!-- Datos Generales TWSO -->
+          <div class="bg-white rounded-2xl border border-[#E2E8F0] shadow-sm overflow-hidden">
+            <div class="bg-[#0F172A] px-6 py-4 flex items-center justify-between text-white">
+              <div>
+                <h3 id="twso-editor-title" class="text-base font-bold flex items-center gap-2">
+                  <i class="fa-solid fa-clipboard-check text-[#DC2626]"></i> Nueva Auditoría TWSO
+                </h3>
+                <p class="text-xs text-slate-300 mt-0.5">Evaluá cada punto con Círculo Verde (Cumple), Triángulo Amarillo (Parcial) o X Roja (No Cumple), y los 13 puntos de Calidad de Lavado con OK / NG.</p>
+              </div>
+              <button type="button" onclick="cancelTwsoEditor()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 transition">
+                <i class="fa-solid fa-arrow-left mr-1"></i> Volver al Listado
+              </button>
+            </div>
+            <div class="p-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Sucursal *</label>
+                <select id="twso-branch" onchange="onTwsoBranchChange()" class="w-full px-3 py-2 text-xs border border-[#E2E8F0] rounded-xl bg-white focus:border-[#DC2626] focus:outline-none"></select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Código Concesionario</label>
+                <input id="twso-dealer-code" type="text" placeholder="Ej: LUX (J) / LUX (S)"
+                  class="w-full px-3 py-2 text-xs border border-[#E2E8F0] rounded-xl focus:border-[#DC2626] focus:outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Fecha *</label>
+                <input id="twso-date" type="date"
+                  class="w-full px-3 py-2 text-xs border border-[#E2E8F0] rounded-xl focus:border-[#DC2626] focus:outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Auditor (Calidad) *</label>
+                <input id="twso-auditor" type="text" placeholder="Nombre del auditor"
+                  class="w-full px-3 py-2 text-xs border border-[#E2E8F0] rounded-xl focus:border-[#DC2626] focus:outline-none" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Barra Fija de Puntaje en Vivo TWSO -->
+          <div class="sticky top-16 z-30 bg-white/95 backdrop-blur border border-[#E2E8F0] rounded-2xl shadow-md p-4 space-y-3">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="px-2.5 py-1 rounded-lg bg-[#0F172A] text-white text-xs font-bold">TWSO 2026</span>
+                <span class="text-xs text-slate-500">Progreso: <b id="twso-live-progress" class="text-[#0F172A] tabular-nums">0/39</b></span>
+                <span class="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-bold tabular-nums">O: <span id="twso-live-o">0</span></span>
+                <span class="px-2 py-0.5 rounded-md bg-amber-50 text-amber-800 border border-amber-200 text-[11px] font-bold tabular-nums">Δ: <span id="twso-live-tri">0</span></span>
+                <span class="px-2 py-0.5 rounded-md bg-red-50 text-[#DC2626] border border-red-200 text-[11px] font-bold tabular-nums">X: <span id="twso-live-x">0</span></span>
+              </div>
+              <div class="flex flex-wrap items-center gap-2.5 sm:gap-3">
+                <div class="text-center px-2">
+                  <div class="text-[10px] font-bold uppercase text-blue-600">Puesto (15%)</div>
+                  <div id="twso-live-puesto" class="text-xs font-extrabold text-[#0F172A] tabular-nums">0.0%</div>
+                </div>
+                <div class="text-center px-2">
+                  <div class="text-[10px] font-bold uppercase text-amber-600">Equip. (35%)</div>
+                  <div id="twso-live-equip" class="text-xs font-extrabold text-[#0F172A] tabular-nums">0.0%</div>
+                </div>
+                <div class="text-center px-2">
+                  <div class="text-[10px] font-bold uppercase text-purple-600">Oper. (25%)</div>
+                  <div id="twso-live-oper" class="text-xs font-extrabold text-[#0F172A] tabular-nums">0.0%</div>
+                </div>
+                <div class="text-center px-2">
+                  <div class="text-[10px] font-bold uppercase text-emerald-600">Calidad (25%)</div>
+                  <div id="twso-live-calidad" class="text-xs font-extrabold text-[#0F172A] tabular-nums">0.0%</div>
+                </div>
+                <div id="twso-live-total-box" class="px-3.5 py-1.5 rounded-xl bg-slate-100 text-slate-700 font-extrabold text-base min-w-[84px] text-center border border-slate-200 tabular-nums">
+                  0.0%
+                </div>
+              </div>
+            </div>
+            <!-- Accesos rápidos a las secciones -->
+            <div class="pt-2.5 border-t border-slate-100 flex flex-wrap items-center gap-2">
+              <button type="button" onclick="jumpToTwsoSection('twso-sec-puesto')" class="px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-800 border border-blue-200 text-[11px] font-bold transition">1. Puesto de Lavado (1–11)</button>
+              <button type="button" onclick="jumpToTwsoSection('twso-sec-equip')" class="px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-[11px] font-bold transition">2. Equipamiento / Indum. (12–34)</button>
+              <button type="button" onclick="jumpToTwsoSection('twso-sec-oper')" class="px-2.5 py-1 rounded-lg bg-purple-50 hover:bg-purple-100 text-purple-800 border border-purple-200 text-[11px] font-bold transition">3. Operación de Lavado (35–38)</button>
+              <button type="button" onclick="jumpToTwsoSection('twso-sec-calidad')" class="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-[11px] font-bold transition">4. Calidad de Lavado — OK / NG (39)</button>
+            </div>
+          </div>
+
+          <!-- Checklist TWSO (39 ítems + 13 OK/NG) -->
+          <div id="twso-items-container" class="space-y-4"></div>
+
+          <!-- Evidencia Fotográfica TWSO -->
+          <div class="bg-white rounded-2xl border border-[#E2E8F0] p-5 shadow-sm space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <h3 class="text-base font-bold text-[#0F172A] flex items-center gap-2">
+                  <i class="fa-solid fa-camera text-[#DC2626]"></i> Evidencia Fotográfica TWSO
+                </h3>
+                <p class="text-xs text-slate-500">Adjuntá fotos generales o por ítem. Se incluyen en el Anexo del informe PDF.</p>
+              </div>
+              <label class="cursor-pointer px-4 py-2.5 bg-[#0F172A] hover:bg-slate-800 text-white text-xs font-semibold rounded-xl shadow transition inline-flex items-center gap-2">
+                <i class="fa-solid fa-cloud-arrow-up"></i> Agregar Fotos
+                <input id="twso-general-photo-input" type="file" accept="image/*" multiple class="hidden" onchange="handleTwsoPhotoUpload(event, 'General')" />
+              </label>
+            </div>
+            <input id="twso-item-photo-input" type="file" accept="image/*" multiple class="hidden" onchange="handleTwsoItemPhotoUpload(event)" />
+            <div id="twso-photos-gallery" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4"></div>
+            <p id="twso-photos-empty-msg" class="text-xs text-slate-400 text-center py-5 border-2 border-dashed border-slate-200 rounded-xl">
+              Todavía no se adjuntaron fotografías a esta auditoría TWSO.
+            </p>
+          </div>
+
+          <!-- Observación General y Guardado TWSO -->
+          <div class="bg-white rounded-2xl border border-[#E2E8F0] p-5 shadow-sm space-y-4">
+            <label class="block text-sm font-bold text-[#0F172A]">Observación General / Conclusiones TWSO</label>
+            <textarea id="twso-general-obs" rows="3" placeholder="Escribí observaciones generales, oportunidades de mejora o acuerdos con el equipo de lavadero..."
+              class="w-full px-3.5 py-2.5 text-sm border border-[#E2E8F0] rounded-xl focus:border-[#DC2626] focus:outline-none"></textarea>
+            <div class="flex flex-col sm:flex-row items-center justify-between gap-3 pt-2">
+              <button type="button" onclick="cancelTwsoEditor()" class="w-full sm:w-auto px-5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm rounded-xl transition">
+                <i class="fa-solid fa-arrow-left mr-1.5"></i> Cancelar
+              </button>
+              <button type="button" id="btn-save-twso" onclick="saveCurrentTwsoAudit()" class="w-full sm:w-auto px-7 py-3 bg-[#DC2626] hover:bg-[#B91C1C] text-white font-bold text-sm rounded-xl shadow-lg transition flex items-center justify-center gap-2">
+                <i class="fa-solid fa-floppy-disk"></i> Guardar Auditoría TWSO
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
     </main>
   </div>
 
@@ -1303,6 +1588,21 @@
     </div>
   </div>
 
+  <!-- Modal: Ver Detalle TWSO (Todos pueden ver y descargar) -->
+  <div id="modal-twso-detail" class="fixed inset-0 z-50 hidden bg-slate-900/60 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-5xl w-full max-h-[92vh] flex flex-col shadow-2xl border border-[#E2E8F0] overflow-hidden">
+      <div class="bg-[#0F172A] px-6 py-4 flex items-center justify-between text-white border-b-2 border-[#DC2626]">
+        <div>
+          <h3 id="twso-detail-title" class="text-base font-bold">Detalle Auditoría TWSO</h3>
+          <p id="twso-detail-subtitle" class="text-xs text-slate-300"></p>
+        </div>
+        <button onclick="closeModal('modal-twso-detail')" class="text-slate-300 hover:text-white text-lg"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div id="twso-detail-body" class="p-6 overflow-y-auto space-y-5 text-xs"></div>
+      <div id="twso-detail-footer" class="px-6 py-3.5 bg-slate-50 border-t border-[#E2E8F0] flex flex-wrap justify-end gap-2"></div>
+    </div>
+  </div>
+
   <!-- ==================== SCRIPT PRINCIPAL ==================== -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
@@ -1339,7 +1639,8 @@
       BRANCHES: 'autolux_audit_branches_v2',
       SHEETS: 'autolux_audit_sheets_cfg_v2',
       SESSION: 'autolux_audit_session_v2',
-      DRAFTS: 'autolux_audit_drafts_v1'
+      DRAFTS: 'autolux_audit_drafts_v1',
+      TWSO: 'autolux_twso_audits_v1'
     };
 
     function safeLSGet(key, fallback) {
@@ -1571,6 +1872,16 @@
     };
 
     const AREA_NAMES = Object.keys(AREAS_DATA);
+
+    // ==================== CHECKLIST OFICIAL TWSO 2026 (39 ÍTEMS + 13 CALIDAD OK/NG) ====================
+    const TWSO_ITEMS = [{"no": 1, "area": "Puesto de Lavado", "item": "Registra correctamente \"INICIO\" y \"FIN\" en el chip del Lavado en el Tablero Digital", "weight": 0.0136363636, "criterio": "Ο: Todos los chips son iniciados y terminados según el trabajo en bahía\nΔ: Más del 80% de los chips son iniciados y terminados según el trabajo en bahía\n×: Menos del 80% de los Chips son iniciados y terminados según el trabajo en bahía", "nota": "El inicio y fin de los trabajos en el tablero digital debe coincidir con los tiempos reales de trabajo con el vehículo", "priority": true, "isQualityGroup": false}, {"no": 2, "area": "Puesto de Lavado", "item": "El tablero digital se encuentra en el sector de lavadero", "weight": 0.0136363636, "criterio": "Ο: Se encuentra en el sector de lavadero\n×: No se encuentra en el sector del lavadero", "nota": "El tablero digital se debe encontrar en el sector de lavadero, para eliminar Muda por desplazamiento de lavadores para inicio y finalización del lavado.", "priority": false, "isQualityGroup": false}, {"no": 3, "area": "Puesto de Lavado", "item": "Se encuentra un método definido para la priorización del lavado.", "weight": 0.0136363636, "criterio": "Ο: El orden de prioridad está claramente definido de un golpe de vista\nΔ: Prioridad definida pero no está claro a la vista\n×: No hay una prioridad de lavado definida", "nota": "El orden de prioridad está basado en el tiempo de entrega del vehículo.", "priority": true, "isQualityGroup": false}, {"no": 4, "area": "Puesto de Lavado", "item": "Se encuentran definidos de forma clara los vehículos que están Esperando Lavado (EL).", "weight": 0.0136363636, "criterio": "Ο: Existe sector definido y está visible desde el lavadero\nΔ: Existe sector pero no está visible desde el levadero\n×: No se respeta el sector de ES y no está visible", "nota": "Los vehículos Esperando Lavado deben estacionarse en un lugar claramente definido y se puede ver de un golpe de vista.", "priority": true, "isQualityGroup": false}, {"no": 5, "area": "Puesto de Lavado", "item": "Se encuentran definidos de forma clara los vehículos que están Esperando Entrega (EE).", "weight": 0.0136363636, "criterio": "Ο: Existe un sector donde estacionar el vehículo y un \"disparador\" para avisarle al AS\nΔ: Existe sector donde estacionar el vehículo, pero no hay \"disparador\" para avisarle al AS\n×: No se respeta el sector de EE ni hay un \"Disparador\"", "nota": "Los vehículos Esperando Entrega (EE) deben estacionarse en un lugar claramente definido y visible por el AS. Si no está visible, debe haber algún tipo disparador que le avise al AS que ya iniciar el proceso de entrega.", "priority": true, "isQualityGroup": false}, {"no": 6, "area": "Puesto de Lavado", "item": "5S - Delimitación de ubicaciones para cada herramienta (aspiradora, baldes, trapos, mesa, etc)", "weight": 0.0136363636, "criterio": "Ο: Todos\nΔ: Algunos\n×: Ninguno", "nota": "Cada elemento debe tener un lugar definido, delimitado y cada elemento debe encontrarse en su lugar correspondiente mientras no esté en uso. \n\"un lugar para cada cosa y cada cosa en su lugar\"", "priority": false, "isQualityGroup": false}, {"no": 7, "area": "Puesto de Lavado", "item": "5S - Carteles de identificación de elementos de trabajo", "weight": 0.0136363636, "criterio": "Ο: Todos\nΔ: Algunos\n×: Ninguno", "nota": "Cada elemento debe tener el cartel que identifique donde debe ir ubicado mientras no esté en uso.", "priority": false, "isQualityGroup": false}, {"no": 8, "area": "Puesto de Lavado", "item": "Las rejillas de desagote se encuentran según guia de instalaciones", "weight": 0.0136363636, "criterio": "Ο: Cumple \nΔ: Cumple parcialmente\n×: No cumple", "nota": "Rejilla central:\nAncho: 60 cm; largo: 6 mts; profundidad: 45 cm.\nRejilla perimetral:\nAncho: 30 cm; largo: 6 mts; Profundidad: 45 cm.", "priority": false, "isQualityGroup": false}, {"no": 9, "area": "Puesto de Lavado", "item": "La pintura de pisos y paredes se encuentra en buen estado", "weight": 0.0136363636, "criterio": "Ο: Cumple\n×: No cumple", "nota": "", "priority": false, "isQualityGroup": false}, {"no": 10, "area": "Puesto de Lavado", "item": "Luces adecuadas para ver la calidad de limpieza en el puesto (1000 LUX)", "weight": 0.0136363636, "criterio": "Ο: Se ve con claridad todos los detalles\nΔ: Se ve pero falta claridad\n×: Está muy oscuro para ver los detalles", "nota": "El lavador tiene que poder ver con la misma claridad con la cual lo va a analizar el cliente", "priority": true, "isQualityGroup": false}, {"no": 11, "area": "Puesto de Lavado", "item": "No hay mangueras en el piso entorpeciendo la operación", "weight": 0.0136363636, "criterio": "Ο: Ninguna\nΔ: Algunas\n×: Todas", "nota": "Verificar manguera de Hidrolavadora, Espumadora, Aspiradora y Aire comprimido", "priority": false, "isQualityGroup": false}, {"no": 12, "area": "Equipamiento / Indumentaria", "item": "Hidrolavadora (una por puesto)", "weight": 0.0152173913, "criterio": "Ο: Tiene\n×: No tiene / Presenta pérdidas", "nota": "La potencia de la hidrolavadora debe estar entre 180 - 200 bar\nVerificar que no existan fugas de agua antes, durante y despues del uso.", "priority": true, "isQualityGroup": false}, {"no": 13, "area": "Equipamiento / Indumentaria", "item": "Brazo 360° para manguera de hidrolavadora", "weight": 0.0152173913, "criterio": "Ο: Tiene \n×: No tiene", "nota": "El brazo tiene que permitir girar alrededor del vehículo los 360° sin trabarse en ningún punto, evitando que la manguera se pise o que el lavador tenga que tirar de ella", "priority": true, "isQualityGroup": false}, {"no": 14, "area": "Equipamiento / Indumentaria", "item": "Aspiradora Industrial (una por puesto)", "weight": 0.0152173913, "criterio": "Ο: Tiene\n×: No tiene", "nota": "", "priority": true, "isQualityGroup": false}, {"no": 15, "area": "Equipamiento / Indumentaria", "item": "Espumadora", "weight": 0.0152173913, "criterio": "Ο: Tiene\n×: No tiene", "nota": "", "priority": true, "isQualityGroup": false}, {"no": 16, "area": "Equipamiento / Indumentaria", "item": "Manguera con línea de Aire y/o Sopladora industrial", "weight": 0.0152173913, "criterio": "Ο: Tiene\n×: No tiene", "nota": "", "priority": true, "isQualityGroup": false}, {"no": 17, "area": "Equipamiento / Indumentaria", "item": "Caudalímetro para medir consumo de agua / Simil", "weight": 0.0152173913, "criterio": "Ο: Tiene\n×: No tiene", "nota": "", "priority": false, "isQualityGroup": false}, {"no": 18, "area": "Equipamiento / Indumentaria", "item": "Canilla de agua cercana", "weight": 0.0152173913, "criterio": "Ο: Tiene\n×: No tiene", "nota": "", "priority": false, "isQualityGroup": false}, {"no": 19, "area": "Equipamiento / Indumentaria", "item": "Ganchos para secado de alfombras", "weight": 0.0152173913, "criterio": "Ο: Tiene\n×: No tiene", "nota": "", "priority": true, "isQualityGroup": false}, {"no": 20, "area": "Equipamiento / Indumentaria", "item": "Rociador para desengrasante", "weight": 0.0152173913, "criterio": "Ο: Tiene\n×: No tiene", "nota": "", "priority": false, "isQualityGroup": false}, {"no": 21, "area": "Equipamiento / Indumentaria", "item": "Baldes y esponja o cepillo para llantas", "weight": 0.0152173913, "criterio": "Ο: Tiene\n×: No tiene", "nota": "Se recomienda utilizar balde de 10 litros para traslado manual y esponja o cepillo que permita limpiar los espacios reducidos de las llantas sin rayarlas", "priority": false, "isQualityGroup": false}, {"no": 22, "area": "Equipamiento / Indumentaria", "item": "Baldes y esponja o cepillo para carrocería (2 por lado)", "weight": 0.0152173913, "criterio": "Ο: Tiene\n×: No tiene", "nota": "Se recomienda utilizar balde de 20 listos (no transportable) utilizar esponja o cepillo que permita limpiar los distintos paneles sin rayarlos", "priority": false, "isQualityGroup": false}, {"no": 23, "area": "Equipamiento / Indumentaria", "item": "Se encuentran los baldes a la altura de la cintura.", "weight": 0.0152173913, "criterio": "Ο: Tiene\n×: No tiene", "nota": "Se recomienda tener los baldes fijos y a la altura de la cintura para evitar que el lavador se agache cada vez que necesita buscar un cepillo o esponja.", "priority": true, "isQualityGroup": false}, {"no": 24, "area": "Equipamiento / Indumentaria", "item": "Trapos para carrocería (2 por lado)", "weight": 0.0152173913, "criterio": "Ο: Tiene\n×: No tiene", "nota": "Se recomienda trapos de microfibra gran tamaño para cubrir mayor superficie de secado (ejemplo, 60x90 cm)", "priority": true, "isQualityGroup": false}, {"no": 25, "area": "Equipamiento / Indumentaria", "item": "Trapos para paneles interiores (2 por lado)", "weight": 0.0152173913, "criterio": "Ο: Tiene\n×: No tiene", "nota": "Se recomienda trapos de microfibra", "priority": true, "isQualityGroup": false}, {"no": 26, "area": "Equipamiento / Indumentaria", "item": "Trapos para vidrios (2 por lado)", "weight": 0.0152173913, "criterio": "Ο: Tiene\n×: No tiene", "nota": "Se recomienda trapos de microfibra + Papel (en las mejores condiciones para no dejar marcas)", "priority": true, "isQualityGroup": false}, {"no": 27, "area": "Equipamiento / Indumentaria", "item": "Rociador con limpiavidrio para repasar el interior del parabrisas, vidrios y luneta", "weight": 0.0152173913, "criterio": "Ο: Tiene\n×: No tiene", "nota": "Se recomienda el uso de algún producto limpia vidrios para quitar la crasitud de la parte interior de los vidrios", "priority": false, "isQualityGroup": false}, {"no": 28, "area": "Equipamiento / Indumentaria", "item": "Producto para rociar en la superficie de los paneles de puerta y de instrumento", "weight": 0.0152173913, "criterio": "Ο: Tiene\n×: No tiene", "nota": "Utilizar productos de base acuosa compatibles para ser usada sobre cueros, plásticos, vinilos, etc.", "priority": false, "isQualityGroup": false}, {"no": 29, "area": "Equipamiento / Indumentaria", "item": "Barrales para colgar trapos", "weight": 0.0152173913, "criterio": "Ο: Tiene\n×: No tiene", "nota": "Los barrales deben contar con la demarcación para separar los distintos tipos de trapo.", "priority": true, "isQualityGroup": false}, {"no": 30, "area": "Equipamiento / Indumentaria", "item": "Producto revividor para neumáticos", "weight": 0.0152173913, "criterio": "Ο: Tiene\n×: No tiene", "nota": "Se recomienda utilizar productos de base acuosa compatibles para ser usada sobre los neumáticos", "priority": false, "isQualityGroup": false}, {"no": 31, "area": "Equipamiento / Indumentaria", "item": "Apoyo para colocar planilla, conos, productos de limpieza interior etc.", "weight": 0.0152173913, "criterio": "Ο: Tiene\n×: No tiene", "nota": "", "priority": false, "isQualityGroup": false}, {"no": 32, "area": "Equipamiento / Indumentaria", "item": "Ventilador", "weight": 0.0152173913, "criterio": "Ο: Tiene\n×: No tiene", "nota": "", "priority": false, "isQualityGroup": false}, {"no": 33, "area": "Equipamiento / Indumentaria", "item": "Elementos para limpieza de bahía", "weight": 0.0152173913, "criterio": "Ο: Tiene\n×: No tiene", "nota": "Se recomienda secador de piso, escoba.", "priority": false, "isQualityGroup": false}, {"no": 34, "area": "Equipamiento / Indumentaria", "item": "EPP - Elementos de protección personal (delantal, botas, guantes, protector auditivo) x lavador", "weight": 0.0152173913, "criterio": "Ο: Tiene\n×: No tiene", "nota": "Delantal y botas (opcional). \nGuantes y protector auditivo (obligatorio)", "priority": false, "isQualityGroup": false}, {"no": 35, "area": "Operación de Lavado", "item": "Los SOP de LAVADO están disponibles para todos los modelos.", "weight": 0.0625, "criterio": "Ο: Tiene\n×: No tiene", "nota": "Los SOP deben estar visibles en el puesto de trabajo y el proceso claramente identificable", "priority": true, "isQualityGroup": false}, {"no": 36, "area": "Operación de Lavado", "item": "El Lavado se realiza de acuerdo con el SOP.", "weight": 0.0625, "criterio": "Ο: Los lavadores realizan el lavado en la secuencia correcta según los procedimientos\nΔ: Existen minimas diferencias entre los procedimientos de Lavado y la secuencia real\n×: Existen diferencias marcadas entre los procedimientos de Lavado y las secuencia real.", "nota": "Comparar los SOP contra la secuencia real de lavado", "priority": true, "isQualityGroup": false}, {"no": 37, "area": "Operación de Lavado", "item": "Se mantiene limpio el puesto de trabajo y se hace 5S", "weight": 0.0625, "criterio": "Ο: Se realiza limpieza cada 2 vehículos y 5S\nΔ: Se realiza limpieza cada 2 vehículos pero falta 5S\n×: No se cumple la frecuencia de limpieza ni 5S", "nota": "", "priority": false, "isQualityGroup": false}, {"no": 38, "area": "Operación de Lavado", "item": "Los Lavados son terminados dentro del plazo establecido para el modelo", "weight": 0.0625, "criterio": "Ο: 90% o más de los Lavados son entregadas a tiempo\nΔ: 80% - 89%\n×: Menor al 80%", "nota": "Verificar al menos 8 vehículos y compararlo contra el menú estándar de Lavado", "priority": true, "isQualityGroup": false}, {"no": 39, "area": "Operación de Lavado", "item": "Calidad de Lavado", "weight": 0.25, "criterio": "Ο: 90% o más de los Lavados OK\nΔ: 80% - 89%\n×: Menor al 80%", "nota": "Verificar calidad en al menos 8 vehículos (\"OK\" o \"NG\")", "priority": true, "isQualityGroup": true}];
+    const TWSO_QUALITY_CHECKS = [{"id": 1, "label": "Limpieza y brillo en la Carroceria", "weight": 0.0192307692}, {"id": 2, "label": "Limpieza de los Vidrios", "weight": 0.0192307692}, {"id": 3, "label": "Limpieza de las Llantas", "weight": 0.0192307692}, {"id": 4, "label": "Limpieza interior guardabarro", "weight": 0.0192307692}, {"id": 5, "label": "Limpieza partes Inferiores (bajos de carrocería)", "weight": 0.0192307692}, {"id": 6, "label": "Limpieza en marcos Interiores", "weight": 0.0192307692}, {"id": 7, "label": "Limpieza Paneles interiores", "weight": 0.0192307692}, {"id": 8, "label": "Limpieza de Motor e interior de capot", "weight": 0.0192307692}, {"id": 9, "label": "Limpieza de alfombras", "weight": 0.0192307692}, {"id": 10, "label": "Limpieza y brillo de cromados", "weight": 0.0192307692}, {"id": 11, "label": "Aspirado interior", "weight": 0.0192307692}, {"id": 12, "label": "Aspirado de baul / Lavado de caja", "weight": 0.0192307692}, {"id": 13, "label": "Calidad de secado", "weight": 0.0192307692}];
+    const TWSO_BRANCH_CODES = {
+      "Autolux Jujuy": "LUX (J)",
+      "Autolux Salta": "LUX (S)",
+      "Autolux Tartagal": "LUX (T)",
+      "Autolux Lajitas": "LUX (L)"
+    };
 
     // ==================== CONFIGURACIÓN COMPARTIDA Y PERSONAL POR SUCURSAL ====================
     const ADMIN_EMAIL = 'practicautoluxmelani@gmail.com';
@@ -2167,7 +2478,7 @@
 
     // ==================== CÓDIGO GOOGLE APPS SCRIPT EMBEBIDO ====================
     const APPS_SCRIPT_CODE = `// =========================================================================
-// AUTOLUX CALIDAD v7 — GOOGLE APPS SCRIPT (Code.gs)
+// AUTOLUX CALIDAD v8 — GOOGLE APPS SCRIPT (Code.gs)
 // Sin columnas duplicadas + Responsable = Jefe del Área + Planes Mensuales
 // + Usuarios con aprobación Admin + Sitio Compartido + Envío Real de Mail con PDF
 // =========================================================================
@@ -2631,7 +2942,13 @@ function ensureAllSheets_(ss) {
   var shUsers = getOrCreateSheet_(ss, 'Usuarios', [
     'User_ID', 'Email', 'Nombre', 'Cargo', 'Sucursal', 'Rol', 'Estado', 'Password_Hash', 'Fecha_Alta'
   ]);
-  return { shAud: shAud, shDet: shDet, shPlan: shPlan, shResp: shResp, shUsers: shUsers };
+  var shTwso = getOrCreateSheet_(ss, 'Auditorias_TWSO', [
+    'TWSO_ID', 'Fecha', 'Sucursal', 'Concesionario', 'Auditor', 'Resultado_Total',
+    'Puesto_Pct', 'Equip_Pct', 'Operacion_Pct', 'Calidad_Pct',
+    'Conteo_O', 'Conteo_Tri', 'Conteo_X', 'Calidad_OK', 'Calidad_NG',
+    'Observacion_General', 'Items_JSON', 'Calidad_JSON', 'Ultima_Actualizacion'
+  ]);
+  return { shAud: shAud, shDet: shDet, shPlan: shPlan, shResp: shResp, shUsers: shUsers, shTwso: shTwso };
 }
 
 function jsonOut_(obj) {
@@ -2672,6 +2989,16 @@ function isValidAdmin_(shUsers, adminEmail, adminPasswordHash) {
   if (!found) return false;
   return String(found.user.Password_Hash || '') === String(adminPasswordHash || '') &&
          String(found.user.Estado || '') === 'Aprobado';
+}
+
+function isQualityEditor_(shUsers, userEmail, userPasswordHash) {
+  var found = findUserRow_(shUsers, userEmail);
+  if (!found) return false;
+  if (String(found.user.Estado || '') !== 'Aprobado') return false;
+  if (userPasswordHash && String(found.user.Password_Hash || '') !== String(userPasswordHash || '')) return false;
+  var cargo = String(found.user.Cargo || '').trim().toLowerCase();
+  try { cargo = cargo.normalize('NFD').replace(/[\\u0300-\\u036f]/g, ''); } catch (e) {}
+  return cargo.indexOf('calidad') !== -1;
 }
 
 function sanitizeUser_(u) {
@@ -2827,6 +3154,7 @@ function doGet(e) {
         return formatNormalizedPlanForResponse_(normalizePlanInput_(r));
       });
       var resps = readSheetObjects_(sheets.shResp);
+      var twsoList = readSheetObjects_(sheets.shTwso);
       return jsonOut_({
         ok: true,
         sheetName: ss.getName(),
@@ -2839,7 +3167,8 @@ function doGet(e) {
         details: dets,
         planes: pls,
         plans: pls,
-        responsables: resps
+        responsables: resps,
+        twso: twsoList
       });
     }
 
@@ -3318,6 +3647,66 @@ function doPost(e) {
       });
     }
 
+    if (action === 'saveTwsoAudit') {
+      if (!isQualityEditor_(sheets.shUsers, data.userEmail, data.userPasswordHash)) {
+        return jsonOut_({ ok: false, error: 'Solo los usuarios cuyo cargo incluye "Calidad" pueden crear o editar auditorías TWSO.' });
+      }
+      var tw = data.twso || {};
+      var tId = String(tw.id || '').trim();
+      if (!tId) return jsonOut_({ ok: false, error: 'Falta TWSO_ID.' });
+      var tm = tw.metrics || {};
+      var rowFields = {
+        TWSO_ID: tId,
+        Fecha: tw.date || today,
+        Sucursal: tw.branch || '',
+        Concesionario: tw.dealerCode || '',
+        Auditor: tw.auditor || '',
+        Resultado_Total: tm.totalPct || 0,
+        Puesto_Pct: tm.puestoPct || 0,
+        Equip_Pct: tm.equipPct || 0,
+        Operacion_Pct: tm.operPct || 0,
+        Calidad_Pct: tm.calidadPct || 0,
+        Conteo_O: tm.countO || 0,
+        Conteo_Tri: tm.countTri || 0,
+        Conteo_X: tm.countX || 0,
+        Calidad_OK: tm.okCount || 0,
+        Calidad_NG: tm.ngCount || 0,
+        Observacion_General: tw.generalObs || '',
+        Items_JSON: JSON.stringify(tw.items || []),
+        Calidad_JSON: JSON.stringify(tw.qualityChecks || []),
+        Ultima_Actualizacion: today
+      };
+      var twMap = getHeaderMap_(sheets.shTwso);
+      var twIdCol = (twMap['TWSO_ID'] || 1) - 1;
+      var twVals = sheets.shTwso.getDataRange().getValues();
+      var foundTwRow = 0;
+      for (var ti = 1; ti < twVals.length; ti++) {
+        if (String(twVals[ti][twIdCol] || '').trim() === tId) { foundTwRow = ti + 1; break; }
+      }
+      if (foundTwRow) setFieldsByMap_(sheets.shTwso, foundTwRow, rowFields);
+      else appendRowByMap_(sheets.shTwso, rowFields);
+      return jsonOut_({ ok: true, updated: !!foundTwRow });
+    }
+
+    if (action === 'deleteTwsoAudit') {
+      if (!isQualityEditor_(sheets.shUsers, data.userEmail, data.userPasswordHash)) {
+        return jsonOut_({ ok: false, error: 'Solo los usuarios cuyo cargo incluye "Calidad" pueden eliminar auditorías TWSO.' });
+      }
+      var delId = String(data.twsoId || '').trim();
+      if (!delId) return jsonOut_({ ok: false, error: 'Falta twsoId.' });
+      var twMapD = getHeaderMap_(sheets.shTwso);
+      var twIdColD = (twMapD['TWSO_ID'] || 1) - 1;
+      var twValsD = sheets.shTwso.getDataRange().getValues();
+      var deletedTw = false;
+      for (var di = twValsD.length - 1; di >= 1; di--) {
+        if (String(twValsD[di][twIdColD] || '').trim() === delId) {
+          sheets.shTwso.deleteRow(di + 1);
+          deletedTw = true;
+        }
+      }
+      return jsonOut_({ ok: true, deleted: deletedTw });
+    }
+
     if (action === 'saveResponsables') {
       var list = data.responsables || [];
       if (sheets.shResp.getLastRow() > 1) {
@@ -3349,6 +3738,9 @@ function doPost(e) {
       audits: [],
       plans: [],
       drafts: [],
+      twsoAudits: [],
+      activeTwso: null,
+      pendingTwsoPhotoTag: 'General',
       sheetsCfg: { ...DEFAULT_SHEETS_CFG },
       activeAudit: null,
       pendingPhotoItemTag: 'General',
@@ -3380,6 +3772,10 @@ function doPost(e) {
 
     function normEmail(e) { return String(e || '').trim().toLowerCase(); }
     function isAdminUser() { return normEmail(state.currentUser?.email) === ADMIN_EMAIL; }
+    function canEditTwso() {
+      const cargo = normalizeRoleText(state.currentUser?.roleTitle || state.currentUser?.role || state.currentUser?.cargo || '');
+      return cargo.includes('calidad');
+    }
 
     function showAuthBanner(msg, type = 'info') {
       const el = document.getElementById('auth-status-banner');
@@ -3757,6 +4153,7 @@ function doPost(e) {
       state.audits = safeLSGet(LS_KEYS.AUDITS, []);
       state.plans = consolidatePlansMonthly(safeLSGet(LS_KEYS.PLANS, []));
       state.drafts = safeLSGet(LS_KEYS.DRAFTS, []);
+      state.twsoAudits = safeLSGet(LS_KEYS.TWSO, []);
 
       populateUserDatalist();
       populateStaticSelectors();
@@ -3793,6 +4190,7 @@ function doPost(e) {
               const admin = isAdminUser();
               document.getElementById('header-user-name').textContent = res.user.name || res.user.email;
               document.getElementById('header-user-role').textContent = `${res.user.roleTitle || res.user.role || 'Auditor'}${res.user.branch ? ' · ' + res.user.branch : ''}${admin ? ' (Admin)' : ''}`;
+              if (typeof updateTwsoAccessUI === 'function') updateTwsoAccessUI();
             }
           }).catch(() => {});
         }
@@ -4211,7 +4609,7 @@ function doPost(e) {
 
     // ==================== NAVEGACIÓN ====================
     window.switchMainTab = function(tab) {
-      const tabs = ['dashboard', 'nueva', 'planes', 'responsables', 'sheets', 'usuarios'];
+      const tabs = ['dashboard', 'nueva', 'planes', 'twso', 'responsables', 'sheets', 'usuarios'];
       if (tab === 'usuarios' && !isAdminUser()) tab = 'dashboard';
       try { sessionStorage.setItem('autolux_active_tab', tab); } catch {}
       tabs.forEach(t => {
@@ -4221,14 +4619,15 @@ function doPost(e) {
         const mBtn = document.getElementById('mob-nav-' + t);
         const hiddenAdmin = (t === 'usuarios' && !isAdminUser()) ? ' hidden' : '';
         if (dBtn) dBtn.className = (t === tab
-          ? 'nav-tab-btn px-3 py-2 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 bg-[#DC2626] text-white shadow'
-          : 'nav-tab-btn px-3 py-2 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 text-slate-300 hover:text-white hover:bg-slate-700') + hiddenAdmin;
+          ? 'nav-tab-btn px-2.5 py-2 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 whitespace-nowrap bg-[#DC2626] text-white shadow'
+          : 'nav-tab-btn px-2.5 py-2 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 whitespace-nowrap text-slate-300 hover:text-white hover:bg-slate-700') + hiddenAdmin;
         if (mBtn) mBtn.className = (t === tab
           ? 'mob-tab-btn px-3 py-2 rounded-lg text-xs font-semibold whitespace-nowrap bg-[#DC2626] text-white'
           : 'mob-tab-btn px-3 py-2 rounded-lg text-xs font-semibold whitespace-nowrap bg-slate-800 text-slate-300') + hiddenAdmin;
       });
       if (tab === 'dashboard') { populateDashboardFilterOptions(); renderDashboard(); }
       else if (tab === 'planes') { populatePlansFilterOptions(); renderPlansView(); }
+      else if (tab === 'twso') { initTwsoTabView(); }
       else if (tab === 'responsables') renderResponsablesView();
       else if (tab === 'sheets') populateSheetsConfigUI();
       else if (tab === 'nueva') renderPausedAudits();
@@ -5070,8 +5469,13 @@ function doPost(e) {
       updateItemPhotoBadges();
     }
 
-    window.openLightbox = function(photoId, auditId = null) {
-      const target = auditId ? state.audits.find(a => a.id === auditId) : state.activeAudit;
+    window.openLightbox = function(photoId, auditId = null, source = 'audit') {
+      let target = null;
+      if (source === 'twso') {
+        target = auditId ? state.twsoAudits.find(t => t.id === auditId) : state.activeTwso;
+      } else {
+        target = auditId ? state.audits.find(a => a.id === auditId) : state.activeAudit;
+      }
       const ph = target?.photos?.find(p => p.id === photoId);
       if (!ph) return;
       document.getElementById('lightbox-img').src = ph.dataUrl;
@@ -5824,6 +6228,44 @@ function doPost(e) {
           safeLSSet(LS_KEYS.RESP, state.responsables);
         }
 
+        // 4. Fusionar Auditorías TWSO desde Sheets
+        const remoteTwso = json.twso || [];
+        if (Array.isArray(remoteTwso)) {
+          const existingTwMap = new Map((state.twsoAudits || []).map(t => [String(t.id), t]));
+          const mergedTwMap = new Map();
+          remoteTwso.forEach(row => {
+            const tid = String(row.TWSO_ID || '').trim();
+            if (!tid) return;
+            const prev = existingTwMap.get(tid) || {};
+            const br = String(row.Sucursal || prev.branch || '').trim();
+            if (br && !state.branches.includes(br)) state.branches.push(br);
+            let parsedItems = prev.items || [];
+            let parsedQual = prev.qualityChecks || [];
+            try { if (row.Items_JSON) parsedItems = JSON.parse(String(row.Items_JSON)); } catch {}
+            try { if (row.Calidad_JSON) parsedQual = JSON.parse(String(row.Calidad_JSON)); } catch {}
+            const twObj = {
+              ...prev,
+              id: tid,
+              date: String(row.Fecha || prev.date || ''),
+              branch: br,
+              dealerCode: String(row.Concesionario || prev.dealerCode || TWSO_BRANCH_CODES[br] || ''),
+              auditor: String(row.Auditor || prev.auditor || ''),
+              generalObs: String(row.Observacion_General || prev.generalObs || ''),
+              items: normalizeTwsoItems(parsedItems),
+              qualityChecks: normalizeTwsoQualityChecks(parsedQual),
+              photos: prev.photos || [],
+              updatedAt: String(row.Ultima_Actualizacion || prev.updatedAt || '')
+            };
+            twObj.metrics = calculateTwsoMetrics(twObj);
+            mergedTwMap.set(tid, twObj);
+          });
+          if (remoteTwso.length === 0 && state.twsoAudits.length > 0) {
+            state.twsoAudits.forEach(t => mergedTwMap.set(String(t.id), t));
+          }
+          state.twsoAudits = Array.from(mergedTwMap.values()).sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+          safeLSSet(LS_KEYS.TWSO, state.twsoAudits);
+        }
+
         safeLSSet(LS_KEYS.BRANCHES, state.branches);
         populateStaticSelectors({ preserveCurrent: true, fromSync: true });
         populateDashboardFilterOptions();
@@ -5832,6 +6274,9 @@ function doPost(e) {
         renderDashboard();
         renderPlansView();
         renderResponsablesView();
+        if (!document.getElementById('view-twso')?.classList.contains('hidden')) {
+          initTwsoTabView();
+        }
 
         if (!silent) {
           showToast(`Sincronización completa: ${state.audits.length} auditoría(s) y ${state.plans.length} plan(es)`, 'success');
@@ -6020,7 +6465,9 @@ function doPost(e) {
 
     function triggerDownloadCurrentMailPdf() {
       const ctx = state.mailContext;
-      if (ctx && ctx.type === 'areaPeriod') {
+      if (ctx && ctx.type === 'twso' && ctx.twsoId) {
+        exportTwsoPDF(ctx.twsoId);
+      } else if (ctx && ctx.type === 'areaPeriod') {
         const pdf = buildAreaPeriodPDF(ctx.period, ctx.branch, ctx.areaSel, ctx.opts);
         pdf.save(`${getAreaPeriodBaseFileName(ctx.period, ctx.branch, ctx.areaSel)}.pdf`);
         showToast('Reporte PDF por área descargado para adjuntar', 'success');
@@ -6044,7 +6491,28 @@ function doPost(e) {
         const ctx = state.mailContext;
         let payload;
 
-        if (ctx && ctx.type === 'areaPeriod') {
+        if (ctx && ctx.type === 'twso' && ctx.twsoId) {
+          const t = state.twsoAudits.find(x => x.id === ctx.twsoId);
+          if (!t) throw new Error('No se encontró la auditoría TWSO');
+          const tm = calculateTwsoMetrics(t);
+          const pdf = buildTwsoPDF(t);
+          const dataUri = pdf.output('datauristring');
+          const pureBase64 = dataUri.substring(dataUri.indexOf(',') + 1).replace(/\s+/g, '');
+          payload = {
+            action: 'sendEmail',
+            to, cc, subject, body,
+            auditId: t.id,
+            area: 'Auditoría TWSO (Lavadero)',
+            branch: t.branch,
+            auditee: t.dealerCode || t.branch,
+            auditor: t.auditor,
+            date: formatDateDDMMYYYY(t.date),
+            metrics: { percent: tm.totalPct, pass: tm.countO, fail: tm.countX, na: tm.countTri },
+            generalObs: t.generalObs || '',
+            pdfBase64: pureBase64,
+            pdfFileName: getTwsoPdfFileName(t)
+          };
+        } else if (ctx && ctx.type === 'areaPeriod') {
           const audits = getAreaPeriodAudits(ctx.period, ctx.branch, ctx.areaSel);
           if (!audits.length) throw new Error('No hay auditorías para enviar');
           const agg = computeGroupAggregate(audits);
@@ -7806,6 +8274,1076 @@ function doPost(e) {
           btn.innerHTML = oldHtml;
         }
       }, 40);
+    };
+
+    // ==================== MÓDULO COMPLETO DE AUDITORÍA TWSO ====================
+    function normalizeTwsoItems(rawItems) {
+      const byNo = new Map((rawItems || []).map(x => [Number(x.no), x]));
+      return TWSO_ITEMS.map(def => {
+        const saved = byNo.get(def.no) || {};
+        return {
+          ...def,
+          eval: String(saved.eval || ''),
+          obs: String(saved.obs || '')
+        };
+      });
+    }
+
+    function normalizeTwsoQualityChecks(rawChecks) {
+      const byId = new Map((rawChecks || []).map(x => [Number(x.id), x]));
+      return TWSO_QUALITY_CHECKS.map(def => {
+        const saved = byId.get(def.id) || {};
+        return {
+          ...def,
+          result: String(saved.result || ''), // 'OK' | 'NG' | ''
+          obs: String(saved.obs || '')
+        };
+      });
+    }
+
+    function getTwsoEvalMultiplier(ev) {
+      const v = String(ev || '').trim();
+      if (v === 'O' || v === 'N/A') return 1.0;
+      if (v === 'Δ') return 0.5;
+      if (v.toUpperCase() === 'X') return 0.0;
+      return 0.0;
+    }
+
+    function calculateTwsoMetrics(t) {
+      const items = normalizeTwsoItems(t?.items);
+      const qChecks = normalizeTwsoQualityChecks(t?.qualityChecks);
+
+      let puestoRaw = 0, equipRaw = 0, operRaw = 0;
+      let answered = 0, countO = 0, countTri = 0, countX = 0, countNA = 0;
+
+      items.forEach(it => {
+        if (it.isQualityGroup) return;
+        const ev = String(it.eval || '').trim();
+        if (ev) {
+          answered++;
+          if (ev === 'O') countO++;
+          else if (ev === 'Δ') countTri++;
+          else if (ev.toUpperCase() === 'X') countX++;
+          else if (ev === 'N/A') countNA++;
+        }
+        const pts = getTwsoEvalMultiplier(ev) * Number(it.weight || 0);
+        if (it.area === 'Puesto de Lavado') puestoRaw += pts;
+        else if (it.area === 'Equipamiento / Indumentaria') equipRaw += pts;
+        else operRaw += pts;
+      });
+
+      const okCount = qChecks.filter(q => q.result === 'OK').length;
+      const ngCount = qChecks.filter(q => q.result === 'NG').length;
+      const qAnswered = okCount + ngCount;
+      const calidadRaw = okCount * (0.25 / 13.0);
+      const qualityRatioPct = Number(((okCount / 13.0) * 100).toFixed(1));
+
+      const item39 = items.find(i => i.isQualityGroup);
+      let item39Eval = String(item39?.eval || '').trim();
+      if (qAnswered > 0) {
+        answered++;
+        if (!item39Eval) {
+          item39Eval = qualityRatioPct >= 90 ? 'O' : qualityRatioPct >= 80 ? 'Δ' : 'X';
+        }
+        if (item39Eval === 'O') countO++;
+        else if (item39Eval === 'Δ') countTri++;
+        else if (item39Eval.toUpperCase() === 'X') countX++;
+      }
+
+      const totalRaw = puestoRaw + equipRaw + operRaw + calidadRaw;
+      return {
+        totalPct: Number((totalRaw * 100).toFixed(1)),
+        puestoPct: Number((puestoRaw * 100).toFixed(1)),
+        equipPct: Number((equipRaw * 100).toFixed(1)),
+        operPct: Number((operRaw * 100).toFixed(1)),
+        calidadPct: Number((calidadRaw * 100).toFixed(1)),
+        operTotalPct: Number(((operRaw + calidadRaw) * 100).toFixed(1)),
+        answered,
+        totalItems: items.length,
+        countO, countTri, countX, countNA,
+        okCount, ngCount, qAnswered,
+        qualityRatioPct,
+        item39Eval
+      };
+    }
+
+    function renderTwsoSymbolBadge(ev) {
+      const v = String(ev || '').trim();
+      if (v === 'O') {
+        return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-100 text-emerald-700 border border-emerald-300"><span class="inline-block w-2.5 h-2.5 rounded-full bg-emerald-600"></span>O</span>`;
+      }
+      if (v === 'Δ') {
+        return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-amber-100 text-amber-800 border border-amber-300"><span class="text-amber-600">▲</span>Δ</span>`;
+      }
+      if (v.toUpperCase() === 'X') {
+        return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-red-100 text-[#DC2626] border border-red-300"><i class="fa-solid fa-xmark"></i>X</span>`;
+      }
+      if (v === 'N/A') {
+        return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600 border border-slate-300">N/A</span>`;
+      }
+      return `<span class="text-slate-400">—</span>`;
+    }
+
+    function updateTwsoAccessUI() {
+      const editable = canEditTwso();
+      const badge = document.getElementById('twso-access-badge');
+      const btnNew = document.getElementById('btn-twso-new');
+      if (badge) {
+        if (editable) {
+          badge.className = 'px-2.5 py-1 rounded-full text-[11px] font-bold border bg-emerald-50 text-emerald-700 border-emerald-200';
+          badge.innerHTML = '<i class="fa-solid fa-pen-to-square mr-1"></i>Edición habilitada (Calidad)';
+        } else {
+          badge.className = 'px-2.5 py-1 rounded-full text-[11px] font-bold border bg-slate-100 text-slate-600 border-slate-200';
+          badge.innerHTML = '<i class="fa-solid fa-eye mr-1"></i>Solo lectura (Ver y descargar informes)';
+        }
+      }
+      if (btnNew) btnNew.classList.toggle('hidden', !editable);
+      if (!editable) {
+        document.getElementById('twso-editor-view')?.classList.add('hidden');
+        document.getElementById('twso-list-view')?.classList.remove('hidden');
+        state.activeTwso = null;
+      }
+    }
+
+    function populateTwsoFilterOptions() {
+      const bSel = document.getElementById('twso-filter-branch');
+      const pSel = document.getElementById('twso-filter-period');
+      if (!bSel || !pSel) return;
+      const cb = bSel.value, cp = pSel.value;
+      const branches = Array.from(new Set([...state.branches, ...(state.twsoAudits || []).map(t => t.branch).filter(Boolean)])).sort();
+      const periods = Array.from(new Set((state.twsoAudits || []).map(t => extractMonthPeriod(t.date)).filter(p => p && p !== 'SIN-PERIODO'))).sort().reverse();
+      bSel.innerHTML = `<option value="">Todas las sucursales</option>` + branches.map(b => `<option value="${escapeHtml(b)}">${escapeHtml(b)}</option>`).join('');
+      pSel.innerHTML = `<option value="">Todos los períodos</option>` + periods.map(ym => `<option value="${escapeHtml(ym)}">${escapeHtml(formatMonthPeriod(ym))} (${escapeHtml(ym)})</option>`).join('');
+      bSel.value = cb; pSel.value = cp;
+    }
+
+    window.resetTwsoFilters = function() {
+      const bSel = document.getElementById('twso-filter-branch');
+      const pSel = document.getElementById('twso-filter-period');
+      if (bSel) bSel.value = '';
+      if (pSel) pSel.value = '';
+      renderTwsoList();
+    };
+
+    function initTwsoTabView() {
+      updateTwsoAccessUI();
+      populateTwsoFilterOptions();
+      if (!state.activeTwso) {
+        document.getElementById('twso-editor-view')?.classList.add('hidden');
+        document.getElementById('twso-list-view')?.classList.remove('hidden');
+      }
+      renderTwsoList();
+    }
+
+    window.renderTwsoList = function() {
+      const fb = document.getElementById('twso-filter-branch')?.value || '';
+      const fp = document.getElementById('twso-filter-period')?.value || '';
+      const editable = canEditTwso();
+
+      const list = (state.twsoAudits || []).filter(t => {
+        if (fb && t.branch !== fb) return false;
+        if (fp && extractMonthPeriod(t.date) !== fp) return false;
+        return true;
+      }).sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+
+      document.getElementById('twso-count-badge').textContent = `${list.length} registro(s)`;
+
+      const latestEl = document.getElementById('twso-kpi-latest');
+      const latestSub = document.getElementById('twso-kpi-latest-sub');
+      const latestBadge = document.getElementById('twso-kpi-badge');
+      const puestoEl = document.getElementById('twso-kpi-puesto');
+      const equipEl = document.getElementById('twso-kpi-equip');
+      const operEl = document.getElementById('twso-kpi-oper');
+
+      if (!list.length) {
+        latestEl.textContent = '—';
+        latestSub.textContent = 'Sin auditorías TWSO cargadas';
+        latestBadge.textContent = 'Meta 90%';
+        latestBadge.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-600';
+        puestoEl.textContent = '—';
+        equipEl.textContent = '—';
+        operEl.textContent = '—';
+      } else {
+        const latest = list[0];
+        const lm = calculateTwsoMetrics(latest);
+        const lInfo = getScoreInfo(lm.totalPct);
+        latestEl.textContent = `${lm.totalPct.toFixed(1)}%`;
+        latestSub.textContent = `${latest.branch}${latest.dealerCode ? ' · ' + latest.dealerCode : ''} · ${formatDateDDMMYYYY(latest.date)}`;
+        latestBadge.textContent = lInfo.label;
+        latestBadge.className = `px-2 py-0.5 rounded-full text-[10px] font-bold border ${lInfo.badge}`;
+
+        const avgP = list.reduce((s, t) => s + calculateTwsoMetrics(t).puestoPct, 0) / list.length;
+        const avgE = list.reduce((s, t) => s + calculateTwsoMetrics(t).equipPct, 0) / list.length;
+        const avgO = list.reduce((s, t) => s + calculateTwsoMetrics(t).operTotalPct, 0) / list.length;
+        puestoEl.textContent = `${avgP.toFixed(1)}% / 15%`;
+        equipEl.textContent = `${avgE.toFixed(1)}% / 35%`;
+        operEl.textContent = `${avgO.toFixed(1)}% / 50%`;
+      }
+
+      const tbody = document.getElementById('twso-table-body');
+      if (!list.length) {
+        tbody.innerHTML = `<tr><td colspan="10" class="px-4 py-10 text-center text-slate-400">No hay auditorías TWSO registradas para los filtros seleccionados.${editable ? ' Hacé clic en <b>Nueva Auditoría TWSO</b> para cargar la primera.' : ''}</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = list.map(t => {
+        const m = calculateTwsoMetrics(t);
+        const info = getScoreInfo(m.totalPct);
+        const editBtns = editable
+          ? `<button onclick="editTwsoAudit('${escapeHtml(t.id)}')" title="Editar Auditoría TWSO" class="p-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-700"><i class="fa-solid fa-pen"></i></button>
+             <button onclick="openTwsoMailModal('${escapeHtml(t.id)}')" title="Enviar por Mail" class="p-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700"><i class="fa-solid fa-paper-plane"></i></button>
+             <button onclick="deleteTwsoAudit('${escapeHtml(t.id)}')" title="Eliminar" class="p-1.5 rounded-lg bg-slate-100 hover:bg-red-100 text-slate-500 hover:text-[#DC2626]"><i class="fa-solid fa-trash"></i></button>`
+          : '';
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="px-4 py-3 whitespace-nowrap font-medium">${formatDateDDMMYYYY(t.date)}</td>
+            <td class="px-4 py-3"><div class="font-bold text-[#0F172A]">${escapeHtml(t.branch)}</div>${t.dealerCode ? `<div class="text-[10px] text-slate-400">${escapeHtml(t.dealerCode)}</div>` : ''}</td>
+            <td class="px-4 py-3 text-slate-600">${escapeHtml(t.auditor || '—')}</td>
+            <td class="px-3 py-3 text-center tabular-nums font-semibold">${m.puestoPct.toFixed(1)}%</td>
+            <td class="px-3 py-3 text-center tabular-nums font-semibold">${m.equipPct.toFixed(1)}%</td>
+            <td class="px-3 py-3 text-center tabular-nums font-semibold">${m.operPct.toFixed(1)}%</td>
+            <td class="px-3 py-3 text-center tabular-nums">
+              <div class="font-bold">${m.calidadPct.toFixed(1)}%</div>
+              <div class="text-[10px]"><span class="text-emerald-700 font-bold">${m.okCount} OK</span> · <span class="text-[#DC2626] font-bold">${m.ngCount} NG</span></div>
+            </td>
+            <td class="px-3 py-3 text-center whitespace-nowrap text-[11px] tabular-nums">
+              <span class="text-emerald-700 font-bold">${m.countO}</span> / <span class="text-amber-700 font-bold">${m.countTri}</span> / <span class="text-[#DC2626] font-bold">${m.countX}</span>
+            </td>
+            <td class="px-4 py-3 text-center"><span class="px-2.5 py-1 rounded-lg font-extrabold border tabular-nums ${info.badge}">${m.totalPct.toFixed(1)}%</span></td>
+            <td class="px-4 py-3 text-right whitespace-nowrap space-x-1">
+              <button onclick="openTwsoDetailModal('${escapeHtml(t.id)}')" title="Ver Informe" class="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700"><i class="fa-solid fa-eye"></i></button>
+              <button onclick="exportTwsoPDF('${escapeHtml(t.id)}')" title="Descargar PDF" class="p-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-[#DC2626]"><i class="fa-solid fa-file-pdf"></i></button>
+              <button onclick="exportTwsoExcel('${escapeHtml(t.id)}')" title="Descargar Excel" class="p-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700"><i class="fa-solid fa-file-excel"></i></button>
+              ${editBtns}
+            </td>
+          </tr>`;
+      }).join('');
+    };
+
+    window.onTwsoBranchChange = function() {
+      const br = document.getElementById('twso-branch')?.value || '';
+      const codeEl = document.getElementById('twso-dealer-code');
+      if (codeEl && TWSO_BRANCH_CODES[br]) codeEl.value = TWSO_BRANCH_CODES[br];
+    };
+
+    function openTwsoEditorWith(twObj, isEditing = false) {
+      if (!canEditTwso()) {
+        return showToast('Solo el personal con "Calidad" en su cargo puede editar auditorías TWSO.', 'error');
+      }
+      state.activeTwso = JSON.parse(JSON.stringify(twObj));
+      const t = state.activeTwso;
+
+      const brSel = document.getElementById('twso-branch');
+      brSel.innerHTML = state.branches.map(b => `<option value="${escapeHtml(b)}">${escapeHtml(b)}</option>`).join('');
+      brSel.value = state.branches.includes(t.branch) ? t.branch : (state.currentUser?.branch && state.branches.includes(state.currentUser.branch) ? state.currentUser.branch : state.branches[0]);
+
+      document.getElementById('twso-dealer-code').value = t.dealerCode || TWSO_BRANCH_CODES[brSel.value] || '';
+      document.getElementById('twso-date').value = t.date || getTodayISO();
+      document.getElementById('twso-auditor').value = t.auditor || state.currentUser?.name || state.currentUser?.email || '';
+      document.getElementById('twso-general-obs').value = t.generalObs || '';
+      document.getElementById('twso-editor-title').innerHTML = isEditing
+        ? `<i class="fa-solid fa-pen-to-square text-[#DC2626]"></i> Editando Auditoría TWSO — ${escapeHtml(t.branch)} (${formatDateDDMMYYYY(t.date)})`
+        : `<i class="fa-solid fa-clipboard-check text-[#DC2626]"></i> Nueva Auditoría TWSO`;
+
+      document.getElementById('twso-list-view').classList.add('hidden');
+      document.getElementById('twso-editor-view').classList.remove('hidden');
+
+      renderTwsoEditorItems();
+      renderTwsoPhotosGallery();
+      updateTwsoLiveMetrics();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    window.startNewTwsoAudit = function() {
+      if (!canEditTwso()) return showToast('Solo usuarios con "Calidad" en su cargo pueden auditar TWSO.', 'error');
+      const defBranch = (state.currentUser?.branch && state.branches.includes(state.currentUser.branch))
+        ? state.currentUser.branch
+        : state.branches[0];
+      openTwsoEditorWith({
+        id: 'twso_' + Date.now(),
+        branch: defBranch,
+        dealerCode: TWSO_BRANCH_CODES[defBranch] || '',
+        date: getTodayISO(),
+        auditor: state.currentUser?.name || state.currentUser?.email || '',
+        generalObs: '',
+        items: normalizeTwsoItems([]),
+        qualityChecks: normalizeTwsoQualityChecks([]),
+        photos: []
+      }, false);
+    };
+
+    window.editTwsoAudit = function(twsoId) {
+      if (!canEditTwso()) return showToast('Solo usuarios con "Calidad" en su cargo pueden editar TWSO.', 'error');
+      const found = state.twsoAudits.find(x => x.id === twsoId);
+      if (!found) return;
+      closeModal('modal-twso-detail');
+      openTwsoEditorWith(found, true);
+    };
+
+    window.cancelTwsoEditor = function() {
+      state.activeTwso = null;
+      document.getElementById('twso-editor-view').classList.add('hidden');
+      document.getElementById('twso-list-view').classList.remove('hidden');
+      renderTwsoList();
+    };
+
+    window.jumpToTwsoSection = function(secId) {
+      const el = document.getElementById(secId);
+      if (!el) return;
+      const y = el.getBoundingClientRect().top + window.scrollY - 205;
+      window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+    };
+
+    function syncTwsoDomInputs() {
+      const t = state.activeTwso;
+      if (!t) return;
+      document.querySelectorAll('[data-twso-obs-idx]').forEach(inp => {
+        const idx = Number(inp.getAttribute('data-twso-obs-idx'));
+        if (t.items[idx]) t.items[idx].obs = inp.value.trim();
+      });
+      document.querySelectorAll('[data-twso-qobs-idx]').forEach(inp => {
+        const idx = Number(inp.getAttribute('data-twso-qobs-idx'));
+        if (t.qualityChecks[idx]) t.qualityChecks[idx].obs = inp.value.trim();
+      });
+      const gEl = document.getElementById('twso-general-obs');
+      if (gEl) t.generalObs = gEl.value.trim();
+    }
+
+    function renderTwsoEditorItems() {
+      const t = state.activeTwso;
+      const container = document.getElementById('twso-items-container');
+      if (!t || !container) return;
+
+      let shownPuesto = false, shownEquip = false, shownOper = false;
+
+      container.innerHTML = t.items.map((it, idx) => {
+        let banner = '';
+        if (!shownPuesto && it.area === 'Puesto de Lavado') {
+          shownPuesto = true;
+          banner = `
+            <div id="twso-sec-puesto" class="flex items-center justify-between px-4 py-3 rounded-xl bg-blue-50 border border-blue-200 text-blue-900">
+              <div class="flex items-center gap-2.5">
+                <span class="w-7 h-7 rounded-lg bg-blue-600 text-white text-xs font-extrabold flex items-center justify-center">1</span>
+                <div>
+                  <div class="text-xs font-extrabold uppercase tracking-wider">Puesto de Lavado (Ítems 1 al 11)</div>
+                  <div class="text-[11px] text-blue-700">Ponderación del bloque: <b>15%</b> (1.36% por ítem)</div>
+                </div>
+              </div>
+            </div>`;
+        } else if (!shownEquip && it.area === 'Equipamiento / Indumentaria') {
+          shownEquip = true;
+          banner = `
+            <div id="twso-sec-equip" class="mt-6 flex items-center justify-between px-4 py-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-900">
+              <div class="flex items-center gap-2.5">
+                <span class="w-7 h-7 rounded-lg bg-amber-500 text-white text-xs font-extrabold flex items-center justify-center">2</span>
+                <div>
+                  <div class="text-xs font-extrabold uppercase tracking-wider">Equipamiento / Indumentaria (Ítems 12 al 34)</div>
+                  <div class="text-[11px] text-amber-800">Ponderación del bloque: <b>35%</b> (1.52% por ítem)</div>
+                </div>
+              </div>
+            </div>`;
+        } else if (!shownOper && it.area === 'Operación de Lavado') {
+          shownOper = true;
+          banner = `
+            <div id="twso-sec-oper" class="mt-6 flex items-center justify-between px-4 py-3 rounded-xl bg-purple-50 border border-purple-200 text-purple-900">
+              <div class="flex items-center gap-2.5">
+                <span class="w-7 h-7 rounded-lg bg-purple-600 text-white text-xs font-extrabold flex items-center justify-center">3</span>
+                <div>
+                  <div class="text-xs font-extrabold uppercase tracking-wider">Operación de Lavado (Ítems 35 al 39)</div>
+                  <div class="text-[11px] text-purple-700">Ponderación total del bloque: <b>50%</b> (Ítems 35–38: 25% · Calidad de Lavado Ítem 39: 25%)</div>
+                </div>
+              </div>
+            </div>`;
+        }
+
+        if (it.isQualityGroup) {
+          const m = calculateTwsoMetrics(t);
+          const qRowsHtml = t.qualityChecks.map((qc, qIdx) => `
+            <div class="p-3 rounded-xl border border-[#E2E8F0] bg-slate-50/70 flex flex-col md:flex-row md:items-center justify-between gap-2.5">
+              <div class="flex items-center gap-2 flex-1 min-w-0">
+                <span class="w-6 h-6 rounded-md bg-[#0F172A] text-white text-[10px] font-bold flex items-center justify-center shrink-0">${qc.id}</span>
+                <span class="text-xs font-semibold text-[#0F172A]">${escapeHtml(qc.label)}</span>
+              </div>
+              <div class="flex flex-wrap sm:flex-nowrap items-center gap-2">
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <button type="button" id="twso-q-${qIdx}-OK" onclick="setTwsoQualityResult(${qIdx},'OK')"
+                    class="px-3.5 py-1.5 rounded-lg border border-[#E2E8F0] bg-white hover:bg-emerald-50 text-xs font-extrabold text-emerald-700 transition ${qc.result==='OK'?'twso-ok-active':''}">
+                    <i class="fa-solid fa-check mr-1"></i>OK
+                  </button>
+                  <button type="button" id="twso-q-${qIdx}-NG" onclick="setTwsoQualityResult(${qIdx},'NG')"
+                    class="px-3.5 py-1.5 rounded-lg border border-[#E2E8F0] bg-white hover:bg-red-50 text-xs font-extrabold text-[#DC2626] transition ${qc.result==='NG'?'twso-ng-active':''}">
+                    <i class="fa-solid fa-xmark mr-1"></i>NG
+                  </button>
+                </div>
+                <input type="text" data-twso-qobs-idx="${qIdx}" value="${escapeHtml(qc.obs || '')}" oninput="setTwsoQualityObs(${qIdx}, this.value)"
+                  placeholder="Obs. opcional..."
+                  class="w-full sm:w-48 px-2.5 py-1.5 text-[11px] bg-white border border-[#E2E8F0] rounded-lg focus:border-[#DC2626] focus:outline-none" />
+              </div>
+            </div>`).join('');
+
+          return `
+            <div id="twso-sec-calidad" class="bg-white rounded-2xl border-2 border-emerald-200 p-4 sm:p-5 shadow-sm space-y-4">
+              <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-2">
+                <div class="space-y-1 flex-1">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="px-2 py-0.5 rounded-md bg-[#0F172A] text-white text-[11px] font-bold">No. 39</span>
+                    <span class="px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 text-[11px] font-extrabold">25.0% ponderación</span>
+                    <span class="px-2 py-0.5 rounded-md bg-amber-50 text-amber-800 border border-amber-200 text-[10px] font-bold">Prioritario (P)</span>
+                    <span id="twso-q-eval-badge">${renderTwsoSymbolBadge(m.item39Eval)}</span>
+                  </div>
+                  <p class="text-base font-extrabold text-[#0F172A] pt-1">${escapeHtml(it.item)} — Verificación de 13 Puntos (OK / NG)</p>
+                  <p class="text-[11px] text-slate-500">${escapeHtml(it.nota)} · <b>OK</b> = Cumple (1.92%) · <b>NG</b> = Not Good / No cumple (0%)</p>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                  <div class="px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-center">
+                    <div class="text-[10px] font-bold uppercase text-slate-400">Calidad OK</div>
+                    <div id="twso-q-summary" class="text-xs font-extrabold text-[#0F172A] tabular-nums">${m.okCount}/13 (${m.qualityRatioPct.toFixed(1)}%)</div>
+                  </div>
+                  <button type="button" onclick="triggerTwsoItemPhoto('No. 39')" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold flex items-center gap-1.5">
+                    <i class="fa-solid fa-camera text-[#DC2626]"></i> Foto
+                    <span id="twso-photo-badge-39" class="hidden ml-0.5 px-1.5 py-0.5 rounded-full bg-[#DC2626] text-white text-[10px] font-bold">0</span>
+                  </button>
+                </div>
+              </div>
+              <div class="space-y-2">${qRowsHtml}</div>
+              <input type="text" data-twso-obs-idx="${idx}" value="${escapeHtml(it.obs || '')}" oninput="setTwsoItemObs(${idx}, this.value)"
+                placeholder="Observación / Plan de acción general de Calidad de Lavado..."
+                class="w-full px-3 py-2 text-xs border border-[#E2E8F0] rounded-xl bg-slate-50 focus:bg-white focus:border-[#DC2626] focus:outline-none" />
+            </div>`;
+        }
+
+        const wPct = (it.weight * 100).toFixed(2);
+        const guideContent = [
+          it.criterio ? `<p><b>Criterio:</b><br>${escapeHtml(it.criterio).replace(/\n/g, '<br>')}</p>` : '',
+          it.nota ? `<p class="pt-1"><b>Nota:</b><br>${escapeHtml(it.nota).replace(/\n/g, '<br>')}</p>` : ''
+        ].filter(Boolean).join('');
+
+        return `${banner}
+          <div class="bg-white rounded-2xl border border-[#E2E8F0] p-4 sm:p-5 shadow-sm space-y-3">
+            <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-2">
+              <div class="space-y-1 flex-1">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="px-2 py-0.5 rounded-md bg-[#0F172A] text-white text-[11px] font-bold">No. ${it.no}</span>
+                  <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 text-[11px] font-semibold">${wPct}%</span>
+                  ${it.priority ? `<span class="px-2 py-0.5 rounded-md bg-amber-50 text-amber-800 border border-amber-200 text-[10px] font-bold">Prioritario (P)</span>` : ''}
+                </div>
+                <p class="text-sm font-semibold text-[#0F172A] pt-1">${escapeHtml(it.item)}</p>
+              </div>
+              <button type="button" onclick="triggerTwsoItemPhoto('No. ${it.no}')" class="self-start shrink-0 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold flex items-center gap-1.5">
+                <i class="fa-solid fa-camera text-[#DC2626]"></i> Foto
+                <span id="twso-photo-badge-${it.no}" class="hidden ml-0.5 px-1.5 py-0.5 rounded-full bg-[#DC2626] text-white text-[10px] font-bold">0</span>
+              </button>
+            </div>
+
+            ${guideContent ? `
+              <div>
+                <button type="button" onclick="document.getElementById('twso-guide-${idx}').classList.toggle('hidden')" class="text-[11px] font-semibold text-blue-600 hover:underline flex items-center gap-1">
+                  <i class="fa-solid fa-circle-info"></i> Ver criterio y nota de evaluación
+                </button>
+                <div id="twso-guide-${idx}" class="hidden mt-2 p-3 rounded-xl bg-blue-50/70 border border-blue-100 text-xs text-slate-700 space-y-1">
+                  ${guideContent}
+                </div>
+              </div>` : ''}
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1">
+              <button type="button" id="twso-btn-${idx}-O" onclick="setTwsoItemEval(${idx},'O')"
+                class="py-2.5 px-2 rounded-xl border border-[#E2E8F0] bg-white hover:bg-emerald-50 text-xs font-bold text-slate-700 transition flex items-center justify-center gap-1.5 ${it.eval==='O'?'twso-btn-O':''}">
+                <span class="inline-block w-3.5 h-3.5 rounded-full border-2 ${it.eval==='O'?'border-white bg-white/25':'border-emerald-600 bg-emerald-500'}"></span>
+                <span>Cumple (O)</span>
+              </button>
+              <button type="button" id="twso-btn-${idx}-tri" onclick="setTwsoItemEval(${idx},'Δ')"
+                class="py-2.5 px-2 rounded-xl border border-[#E2E8F0] bg-white hover:bg-amber-50 text-xs font-bold text-slate-700 transition flex items-center justify-center gap-1.5 ${it.eval==='Δ'?'twso-btn-tri':''}">
+                <span class="${it.eval==='Δ'?'text-white':'text-amber-500'} text-sm leading-none">▲</span>
+                <span>Parcial (Δ)</span>
+              </button>
+              <button type="button" id="twso-btn-${idx}-X" onclick="setTwsoItemEval(${idx},'X')"
+                class="py-2.5 px-2 rounded-xl border border-[#E2E8F0] bg-white hover:bg-red-50 text-xs font-bold text-slate-700 transition flex items-center justify-center gap-1.5 ${it.eval==='X'?'twso-btn-X':''}">
+                <i class="fa-solid fa-xmark text-sm ${it.eval==='X'?'text-white':'text-[#DC2626]'}"></i>
+                <span>No Cumple (X)</span>
+              </button>
+              <button type="button" id="twso-btn-${idx}-NA" onclick="setTwsoItemEval(${idx},'N/A')"
+                class="py-2.5 px-2 rounded-xl border border-[#E2E8F0] bg-white hover:bg-slate-100 text-xs font-bold text-slate-600 transition flex items-center justify-center gap-1.5 ${it.eval==='N/A'?'twso-btn-NA':''}">
+                <i class="fa-solid fa-minus"></i>
+                <span>N/A</span>
+              </button>
+            </div>
+
+            <input type="text" data-twso-obs-idx="${idx}" value="${escapeHtml(it.obs || '')}" oninput="setTwsoItemObs(${idx}, this.value)"
+              placeholder="Observación / Plan de acción..."
+              class="w-full px-3 py-2 text-xs border border-[#E2E8F0] rounded-xl bg-slate-50 focus:bg-white focus:border-[#DC2626] focus:outline-none" />
+          </div>`;
+      }).join('');
+      updateTwsoPhotoBadges();
+    }
+
+    window.setTwsoItemEval = function(idx, val) {
+      if (!canEditTwso() || !state.activeTwso?.items?.[idx]) return;
+      state.activeTwso.items[idx].eval = val;
+      const keyMap = { 'O': 'O', 'Δ': 'tri', 'X': 'X', 'N/A': 'NA' };
+      Object.entries(keyMap).forEach(([sym, suf]) => {
+        const b = document.getElementById(`twso-btn-${idx}-${suf}`);
+        if (!b) return;
+        b.classList.remove('twso-btn-O', 'twso-btn-tri', 'twso-btn-X', 'twso-btn-NA');
+        if (sym === val) b.classList.add(`twso-btn-${suf}`);
+      });
+      const oSpan = document.querySelector(`#twso-btn-${idx}-O span`);
+      if (oSpan) oSpan.className = `inline-block w-3.5 h-3.5 rounded-full border-2 ${val==='O'?'border-white bg-white/25':'border-emerald-600 bg-emerald-500'}`;
+      const tSpan = document.querySelector(`#twso-btn-${idx}-tri span`);
+      if (tSpan) tSpan.className = `${val==='Δ'?'text-white':'text-amber-500'} text-sm leading-none`;
+      const xIcon = document.querySelector(`#twso-btn-${idx}-X i`);
+      if (xIcon) xIcon.className = `fa-solid fa-xmark text-sm ${val==='X'?'text-white':'text-[#DC2626]'}`;
+      updateTwsoLiveMetrics();
+    };
+
+    window.setTwsoItemObs = function(idx, val) {
+      if (state.activeTwso?.items?.[idx]) state.activeTwso.items[idx].obs = val;
+    };
+
+    window.setTwsoQualityResult = function(qIdx, val) {
+      if (!canEditTwso() || !state.activeTwso?.qualityChecks?.[qIdx]) return;
+      state.activeTwso.qualityChecks[qIdx].result = val;
+      ['OK', 'NG'].forEach(v => {
+        const b = document.getElementById(`twso-q-${qIdx}-${v}`);
+        if (!b) return;
+        b.classList.remove('twso-ok-active', 'twso-ng-active');
+        if (v === val) b.classList.add(v === 'OK' ? 'twso-ok-active' : 'twso-ng-active');
+      });
+      const okCnt = state.activeTwso.qualityChecks.filter(q => q.result === 'OK').length;
+      const pctQ = (okCnt / 13) * 100;
+      const item39 = state.activeTwso.items.find(i => i.isQualityGroup);
+      if (item39) item39.eval = pctQ >= 90 ? 'O' : pctQ >= 80 ? 'Δ' : 'X';
+      updateTwsoLiveMetrics();
+    };
+
+    window.setTwsoQualityObs = function(qIdx, val) {
+      if (state.activeTwso?.qualityChecks?.[qIdx]) state.activeTwso.qualityChecks[qIdx].obs = val;
+    };
+
+    function updateTwsoLiveMetrics() {
+      const t = state.activeTwso;
+      if (!t) return;
+      const m = calculateTwsoMetrics(t);
+      document.getElementById('twso-live-progress').textContent = `${m.answered}/${m.totalItems}`;
+      document.getElementById('twso-live-o').textContent = m.countO;
+      document.getElementById('twso-live-tri').textContent = m.countTri;
+      document.getElementById('twso-live-x').textContent = m.countX;
+      document.getElementById('twso-live-puesto').textContent = `${m.puestoPct.toFixed(1)}%`;
+      document.getElementById('twso-live-equip').textContent = `${m.equipPct.toFixed(1)}%`;
+      document.getElementById('twso-live-oper').textContent = `${m.operPct.toFixed(1)}%`;
+      document.getElementById('twso-live-calidad').textContent = `${m.calidadPct.toFixed(1)}%`;
+
+      const box = document.getElementById('twso-live-total-box');
+      const info = getScoreInfo(m.totalPct);
+      box.textContent = `${m.totalPct.toFixed(1)}%`;
+      box.className = `px-3.5 py-1.5 rounded-xl font-extrabold text-base min-w-[84px] text-center border tabular-nums ${info.badge}`;
+
+      const qSum = document.getElementById('twso-q-summary');
+      if (qSum) qSum.textContent = `${m.okCount}/13 (${m.qualityRatioPct.toFixed(1)}%)`;
+      const qBadge = document.getElementById('twso-q-eval-badge');
+      if (qBadge) qBadge.innerHTML = renderTwsoSymbolBadge(m.item39Eval);
+    }
+
+    // ==================== FOTOS TWSO ====================
+    window.triggerTwsoItemPhoto = function(tag) {
+      state.pendingTwsoPhotoTag = tag;
+      document.getElementById('twso-item-photo-input').click();
+    };
+    window.handleTwsoItemPhotoUpload = function(e) {
+      handleTwsoPhotoUpload(e, state.pendingTwsoPhotoTag || 'General');
+    };
+    window.handleTwsoPhotoUpload = async function(e, tag = 'General') {
+      if (!canEditTwso() || !state.activeTwso) return;
+      const files = Array.from(e.target.files || []);
+      for (const file of files) {
+        try {
+          const dataUrl = await compressImage(file, 800, 0.72);
+          state.activeTwso.photos.push({ id: 'tph_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6), dataUrl, tag, caption: '' });
+        } catch { showToast('Error al procesar imagen', 'error'); }
+      }
+      e.target.value = '';
+      renderTwsoPhotosGallery();
+      if (files.length) showToast(`${files.length} foto(s) agregada(s) a ${tag}`, 'success');
+    };
+
+    window.renderTwsoPhotosGallery = function() {
+      const photos = state.activeTwso?.photos || [];
+      document.getElementById('twso-photos-empty-msg').classList.toggle('hidden', photos.length > 0);
+      const opts = ['General', ...TWSO_ITEMS.map(it => `No. ${it.no}`)];
+      document.getElementById('twso-photos-gallery').innerHTML = photos.map((ph, idx) => `
+        <div class="border border-[#E2E8F0] rounded-xl overflow-hidden bg-slate-50 flex flex-col">
+          <div class="relative h-40 bg-slate-200 cursor-pointer" onclick="openLightbox('${ph.id}', null, 'twso')">
+            <img src="${ph.dataUrl}" class="w-full h-full object-cover" />
+            <button type="button" onclick="event.stopPropagation(); state.activeTwso.photos.splice(${idx},1); renderTwsoPhotosGallery();"
+              class="absolute top-2 right-2 w-7 h-7 rounded-full bg-[#DC2626] text-white text-xs flex items-center justify-center shadow">
+              <i class="fa-solid fa-trash"></i>
+            </button>
+          </div>
+          <div class="p-2.5 space-y-2">
+            <select onchange="state.activeTwso.photos[${idx}].tag=this.value; updateTwsoPhotoBadges();" class="w-full px-2 py-1 text-[11px] font-semibold bg-white border rounded-lg">
+              ${opts.map(o => `<option value="${o}" ${ph.tag === o ? 'selected' : ''}>${o}</option>`).join('')}
+            </select>
+            <input type="text" value="${escapeHtml(ph.caption || '')}" oninput="state.activeTwso.photos[${idx}].caption=this.value" placeholder="Epígrafe..."
+              class="w-full px-2 py-1 text-[11px] bg-white border rounded-lg" />
+          </div>
+        </div>`).join('');
+      updateTwsoPhotoBadges();
+    };
+
+    function updateTwsoPhotoBadges() {
+      const photos = state.activeTwso?.photos || [];
+      TWSO_ITEMS.forEach(it => {
+        const badge = document.getElementById(`twso-photo-badge-${it.no}`);
+        if (!badge) return;
+        const cnt = photos.filter(ph => String(ph.tag || '').trim().toUpperCase() === `NO. ${it.no}`).length;
+        badge.textContent = cnt;
+        badge.classList.toggle('hidden', cnt === 0);
+      });
+    }
+
+    // ==================== GUARDAR Y ELIMINAR AUDITORÍA TWSO ====================
+    window.saveCurrentTwsoAudit = async function() {
+      if (!canEditTwso()) return showToast('Solo usuarios con "Calidad" en su cargo pueden guardar auditorías TWSO.', 'error');
+      const t = state.activeTwso;
+      if (!t) return;
+      syncTwsoDomInputs();
+
+      t.branch = document.getElementById('twso-branch').value;
+      t.dealerCode = document.getElementById('twso-dealer-code').value.trim() || TWSO_BRANCH_CODES[t.branch] || '';
+      t.date = document.getElementById('twso-date').value;
+      t.auditor = document.getElementById('twso-auditor').value.trim();
+
+      if (!t.branch || !t.date || !t.auditor) return showToast('Completá Sucursal, Fecha y Auditor', 'error');
+      const m = calculateTwsoMetrics(t);
+      if (m.answered === 0) return showToast('Evaluá al menos un punto antes de guardar', 'error');
+
+      t.metrics = m;
+      t.updatedAt = getTodayISO();
+
+      const btn = document.getElementById('btn-save-twso');
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Guardando TWSO...';
+
+      const idx = state.twsoAudits.findIndex(x => x.id === t.id);
+      const savedCopy = JSON.parse(JSON.stringify(t));
+      if (idx !== -1) state.twsoAudits[idx] = savedCopy;
+      else state.twsoAudits.unshift(savedCopy);
+
+      safeLSSet(LS_KEYS.TWSO, state.twsoAudits);
+      await fbSaveDoc('twso_records', savedCopy.id, savedCopy);
+
+      if (state.sheetsCfg.scriptUrl) {
+        try {
+          const payloadTwso = { ...savedCopy, photos: [] };
+          const res = await postToAppsScript({
+            action: 'saveTwsoAudit',
+            userEmail: state.currentUser?.email || '',
+            userPasswordHash: state.authHash || '',
+            twso: payloadTwso
+          });
+          if (res.ok) showToast(`Auditoría TWSO guardada y sincronizada en Sheets (${m.totalPct.toFixed(1)}%)`, 'success');
+          else showToast('Guardado local; Sheets respondió: ' + (res.error || 'Actualizá Code.gs v8'), 'warning');
+        } catch {
+          showToast('Auditoría TWSO guardada localmente (error al conectar con Sheets)', 'warning');
+        }
+      } else {
+        showToast(`Auditoría TWSO guardada (${m.totalPct.toFixed(1)}%)`, 'success');
+      }
+
+      btn.disabled = false;
+      btn.innerHTML = '<i class="fa-solid fa-floppy-disk"></i> Guardar Auditoría TWSO';
+      state.activeTwso = null;
+      document.getElementById('twso-editor-view').classList.add('hidden');
+      document.getElementById('twso-list-view').classList.remove('hidden');
+      populateTwsoFilterOptions();
+      renderTwsoList();
+      openTwsoDetailModal(savedCopy.id);
+    };
+
+    window.deleteTwsoAudit = async function(twsoId) {
+      if (!canEditTwso()) return showToast('Solo usuarios con "Calidad" en su cargo pueden eliminar auditorías TWSO.', 'error');
+      const t = state.twsoAudits.find(x => x.id === twsoId);
+      if (!t) return;
+      if (!confirm(`¿Eliminar la auditoría TWSO de ${t.branch} (${formatDateDDMMYYYY(t.date)})?`)) return;
+
+      state.twsoAudits = state.twsoAudits.filter(x => x.id !== twsoId);
+      safeLSSet(LS_KEYS.TWSO, state.twsoAudits);
+      await fbDeleteDoc('twso_records', twsoId);
+
+      if (state.sheetsCfg.scriptUrl) {
+        try {
+          await postToAppsScript({
+            action: 'deleteTwsoAudit',
+            userEmail: state.currentUser?.email || '',
+            userPasswordHash: state.authHash || '',
+            twsoId
+          });
+        } catch {}
+      }
+      populateTwsoFilterOptions();
+      renderTwsoList();
+      showToast('Auditoría TWSO eliminada', 'info');
+    };
+
+    // ==================== DETALLE TWSO (SOLO LECTURA PARA TODOS) ====================
+    window.openTwsoDetailModal = function(twsoId) {
+      const t = state.twsoAudits.find(x => x.id === twsoId);
+      if (!t) return;
+      const m = calculateTwsoMetrics(t);
+      const editable = canEditTwso();
+      const info = getScoreInfo(m.totalPct);
+
+      document.getElementById('twso-detail-title').textContent = `Auditoría TWSO — ${t.branch}${t.dealerCode ? ' (' + t.dealerCode + ')' : ''} — ${m.totalPct.toFixed(1)}%`;
+      document.getElementById('twso-detail-subtitle').textContent = `Fecha: ${formatDateDDMMYYYY(t.date)} · Auditor: ${t.auditor || '—'} · ${info.label}`;
+
+      const itemsRows = normalizeTwsoItems(t.items).filter(i => !i.isQualityGroup).map(it => {
+        const pts = (getTwsoEvalMultiplier(it.eval) * it.weight * 100).toFixed(2);
+        return `
+          <tr class="border-t border-slate-100">
+            <td class="px-2.5 py-2 text-center font-bold text-slate-600">${it.no}</td>
+            <td class="px-2.5 py-2 text-[10px] font-semibold text-slate-500 whitespace-nowrap">${escapeHtml(it.area)}</td>
+            <td class="px-2.5 py-2 font-medium text-[#0F172A]">${escapeHtml(it.item)}</td>
+            <td class="px-2 py-2 text-center">${renderTwsoSymbolBadge(it.eval)}</td>
+            <td class="px-2 py-2 text-center font-bold tabular-nums">${pts}%</td>
+            <td class="px-2.5 py-2 text-slate-600">${it.obs ? escapeHtml(it.obs) : '<span class="text-slate-300">—</span>'}</td>
+          </tr>`;
+      }).join('');
+
+      const qRows = normalizeTwsoQualityChecks(t.qualityChecks).map(qc => {
+        const qBadge = qc.result === 'OK'
+          ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-100 text-emerald-700 border border-emerald-300">OK</span>'
+          : qc.result === 'NG'
+            ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-red-100 text-[#DC2626] border border-red-300">NG</span>'
+            : '<span class="text-slate-400">—</span>';
+        const pts = qc.result === 'OK' ? (0.25 / 13 * 100).toFixed(2) : '0.00';
+        return `
+          <tr class="border-t border-slate-100">
+            <td class="px-2.5 py-1.5 text-center font-bold text-slate-500">${qc.id}</td>
+            <td class="px-2.5 py-1.5 font-medium text-[#0F172A]">${escapeHtml(qc.label)}</td>
+            <td class="px-2.5 py-1.5 text-center">${qBadge}</td>
+            <td class="px-2.5 py-1.5 text-center font-bold tabular-nums">${pts}%</td>
+            <td class="px-2.5 py-1.5 text-slate-600">${qc.obs ? escapeHtml(qc.obs) : '<span class="text-slate-300">—</span>'}</td>
+          </tr>`;
+      }).join('');
+
+      const photosHtml = (t.photos && t.photos.length)
+        ? `<div><h4 class="font-bold text-sm mb-2">Evidencia Fotográfica (${t.photos.length})</h4><div class="grid grid-cols-2 sm:grid-cols-3 gap-3">${t.photos.map(ph => `<div class="border rounded-xl overflow-hidden cursor-pointer" onclick="openLightbox('${ph.id}','${escapeHtml(t.id)}','twso')"><img src="${ph.dataUrl}" class="h-28 w-full object-cover"/><div class="p-1.5 text-[11px] truncate"><b>${escapeHtml(ph.tag)}</b> ${escapeHtml(ph.caption||'')}</div></div>`).join('')}</div></div>`
+        : '';
+
+      document.getElementById('twso-detail-body').innerHTML = `
+        <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5 bg-slate-50 p-3.5 rounded-xl border border-[#E2E8F0]">
+          <div><span class="text-[10px] uppercase font-bold text-slate-400 block">Resultado Final</span><b class="text-lg tabular-nums" style="color:${info.hex}">${m.totalPct.toFixed(1)}%</b></div>
+          <div><span class="text-[10px] uppercase font-bold text-blue-600 block">Puesto (15%)</span><b class="text-sm text-[#0F172A] tabular-nums">${m.puestoPct.toFixed(1)}%</b></div>
+          <div><span class="text-[10px] uppercase font-bold text-amber-600 block">Equip. (35%)</span><b class="text-sm text-[#0F172A] tabular-nums">${m.equipPct.toFixed(1)}%</b></div>
+          <div><span class="text-[10px] uppercase font-bold text-purple-600 block">Operación (25%)</span><b class="text-sm text-[#0F172A] tabular-nums">${m.operPct.toFixed(1)}%</b></div>
+          <div><span class="text-[10px] uppercase font-bold text-emerald-600 block">Calidad (25%)</span><b class="text-sm text-[#0F172A] tabular-nums">${m.calidadPct.toFixed(1)}% (${m.okCount}/13 OK)</b></div>
+        </div>
+        ${t.generalObs ? `<div class="p-3 bg-amber-50 border border-amber-200 rounded-xl"><b>Obs. General:</b> ${escapeHtml(t.generalObs)}</div>` : ''}
+        <div class="rounded-xl border border-[#E2E8F0] overflow-hidden">
+          <div class="bg-[#0F172A] text-white px-3.5 py-2 font-bold text-[11px]">Evaluación Ítems 1 al 38 (O = Cumple · Δ = Parcial · X = No Cumple)</div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-[11px]">
+              <thead><tr class="bg-slate-50 border-b text-[10px] font-bold uppercase text-slate-500">
+                <th class="px-2.5 py-2 text-center">No.</th><th class="px-2.5 py-2">Área</th><th class="px-2.5 py-2">Ítem</th>
+                <th class="px-2 py-2 text-center">Eval</th><th class="px-2 py-2 text-center">Puntaje</th><th class="px-2.5 py-2">Observación / Plan de acción</th>
+              </tr></thead>
+              <tbody>${itemsRows}</tbody>
+            </table>
+          </div>
+        </div>
+        <div class="rounded-xl border border-emerald-200 overflow-hidden">
+          <div class="bg-emerald-700 text-white px-3.5 py-2 font-bold text-[11px] flex items-center justify-between">
+            <span>Ítem 39 — Calidad de Lavado (13 Puntos: OK / NG)</span>
+            <span>${m.okCount} OK · ${m.ngCount} NG (${m.calidadPct.toFixed(1)}% / 25%)</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-[11px]">
+              <thead><tr class="bg-emerald-50/70 border-b text-[10px] font-bold uppercase text-emerald-900">
+                <th class="px-2.5 py-2 text-center">#</th><th class="px-2.5 py-2">Punto de Control</th>
+                <th class="px-2.5 py-2 text-center">OK / NG</th><th class="px-2.5 py-2 text-center">Puntaje</th><th class="px-2.5 py-2">Observación</th>
+              </tr></thead>
+              <tbody>${qRows}</tbody>
+            </table>
+          </div>
+        </div>
+        ${photosHtml}`;
+
+      document.getElementById('twso-detail-footer').innerHTML = `
+        ${editable ? `<button onclick="editTwsoAudit('${escapeHtml(t.id)}')" class="px-3.5 py-2 bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs rounded-xl"><i class="fa-solid fa-pen mr-1"></i>Editar</button>` : ''}
+        <button onclick="exportTwsoPDF('${escapeHtml(t.id)}')" class="px-3.5 py-2 bg-[#DC2626] hover:bg-[#B91C1C] text-white font-bold text-xs rounded-xl"><i class="fa-solid fa-file-pdf mr-1"></i>Descargar Informe PDF</button>
+        <button onclick="exportTwsoExcel('${escapeHtml(t.id)}')" class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl"><i class="fa-solid fa-file-excel mr-1"></i>Descargar Excel</button>
+        ${editable ? `<button onclick="closeModal('modal-twso-detail'); openTwsoMailModal('${escapeHtml(t.id)}')" class="px-3.5 py-2 bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs rounded-xl"><i class="fa-solid fa-paper-plane mr-1"></i>Enviar por Mail</button>` : ''}
+        <button onclick="closeModal('modal-twso-detail')" class="px-3.5 py-2 bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold text-xs rounded-xl">Cerrar</button>`;
+
+      document.getElementById('modal-twso-detail').classList.remove('hidden');
+    };
+
+    // ==================== REPORTES TWSO: PDF, EXCEL Y MAIL ====================
+    function getTwsoPdfFileName(t) {
+      return `TWSO_${slugFilePart(t.dealerCode || t.branch)}_${t.date || getTodayISO()}.pdf`;
+    }
+
+    function buildTwsoPDF(t) {
+      const m = calculateTwsoMetrics(t);
+      const { jsPDF } = window.jspdf;
+      const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+
+      pdf.setFillColor(15, 23, 42);
+      pdf.rect(0, 0, 210, 27, 'F');
+      pdf.setFillColor(200, 30, 30);
+      pdf.rect(0, 27, 210, 2.5, 'F');
+
+      pdf.setTextColor(255, 255, 255);
+      pdf.setFont('helvetica', 'bold');
+      pdf.setFontSize(15.5);
+      pdf.text('Autolux - Reporte de Auditoría TWSO (Programa de Lavado)', 14, 12.5);
+      pdf.setTextColor(203, 213, 225);
+      pdf.setFont('helvetica', 'normal');
+      pdf.setFontSize(9.2);
+      pdf.text(`${t.branch || 'Autolux'}${t.dealerCode ? ' (' + t.dealerCode + ')' : ''}  |  Evaluación TWSO 2026`, 14, 20.5);
+
+      pdf.setFontSize(9.2);
+      pdf.setTextColor(15, 23, 42);
+      pdf.setFont('helvetica', 'bold'); pdf.text('Sucursal:', 14, 36.5);
+      pdf.setFont('helvetica', 'normal'); pdf.text(`${t.branch || '—'}${t.dealerCode ? ' (' + t.dealerCode + ')' : ''}`, 34, 36.5);
+      pdf.setFont('helvetica', 'bold'); pdf.text('Fecha:', 120, 36.5);
+      pdf.setFont('helvetica', 'normal'); pdf.text(formatDateDDMMYYYY(t.date), 136, 36.5);
+
+      pdf.setFont('helvetica', 'bold'); pdf.text('Auditor:', 14, 42.5);
+      pdf.setFont('helvetica', 'normal'); pdf.text(String(t.auditor || '—'), 34, 42.5);
+      pdf.setFont('helvetica', 'bold'); pdf.text('Escala:', 120, 42.5);
+      pdf.setFont('helvetica', 'normal'); pdf.setFontSize(8.2); pdf.text('O=Cumple | Parcial=50% | X=No cumple | OK/NG', 136, 42.5);
+
+      const cardY = 48;
+      pdf.setFillColor(248, 250, 252);
+      pdf.setDrawColor(203, 213, 225);
+      pdf.setLineWidth(0.35);
+      pdf.roundedRect(14, cardY, 182, 24, 3, 3, 'FD');
+
+      pdf.setTextColor(71, 85, 105); pdf.setFont('helvetica', 'bold'); pdf.setFontSize(8);
+      pdf.text('RESULTADO TOTAL TWSO', 20, cardY + 7);
+      const stInfo = getScoreInfo(m.totalPct);
+      const stRgb = m.totalPct >= 90 ? [5, 150, 105] : m.totalPct >= 75 ? [217, 119, 6] : [220, 38, 38];
+      pdf.setTextColor(...stRgb); pdf.setFontSize(17);
+      pdf.text(`${m.totalPct.toFixed(1)}%  (${stInfo.label})`, 20, cardY + 17);
+
+      pdf.setFontSize(8.2);
+      pdf.setTextColor(15, 23, 42); pdf.text(`Puesto de Lavado (15%): ${m.puestoPct.toFixed(1)}%`, 96, cardY + 7.5);
+      pdf.text(`Equipamiento / Indum. (35%): ${m.equipPct.toFixed(1)}%`, 96, cardY + 13.5);
+      pdf.text(`Operación (25%): ${m.operPct.toFixed(1)}%`, 96, cardY + 19.5);
+
+      pdf.setTextColor(5, 150, 105); pdf.text(`Calidad Lavado (25%): ${m.calidadPct.toFixed(1)}% (${m.okCount}/13 OK)`, 146, cardY + 7.5);
+      pdf.setTextColor(15, 23, 42); pdf.text(`Cumple (O): ${m.countO}  |  Parcial: ${m.countTri}`, 146, cardY + 13.5);
+      pdf.setTextColor(220, 38, 38); pdf.text(`No Cumple (X): ${m.countX}  |  NG: ${m.ngCount}`, 146, cardY + 19.5);
+
+      let curY = cardY + 29;
+      if (t.generalObs && t.generalObs.trim()) {
+        pdf.setTextColor(15, 23, 42); pdf.setFont('helvetica', 'bold'); pdf.setFontSize(8.5);
+        pdf.text('Observación General:', 14, curY);
+        pdf.setFont('helvetica', 'normal'); pdf.setTextColor(30, 41, 59);
+        const lines = pdf.splitTextToSize(t.generalObs.trim(), 182);
+        pdf.text(lines, 14, curY + 4.2);
+        curY += 4.2 + lines.length * 3.8 + 3;
+      }
+
+      const itemsBody = normalizeTwsoItems(t.items).filter(i => !i.isQualityGroup).map(it => {
+        const evTxt = it.eval === 'O' ? 'O (Cumple)' : it.eval === 'Δ' ? 'Parcial' : it.eval === 'X' ? 'X (No)' : (it.eval || '—');
+        const pts = `${(getTwsoEvalMultiplier(it.eval) * it.weight * 100).toFixed(2)}%`;
+        return [String(it.no), it.area, it.item, evTxt, pts, it.obs || '—'];
+      });
+
+      pdf.autoTable({
+        startY: curY,
+        head: [['No.', 'Área', 'Ítem Evaluado', 'Eval', 'Ptje', 'Observación / Plan de acción']],
+        body: itemsBody,
+        theme: 'grid',
+        showHead: 'everyPage',
+        margin: { left: 14, right: 14, top: 14, bottom: 14 },
+        styles: { font: 'helvetica', fontSize: 7.4, cellPadding: 2, overflow: 'linebreak', valign: 'middle', lineColor: [203, 213, 225], lineWidth: 0.2 },
+        headStyles: { fillColor: [15, 23, 42], textColor: [255, 255, 255], fontStyle: 'bold', fontSize: 7.6 },
+        columnStyles: {
+          0: { cellWidth: 9, halign: 'center', fontStyle: 'bold' },
+          1: { cellWidth: 27 },
+          2: { cellWidth: 62 },
+          3: { cellWidth: 20, halign: 'center', fontStyle: 'bold' },
+          4: { cellWidth: 14, halign: 'center', fontStyle: 'bold' },
+          5: { cellWidth: 50 }
+        },
+        didParseCell: function(data) {
+          if (data.section === 'body' && data.column.index === 3) {
+            const raw = String(data.cell.raw);
+            if (raw.startsWith('O')) { data.cell.styles.fillColor = [209, 250, 229]; data.cell.styles.textColor = [4, 120, 87]; }
+            else if (raw.startsWith('Parcial')) { data.cell.styles.fillColor = [254, 243, 199]; data.cell.styles.textColor = [180, 83, 9]; }
+            else if (raw.startsWith('X')) { data.cell.styles.fillColor = [254, 226, 226]; data.cell.styles.textColor = [185, 28, 28]; }
+            else if (raw === 'N/A') { data.cell.styles.fillColor = [226, 232, 240]; data.cell.styles.textColor = [71, 85, 105]; }
+          }
+        }
+      });
+
+      let yQ = pdf.lastAutoTable.finalY + 7;
+      if (yQ > 255) { pdf.addPage(); yQ = 16; }
+      pdf.setTextColor(15, 23, 42); pdf.setFont('helvetica', 'bold'); pdf.setFontSize(9.5);
+      pdf.text(`Ítem 39 — Calidad de Lavado (25%): ${m.okCount}/13 OK (${m.calidadPct.toFixed(1)}% obtenido)`, 14, yQ);
+
+      const qBody = normalizeTwsoQualityChecks(t.qualityChecks).map(qc => [
+        String(qc.id),
+        qc.label,
+        qc.result || '—',
+        qc.result === 'OK' ? `${(0.25 / 13 * 100).toFixed(2)}%` : '0.00%',
+        qc.obs || '—'
+      ]);
+
+      pdf.autoTable({
+        startY: yQ + 2.5,
+        head: [['#', 'Punto de Control de Calidad de Lavado', 'OK / NG', 'Puntaje', 'Observación']],
+        body: qBody,
+        theme: 'grid',
+        margin: { left: 14, right: 14, top: 14, bottom: 14 },
+        styles: { font: 'helvetica', fontSize: 7.8, cellPadding: 2.1, valign: 'middle', lineColor: [203, 213, 225], lineWidth: 0.2 },
+        headStyles: { fillColor: [5, 150, 105], textColor: [255, 255, 255], fontStyle: 'bold' },
+        columnStyles: {
+          0: { cellWidth: 10, halign: 'center', fontStyle: 'bold' },
+          1: { cellWidth: 82 },
+          2: { cellWidth: 20, halign: 'center', fontStyle: 'bold' },
+          3: { cellWidth: 18, halign: 'center', fontStyle: 'bold' },
+          4: { cellWidth: 52 }
+        },
+        didParseCell: function(data) {
+          if (data.section === 'body' && data.column.index === 2) {
+            const raw = String(data.cell.raw).trim();
+            if (raw === 'OK') { data.cell.styles.fillColor = [209, 250, 229]; data.cell.styles.textColor = [4, 120, 87]; }
+            else if (raw === 'NG') { data.cell.styles.fillColor = [254, 226, 226]; data.cell.styles.textColor = [185, 28, 28]; }
+          }
+        }
+      });
+
+      const photos = t.photos || [];
+      if (photos.length > 0) {
+        const drawPhotoHeader = () => {
+          pdf.addPage();
+          pdf.setFillColor(15, 23, 42);
+          pdf.rect(0, 0, 210, 16, 'F');
+          pdf.setTextColor(255, 255, 255);
+          pdf.setFont('helvetica', 'bold');
+          pdf.setFontSize(12);
+          pdf.text('Anexo: Evidencia Fotográfica TWSO', 14, 10.5);
+        };
+        drawPhotoHeader();
+        let py = 24;
+        const cardH = 74;
+        photos.forEach(ph => {
+          if (py + cardH > 284) { drawPhotoHeader(); py = 24; }
+          pdf.setFillColor(248, 250, 252);
+          pdf.setDrawColor(203, 213, 225);
+          pdf.roundedRect(14, py, 182, cardH, 3, 3, 'FD');
+          pdf.setTextColor(15, 23, 42); pdf.setFont('helvetica', 'bold'); pdf.setFontSize(9.5);
+          pdf.text(`Evidencia TWSO — ${ph.tag || 'General'}`, 19, py + 10);
+          pdf.setTextColor(51, 65, 85); pdf.setFont('helvetica', 'normal'); pdf.setFontSize(8.5);
+          const capLines = pdf.splitTextToSize(ph.caption || 'Sin descripción registrada.', 100).slice(0, 5);
+          pdf.text(capLines, 19, py + 17);
+          const imgX = 125, imgY = py + 5, maxW = 66, maxH = cardH - 10;
+          try {
+            const fmt = ph.dataUrl.startsWith('data:image/png') ? 'PNG' : 'JPEG';
+            const props = pdf.getImageProperties(ph.dataUrl);
+            const ratio = Math.min(maxW / props.width, maxH / props.height);
+            const dw = props.width * ratio, dh = props.height * ratio;
+            pdf.addImage(ph.dataUrl, fmt, imgX + (maxW - dw) / 2, imgY + (maxH - dh) / 2, dw, dh);
+          } catch {}
+          py += cardH + 8;
+        });
+      }
+      return pdf;
+    }
+
+    window.exportTwsoPDF = function(twsoId) {
+      const t = state.twsoAudits.find(x => x.id === twsoId);
+      if (!t) return;
+      buildTwsoPDF(t).save(getTwsoPdfFileName(t));
+      showToast('Informe TWSO PDF descargado', 'success');
+    };
+
+    window.exportTwsoExcel = function(twsoId) {
+      const t = state.twsoAudits.find(x => x.id === twsoId);
+      if (!t) return;
+      const m = calculateTwsoMetrics(t);
+      const rows = [
+        ['', '', '', '', '', '', 'Evaluación de Auditoría - programa TWSO'],
+        ['', '', '', 'Resultado', `${m.totalPct.toFixed(1)}%`, '', 'Fecha', formatDateDDMMYYYY(t.date)],
+        ['', '', '', 'Auditor', t.auditor || '', '', 'Concesionario:', `${t.branch}${t.dealerCode ? ' (' + t.dealerCode + ')' : ''}`],
+        ['Área', 'No.', 'Ítem', 'Ponderación', 'Eval', 'Criterio', 'Nota', 'Observación / Plan de acción', 'OK / NG', 'Puntaje']
+      ];
+
+      normalizeTwsoItems(t.items).filter(i => !i.isQualityGroup).forEach(it => {
+        const pts = Number((getTwsoEvalMultiplier(it.eval) * it.weight).toFixed(6));
+        rows.push([it.area, it.no, it.item, `${(it.weight * 100).toFixed(2)}%`, it.eval || '', it.criterio, it.nota, it.obs || '', '', `${(pts * 100).toFixed(2)}%`]);
+      });
+
+      const it39 = TWSO_ITEMS.find(i => i.isQualityGroup);
+      normalizeTwsoQualityChecks(t.qualityChecks).forEach((qc, i) => {
+        const pts = qc.result === 'OK' ? (0.25 / 13 * 100).toFixed(2) + '%' : '0.00%';
+        rows.push([
+          i === 0 ? 'Operación de Lavado' : '',
+          i === 0 ? 39 : '',
+          i === 0 ? it39.item : '',
+          i === 0 ? '25.00%' : '',
+          i === 0 ? (m.item39Eval || '') : '',
+          i === 0 ? it39.criterio : '',
+          i === 0 ? it39.nota : '',
+          qc.label + (qc.obs ? ` — ${qc.obs}` : ''),
+          qc.result || '',
+          pts
+        ]);
+      });
+
+      const wb = XLSX.utils.book_new();
+      const ws = XLSX.utils.aoa_to_sheet(rows);
+      ws['!cols'] = [
+        { wch: 24 }, { wch: 6 }, { wch: 46 }, { wch: 12 }, { wch: 8 },
+        { wch: 36 }, { wch: 36 }, { wch: 44 }, { wch: 10 }, { wch: 11 }
+      ];
+      XLSX.utils.book_append_sheet(wb, ws, 'Evaluacion TWSO 2026');
+      XLSX.writeFile(wb, `TWSO_${slugFilePart(t.dealerCode || t.branch)}_${t.date || getTodayISO()}.xlsx`);
+      showToast('Archivo Excel TWSO descargado', 'success');
+    };
+
+    window.openTwsoMailModal = function(twsoId) {
+      if (!canEditTwso()) return showToast('Solo usuarios con "Calidad" en su cargo pueden enviar reportes TWSO.', 'error');
+      const t = state.twsoAudits.find(x => x.id === twsoId);
+      if (!t) return;
+      const m = calculateTwsoMetrics(t);
+      const resp = getRespFor(t.branch, 'Lavadero');
+
+      state.mailContext = { type: 'twso', twsoId };
+      state.mailAuditId = null;
+
+      document.getElementById('mail-modal-title').innerHTML = `<i class="fa-solid fa-paper-plane text-[#DC2626]"></i> Enviar Reporte TWSO por Mail`;
+      document.getElementById('mail-modal-subtitle').textContent = `TWSO · ${t.branch}${t.dealerCode ? ' (' + t.dealerCode + ')' : ''} · ${formatDateDDMMYYYY(t.date)} (PDF adjunto)`;
+
+      document.getElementById('mail-to').value = resp.email || '';
+      document.getElementById('mail-cc').value = resp.cc || '';
+      document.getElementById('mail-subject').value = `Auditoría TWSO Lavadero - ${t.branch}${t.dealerCode ? ' (' + t.dealerCode + ')' : ''} - ${formatDateDDMMYYYY(t.date)} (${m.totalPct.toFixed(1)}%)`;
+
+      const ngItems = normalizeTwsoQualityChecks(t.qualityChecks).filter(q => q.result === 'NG').map(q => `- ${q.label}${q.obs ? ': ' + q.obs : ''}`);
+      const desvItems = normalizeTwsoItems(t.items).filter(i => !i.isQualityGroup && (i.eval === 'X' || i.eval === 'Δ'))
+        .map(i => `- No. ${i.no} [${i.eval === 'X' ? 'No Cumple' : 'Parcial'}]: ${i.item}${i.obs ? ' — ' + i.obs : ''}`);
+
+      document.getElementById('mail-body').value = [
+        `Estimado/a,`, ``,
+        `Se adjunta el informe de Auditoría TWSO (Programa de Lavado):`,
+        `• Sucursal: ${t.branch}${t.dealerCode ? ' (' + t.dealerCode + ')' : ''} | Fecha: ${formatDateDDMMYYYY(t.date)} | Auditor: ${t.auditor}`,
+        `• Resultado Final TWSO: ${m.totalPct.toFixed(1)}% (${getScoreInfo(m.totalPct).label})`,
+        `  - Puesto de Lavado (15%): ${m.puestoPct.toFixed(1)}%`,
+        `  - Equipamiento / Indumentaria (35%): ${m.equipPct.toFixed(1)}%`,
+        `  - Operación de Lavado (25%): ${m.operPct.toFixed(1)}%`,
+        `  - Calidad de Lavado (25%): ${m.calidadPct.toFixed(1)}% (${m.okCount}/13 OK · ${m.ngCount} NG)`, ``,
+        desvItems.length ? `PUNTOS CON DESVÍO O CUMPLIMIENTO PARCIAL:\n${desvItems.join('\n')}` : `Sin desvíos en ítems 1 al 38.`, ``,
+        ngItems.length ? `CALIDAD DE LAVADO — PUNTOS NG (NOT GOOD):\n${ngItems.join('\n')}` : `Calidad de Lavado: 13/13 puntos OK.`, ``,
+        `Saludos,\nAutolux Calidad`
+      ].join('\n');
+
+      const hasScript = !!state.sheetsCfg.scriptUrl;
+      document.getElementById('btn-send-auto-mail').classList.toggle('hidden', !hasScript);
+      document.getElementById('mail-no-script-hint').classList.toggle('hidden', hasScript);
+      document.getElementById('modal-mail').classList.remove('hidden');
     };
 
     window.addEventListener('DOMContentLoaded', bootstrap);
