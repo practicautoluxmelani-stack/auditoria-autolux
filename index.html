@@ -112,6 +112,26 @@
       border-color: #DC2626 !important;
       box-shadow: 0 2px 6px rgba(220, 38, 38, 0.35);
     }
+    .plans-scroll-bar::-webkit-scrollbar {
+      height: 10px;
+      width: 10px;
+    }
+    .plans-scroll-bar::-webkit-scrollbar-track {
+      background: #E2E8F0;
+      border-radius: 9999px;
+    }
+    .plans-scroll-bar::-webkit-scrollbar-thumb {
+      background: #64748B;
+      border-radius: 9999px;
+      border: 2px solid #E2E8F0;
+    }
+    .plans-scroll-bar::-webkit-scrollbar-thumb:hover {
+      background: #0F172A;
+    }
+    .plans-scroll-bar {
+      scrollbar-width: thin;
+      scrollbar-color: #64748B #E2E8F0;
+    }
     .tabular-nums { font-variant-numeric: tabular-nums; }
   </style>
 </head>
@@ -733,11 +753,18 @@
                 </h3>
                 <p class="text-xs text-slate-500">Subí fotos desde archivo o cámara. Se optimizan automáticamente para el Anexo del PDF.</p>
               </div>
-              <label class="cursor-pointer px-4 py-2.5 bg-[#0F172A] hover:bg-slate-800 text-white text-xs font-semibold rounded-xl shadow transition inline-flex items-center gap-2">
-                <i class="fa-solid fa-cloud-arrow-up"></i> Agregar Fotos
-                <input id="general-photo-input" type="file" accept="image/*" multiple class="hidden" onchange="handlePhotoUpload(event, 'General')" />
-              </label>
+              <div class="flex flex-wrap items-center gap-2">
+                <label class="cursor-pointer px-4 py-2.5 bg-[#DC2626] hover:bg-[#B91C1C] text-white text-xs font-semibold rounded-xl shadow transition inline-flex items-center gap-2">
+                  <i class="fa-solid fa-camera"></i> Sacar Foto
+                  <input id="general-camera-input" type="file" accept="image/*" capture="environment" class="hidden" onchange="handlePhotoUpload(event, 'General')" />
+                </label>
+                <label class="cursor-pointer px-4 py-2.5 bg-[#0F172A] hover:bg-slate-800 text-white text-xs font-semibold rounded-xl shadow transition inline-flex items-center gap-2">
+                  <i class="fa-solid fa-images"></i> Galería
+                  <input id="general-photo-input" type="file" accept="image/*" multiple class="hidden" onchange="handlePhotoUpload(event, 'General')" />
+                </label>
+              </div>
             </div>
+            <input id="item-camera-input" type="file" accept="image/*" capture="environment" class="hidden" onchange="handleItemPhotoUpload(event)" />
             <input id="item-photo-input" type="file" accept="image/*" multiple class="hidden" onchange="handleItemPhotoUpload(event)" />
             <div id="photos-gallery" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4"></div>
             <p id="photos-empty-msg" class="text-xs text-slate-400 text-center py-6 border-2 border-dashed border-slate-200 rounded-xl">
@@ -841,11 +868,25 @@
             class="px-3 py-2 text-xs border border-[#E2E8F0] rounded-xl focus:border-[#DC2626] focus:outline-none" />
         </div>
 
-        <!-- Tabla de Planes -->
+        <!-- Tabla de Planes (con barra de desplazamiento horizontal superior + encabezado fijo) -->
         <div class="bg-white rounded-2xl border border-[#E2E8F0] shadow-sm overflow-hidden">
-          <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse min-w-[1340px]">
-              <thead>
+          <div class="bg-slate-50 border-b border-[#E2E8F0] px-3 py-2 flex items-center gap-2.5">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500 whitespace-nowrap hidden sm:inline">
+              <i class="fa-solid fa-arrows-left-right text-[#DC2626] mr-1"></i>Desplazar:
+            </span>
+            <button type="button" onclick="scrollPlansTable(-360)" title="Desplazar a la izquierda" class="w-7 h-7 rounded-lg bg-white hover:bg-slate-200 border border-[#E2E8F0] text-slate-700 text-xs flex items-center justify-center shrink-0 transition">
+              <i class="fa-solid fa-chevron-left"></i>
+            </button>
+            <div id="plans-top-scroll" onscroll="syncPlansScroll('top')" class="plans-scroll-bar flex-1 overflow-x-auto overflow-y-hidden h-4 flex items-center">
+              <div id="plans-top-scroll-inner" class="h-1 min-w-[1340px]"></div>
+            </div>
+            <button type="button" onclick="scrollPlansTable(360)" title="Desplazar a la derecha" class="w-7 h-7 rounded-lg bg-white hover:bg-slate-200 border border-[#E2E8F0] text-slate-700 text-xs flex items-center justify-center shrink-0 transition">
+              <i class="fa-solid fa-chevron-right"></i>
+            </button>
+          </div>
+          <div id="plans-table-scroll" onscroll="syncPlansScroll('main')" class="plans-scroll-bar overflow-auto max-h-[68vh]">
+            <table id="plans-table" class="w-full text-left border-collapse min-w-[1340px]">
+              <thead class="sticky top-0 z-10 shadow-sm">
                 <tr class="bg-slate-50 border-b border-[#E2E8F0] text-[10px] font-bold uppercase tracking-wider text-slate-500">
                   <th class="px-3 py-3">Período / Plan</th>
                   <th class="px-3 py-3">Sucursal / Área</th>
@@ -880,6 +921,39 @@
             <button onclick="saveAllResponsables()" class="px-5 py-2.5 bg-[#DC2626] hover:bg-[#B91C1C] text-white text-xs font-bold rounded-xl shadow transition flex items-center gap-2">
               <i class="fa-solid fa-floppy-disk"></i> Guardar Configuración
             </button>
+          </div>
+        </div>
+        <!-- Registro de última actualización e historial de cambios (SOLO ADMINISTRADOR) -->
+        <div id="resp-admin-log-card" class="hidden bg-white rounded-2xl border border-blue-200 shadow-sm overflow-hidden">
+          <div class="bg-blue-50/80 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div class="flex items-start gap-2.5 text-xs">
+              <div class="w-8 h-8 rounded-xl bg-blue-600 text-white flex items-center justify-center shrink-0 mt-0.5">
+                <i class="fa-solid fa-clock-rotate-left"></i>
+              </div>
+              <div class="space-y-0.5">
+                <div class="font-bold text-[#0F172A] flex items-center gap-2 flex-wrap">
+                  <span>Registro de Última Actualización (Solo Admin)</span>
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-100 text-blue-800 border border-blue-200">Auditoría de cambios</span>
+                </div>
+                <div id="resp-last-update-info" class="text-[11px] text-slate-600">Todavía no se registraron modificaciones desde que se activó el historial.</div>
+              </div>
+            </div>
+            <button type="button" id="btn-toggle-resp-history" onclick="toggleRespHistoryTable()" class="self-start sm:self-center shrink-0 px-3 py-1.5 rounded-lg bg-white hover:bg-blue-100 text-blue-700 border border-blue-200 text-[11px] font-bold transition hidden">
+              <i class="fa-solid fa-list-ul mr-1"></i>Ver historial (<span id="resp-history-count">0</span>)
+            </button>
+          </div>
+          <div id="resp-history-panel" class="hidden border-t border-blue-100 overflow-x-auto">
+            <table class="w-full text-left border-collapse text-[11px]">
+              <thead>
+                <tr class="bg-slate-50 border-b border-slate-200 text-[10px] font-bold uppercase text-slate-500">
+                  <th class="px-4 py-2">Fecha y Hora</th>
+                  <th class="px-4 py-2">Usuario</th>
+                  <th class="px-4 py-2">Sucursal</th>
+                  <th class="px-4 py-2">Detalle de Cambios</th>
+                </tr>
+              </thead>
+              <tbody id="resp-history-tbody" class="divide-y divide-slate-100"></tbody>
+            </table>
           </div>
         </div>
         <div id="responsables-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
@@ -1257,11 +1331,18 @@
                 </h3>
                 <p class="text-xs text-slate-500">Adjuntá fotos generales o por ítem. Se incluyen en el Anexo del informe PDF.</p>
               </div>
-              <label class="cursor-pointer px-4 py-2.5 bg-[#0F172A] hover:bg-slate-800 text-white text-xs font-semibold rounded-xl shadow transition inline-flex items-center gap-2">
-                <i class="fa-solid fa-cloud-arrow-up"></i> Agregar Fotos
-                <input id="twso-general-photo-input" type="file" accept="image/*" multiple class="hidden" onchange="handleTwsoPhotoUpload(event, 'General')" />
-              </label>
+              <div class="flex flex-wrap items-center gap-2">
+                <label class="cursor-pointer px-4 py-2.5 bg-[#DC2626] hover:bg-[#B91C1C] text-white text-xs font-semibold rounded-xl shadow transition inline-flex items-center gap-2">
+                  <i class="fa-solid fa-camera"></i> Sacar Foto
+                  <input id="twso-general-camera-input" type="file" accept="image/*" capture="environment" class="hidden" onchange="handleTwsoPhotoUpload(event, 'General')" />
+                </label>
+                <label class="cursor-pointer px-4 py-2.5 bg-[#0F172A] hover:bg-slate-800 text-white text-xs font-semibold rounded-xl shadow transition inline-flex items-center gap-2">
+                  <i class="fa-solid fa-images"></i> Galería
+                  <input id="twso-general-photo-input" type="file" accept="image/*" multiple class="hidden" onchange="handleTwsoPhotoUpload(event, 'General')" />
+                </label>
+              </div>
             </div>
+            <input id="twso-item-camera-input" type="file" accept="image/*" capture="environment" class="hidden" onchange="handleTwsoItemPhotoUpload(event)" />
             <input id="twso-item-photo-input" type="file" accept="image/*" multiple class="hidden" onchange="handleTwsoItemPhotoUpload(event)" />
             <div id="twso-photos-gallery" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4"></div>
             <p id="twso-photos-empty-msg" class="text-xs text-slate-400 text-center py-5 border-2 border-dashed border-slate-200 rounded-xl">
@@ -1568,7 +1649,7 @@
             </label>
             <label class="flex items-start gap-2.5 p-2.5 rounded-xl bg-white border border-[#E2E8F0] cursor-pointer hover:border-slate-300 transition">
               <input id="ar-inc-photos" type="checkbox" checked class="mt-0.5 rounded border-slate-300 text-[#DC2626] focus:ring-[#DC2626]" />
-              <span><b class="text-[#0F172A] block">Evidencia fotográfica (PDF)</b><span class="text-[11px] text-slate-500">Anexo con las fotos cargadas en el navegador.</span></span>
+              <span><b class="text-[#0F172A] block">Evidencia fotográfica (PDF)</b><span class="text-[11px] text-slate-500">Anexo con la evidencia fotográfica (Google Drive y local).</span></span>
             </label>
           </div>
         </div>
@@ -1603,6 +1684,32 @@
       </div>
       <div id="twso-detail-body" class="p-6 overflow-y-auto space-y-5 text-xs"></div>
       <div id="twso-detail-footer" class="px-6 py-3.5 bg-slate-50 border-t border-[#E2E8F0] flex flex-wrap justify-end gap-2"></div>
+    </div>
+  </div>
+
+  <!-- Modal: Confirmar Salida de Auditoría en Curso -->
+  <div id="modal-leave-audit" class="fixed inset-0 z-[70] hidden bg-slate-900/65 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-[#E2E8F0] space-y-4">
+      <div class="flex items-start gap-3">
+        <div class="w-11 h-11 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center shrink-0 text-lg">
+          <i class="fa-solid fa-triangle-exclamation"></i>
+        </div>
+        <div>
+          <h3 class="text-base font-extrabold text-[#0F172A]">¿Querés salir de la auditoría en curso?</h3>
+          <p id="leave-audit-msg" class="text-xs text-slate-600 mt-1 leading-relaxed">Tenés una auditoría sin guardar. Si salís ahora, se perderán los datos cargados.</p>
+        </div>
+      </div>
+      <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-end gap-2 pt-2">
+        <button type="button" onclick="cancelLeaveActiveAudit()" class="px-4 py-2.5 text-xs font-bold text-white bg-[#0F172A] hover:bg-slate-800 rounded-xl shadow transition">
+          <i class="fa-solid fa-arrow-rotate-left mr-1"></i>Seguir con la auditoría
+        </button>
+        <button type="button" id="btn-leave-audit-pause" onclick="pauseAndLeaveActiveAudit()" class="hidden px-4 py-2.5 text-xs font-bold text-white bg-amber-500 hover:bg-amber-600 rounded-xl shadow transition">
+          <i class="fa-solid fa-pause mr-1"></i>Pausar y salir
+        </button>
+        <button type="button" onclick="confirmLeaveActiveAudit()" class="px-4 py-2.5 text-xs font-bold text-white bg-[#DC2626] hover:bg-[#B91C1C] rounded-xl shadow transition">
+          <i class="fa-solid fa-right-from-bracket mr-1"></i>Sí, salir sin guardar
+        </button>
+      </div>
     </div>
   </div>
 
@@ -1643,14 +1750,335 @@
       SHEETS: 'autolux_audit_sheets_cfg_v2',
       SESSION: 'autolux_audit_session_v2',
       DRAFTS: 'autolux_audit_drafts_v1',
-      TWSO: 'autolux_twso_audits_v1'
+      TWSO: 'autolux_twso_audits_v1',
+      RESP_LOG: 'autolux_audit_resp_log_v1'
     };
 
     function safeLSGet(key, fallback) {
       try { const raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : fallback; } catch { return fallback; }
     }
     function safeLSSet(key, val) {
-      try { localStorage.setItem(key, JSON.stringify(val)); } catch {}
+      try {
+        localStorage.setItem(key, JSON.stringify(val));
+        return true;
+      } catch (err) {
+        console.warn('localStorage quota exceeded for', key, err);
+        return false;
+      }
+    }
+
+    // ==================== ALMACENAMIENTO DE FOTOS (INDEXEDDB SIN LÍMITE DE 5MB + GOOGLE DRIVE) ====================
+    const PHOTO_DB_NAME = 'autolux_photos_db_v1';
+    const PHOTO_STORE_NAME = 'photos';
+    let photoDbPromise = null;
+
+    function openPhotoDB() {
+      if (photoDbPromise) return photoDbPromise;
+      photoDbPromise = new Promise(resolve => {
+        if (!window.indexedDB) return resolve(null);
+        try {
+          const req = indexedDB.open(PHOTO_DB_NAME, 1);
+          req.onupgradeneeded = () => {
+            const d = req.result;
+            if (!d.objectStoreNames.contains(PHOTO_STORE_NAME)) {
+              d.createObjectStore(PHOTO_STORE_NAME, { keyPath: 'refId' });
+            }
+          };
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => resolve(null);
+        } catch { resolve(null); }
+      });
+      return photoDbPromise;
+    }
+
+    async function idbPutPhotos(refId, photos) {
+      if (!refId) return;
+      const valid = (photos || []).filter(p => p && p.dataUrl).map(p => ({
+        id: String(p.id || ('ph_' + Date.now())),
+        dataUrl: String(p.dataUrl),
+        tag: String(p.tag || 'General'),
+        caption: String(p.caption || ''),
+        driveFileId: String(p.driveFileId || ''),
+        driveUrl: String(p.driveUrl || '')
+      }));
+      const idb = await openPhotoDB();
+      if (!idb) return;
+      return new Promise(resolve => {
+        try {
+          const tx = idb.transaction(PHOTO_STORE_NAME, 'readwrite');
+          const store = tx.objectStore(PHOTO_STORE_NAME);
+          if (valid.length) store.put({ refId: String(refId), photos: valid, updatedAt: Date.now() });
+          else store.delete(String(refId));
+          tx.oncomplete = () => resolve(true);
+          tx.onerror = () => resolve(false);
+        } catch { resolve(false); }
+      });
+    }
+
+    async function idbGetPhotos(refId) {
+      if (!refId) return [];
+      const idb = await openPhotoDB();
+      if (!idb) return [];
+      return new Promise(resolve => {
+        try {
+          const tx = idb.transaction(PHOTO_STORE_NAME, 'readonly');
+          const req = tx.objectStore(PHOTO_STORE_NAME).get(String(refId));
+          req.onsuccess = () => resolve(Array.isArray(req.result?.photos) ? req.result.photos : []);
+          req.onerror = () => resolve([]);
+        } catch { resolve([]); }
+      });
+    }
+
+    async function idbGetAllPhotosMap() {
+      const map = new Map();
+      const idb = await openPhotoDB();
+      if (!idb) return map;
+      return new Promise(resolve => {
+        try {
+          const tx = idb.transaction(PHOTO_STORE_NAME, 'readonly');
+          const req = tx.objectStore(PHOTO_STORE_NAME).getAll();
+          req.onsuccess = () => {
+            (req.result || []).forEach(entry => {
+              if (entry && entry.refId && Array.isArray(entry.photos)) {
+                map.set(String(entry.refId), entry.photos);
+              }
+            });
+            resolve(map);
+          };
+          req.onerror = () => resolve(map);
+        } catch { resolve(map); }
+      });
+    }
+
+    async function idbDeletePhotos(refId) {
+      if (!refId) return;
+      const idb = await openPhotoDB();
+      if (!idb) return;
+      return new Promise(resolve => {
+        try {
+          const tx = idb.transaction(PHOTO_STORE_NAME, 'readwrite');
+          tx.objectStore(PHOTO_STORE_NAME).delete(String(refId));
+          tx.oncomplete = () => resolve(true);
+          tx.onerror = () => resolve(false);
+        } catch { resolve(false); }
+      });
+    }
+
+    // Guarda en localStorage solo metadatos livianos (sin base64) para no superar nunca los 5 MB
+    function stripPhotosForLS(records) {
+      return (records || []).map(rec => {
+        const list = Array.isArray(rec.photos) ? rec.photos : [];
+        const lightPhotos = list.map(p => ({
+          id: String(p.id || ''),
+          tag: String(p.tag || 'General'),
+          caption: String(p.caption || ''),
+          driveFileId: String(p.driveFileId || ''),
+          driveUrl: String(p.driveUrl || '')
+        }));
+        return {
+          ...rec,
+          photoCount: Math.max(Number(rec.photoCount || 0), lightPhotos.length),
+          photos: lightPhotos
+        };
+      });
+    }
+
+    function saveAuditsToLS() {
+      safeLSSet(LS_KEYS.AUDITS, stripPhotosForLS(state.audits));
+    }
+    function saveTwsoToLS() {
+      safeLSSet(LS_KEYS.TWSO, stripPhotosForLS(state.twsoAudits));
+    }
+    function saveDraftsToLS() {
+      safeLSSet(LS_KEYS.DRAFTS, stripPhotosForLS(state.drafts));
+    }
+
+    function mergePhotoLists(localPhotos, remoteMetaOrPhotos) {
+      const byId = new Map();
+      const out = [];
+      (localPhotos || []).forEach(p => {
+        if (!p) return;
+        const pid = String(p.id || ('ph_' + out.length));
+        const item = {
+          id: pid,
+          tag: String(p.tag || 'General'),
+          caption: String(p.caption || ''),
+          dataUrl: String(p.dataUrl || ''),
+          driveFileId: String(p.driveFileId || ''),
+          driveUrl: String(p.driveUrl || '')
+        };
+        byId.set(pid, item);
+        out.push(item);
+      });
+      (remoteMetaOrPhotos || []).forEach(rp => {
+        if (!rp) return;
+        const pid = String(rp.id || '');
+        if (pid && byId.has(pid)) {
+          const ex = byId.get(pid);
+          if (!ex.dataUrl && rp.dataUrl) ex.dataUrl = String(rp.dataUrl);
+          if (rp.tag) ex.tag = String(rp.tag);
+          if (rp.caption) ex.caption = String(rp.caption);
+          if (rp.driveFileId) ex.driveFileId = String(rp.driveFileId);
+          if (rp.driveUrl) ex.driveUrl = String(rp.driveUrl);
+        } else {
+          const item = {
+            id: pid || ('ph_' + out.length),
+            tag: String(rp.tag || 'General'),
+            caption: String(rp.caption || ''),
+            dataUrl: String(rp.dataUrl || ''),
+            driveFileId: String(rp.driveFileId || ''),
+            driveUrl: String(rp.driveUrl || '')
+          };
+          if (pid) byId.set(pid, item);
+          out.push(item);
+        }
+      });
+      return out;
+    }
+
+    async function hydrateRecordsPhotosFromIDB(records) {
+      const idbMap = await idbGetAllPhotosMap();
+      let migrated = false;
+      for (const rec of (records || [])) {
+        if (!rec || !rec.id) continue;
+        const memWithData = (rec.photos || []).filter(p => p && p.dataUrl);
+        if (memWithData.length > 0) {
+          await idbPutPhotos(rec.id, memWithData);
+          migrated = true;
+        }
+        const fromIdb = idbMap.get(String(rec.id)) || [];
+        if (fromIdb.length > 0) {
+          rec.photos = mergePhotoLists(fromIdb, rec.photos || []);
+        }
+        rec.photoCount = Math.max(Number(rec.photoCount || 0), (rec.photos || []).length);
+      }
+      return migrated;
+    }
+
+    async function uploadPhotosToDrive(refId, tipo, photos) {
+      if (!state.sheetsCfg.scriptUrl || !refId) return { ok: false, skipped: true };
+      const valid = (photos || []).filter(p => p && p.dataUrl);
+      try {
+        if (!valid.length) {
+          return await postToAppsScript({ action: 'deletePhotos', refId: String(refId) });
+        }
+        const batchSize = 3;
+        let totalSaved = 0;
+        const savedMeta = [];
+        for (let i = 0; i < valid.length; i += batchSize) {
+          const chunk = valid.slice(i, i + batchSize);
+          const res = await postToAppsScript({
+            action: 'savePhotos',
+            refId: String(refId),
+            tipo: String(tipo || 'audit'),
+            replaceExisting: i === 0,
+            photos: chunk
+          });
+          if (!res.ok) return res;
+          totalSaved += Number(res.saved || chunk.length);
+          if (Array.isArray(res.items)) savedMeta.push(...res.items);
+        }
+        if (savedMeta.length) {
+          const metaById = new Map(savedMeta.map(x => [String(x.id), x]));
+          valid.forEach(p => {
+            const m = metaById.get(String(p.id));
+            if (m) { p.driveFileId = m.driveFileId; p.driveUrl = m.driveUrl; }
+          });
+          await idbPutPhotos(refId, valid);
+        }
+        return { ok: true, saved: totalSaved };
+      } catch (err) {
+        console.warn('Error subiendo fotos a Google Drive:', err);
+        return { ok: false, error: err.message };
+      }
+    }
+
+    async function ensurePhotosLoadedForRecord(rec, tipo = 'audit') {
+      if (!rec || !rec.id) return [];
+      const expected = Math.max(Number(rec.photoCount || 0), (rec.photos || []).length);
+      let loaded = (rec.photos || []).filter(p => p && p.dataUrl);
+      if (expected > 0 && loaded.length >= expected) return loaded;
+
+      // 1. Intentar desde IndexedDB primero (instantáneo)
+      const fromIdb = await idbGetPhotos(rec.id);
+      if (fromIdb.length > 0) {
+        rec.photos = mergePhotoLists(fromIdb, rec.photos || []);
+        loaded = rec.photos.filter(p => p && p.dataUrl);
+        if (expected > 0 && loaded.length >= expected) return loaded;
+      }
+
+      // 2. Si faltan imágenes (ej. sacadas desde el celular y abiertas en PC), bajar desde Google Drive vía Apps Script
+      const needsRemote = state.sheetsCfg.scriptUrl && (expected > loaded.length || (expected === 0 && !rec._photosCheckedRemote));
+      if (needsRemote) {
+        try {
+          const res = await fetch(`${state.sheetsCfg.scriptUrl}?action=getPhotos&refId=${encodeURIComponent(rec.id)}`);
+          const json = await res.json();
+          rec._photosCheckedRemote = true;
+          if (json.ok && Array.isArray(json.photos) && json.photos.length > 0) {
+            rec.photos = mergePhotoLists(loaded, json.photos);
+            rec.photoCount = rec.photos.length;
+            await idbPutPhotos(rec.id, rec.photos);
+            if (tipo === 'twso') saveTwsoToLS();
+            else saveAuditsToLS();
+          }
+        } catch (err) {
+          console.warn('No se pudieron cargar fotos desde Google Drive:', err);
+        }
+      }
+      return (rec.photos || []).filter(p => p && p.dataUrl);
+    }
+
+    async function ensurePhotosLoadedForRecords(records, tipo = 'audit') {
+      const list = (records || []).filter(r => r && r.id);
+      if (!list.length) return;
+      const idbMap = await idbGetAllPhotosMap();
+      const missingIds = [];
+
+      list.forEach(rec => {
+        const fromIdb = idbMap.get(String(rec.id)) || [];
+        if (fromIdb.length > 0) rec.photos = mergePhotoLists(fromIdb, rec.photos || []);
+        const expected = Math.max(Number(rec.photoCount || 0), (rec.photos || []).length);
+        const loaded = (rec.photos || []).filter(p => p && p.dataUrl).length;
+        if (expected > loaded || (expected === 0 && !rec._photosCheckedRemote)) {
+          missingIds.push(String(rec.id));
+        }
+      });
+
+      if (!missingIds.length || !state.sheetsCfg.scriptUrl) return;
+
+      const byRef = new Map(list.map(r => [String(r.id), r]));
+      const chunkSize = 5;
+      for (let i = 0; i < missingIds.length; i += chunkSize) {
+        const batch = missingIds.slice(i, i + chunkSize);
+        try {
+          const res = await fetch(`${state.sheetsCfg.scriptUrl}?action=getPhotos&refIds=${encodeURIComponent(batch.join(','))}`);
+          const json = await res.json();
+          if (json.ok && Array.isArray(json.photos)) {
+            const grouped = new Map();
+            json.photos.forEach(ph => {
+              const rid = String(ph.refId || '');
+              if (!rid) return;
+              if (!grouped.has(rid)) grouped.set(rid, []);
+              grouped.get(rid).push(ph);
+            });
+            for (const rid of batch) {
+              const rec = byRef.get(rid);
+              if (!rec) continue;
+              rec._photosCheckedRemote = true;
+              const fetched = grouped.get(rid) || [];
+              if (fetched.length > 0) {
+                rec.photos = mergePhotoLists((rec.photos || []).filter(p => p && p.dataUrl), fetched);
+                rec.photoCount = rec.photos.length;
+                await idbPutPhotos(rid, rec.photos);
+              }
+            }
+          }
+        } catch (err) {
+          console.warn('Error cargando lote de fotos desde Drive:', err);
+        }
+      }
+      if (tipo === 'twso') saveTwsoToLS();
+      else saveAuditsToLS();
     }
 
     async function fbSaveDoc(colName, docId, data) {
@@ -1879,11 +2307,10 @@
     // ==================== CHECKLIST OFICIAL TWSO 2026 (39 ÍTEMS + 13 CALIDAD OK/NG) ====================
     const TWSO_ITEMS = [{"no": 1, "area": "Puesto de Lavado", "item": "Registra correctamente \"INICIO\" y \"FIN\" en el chip del Lavado en el Tablero Digital", "weight": 0.0136363636, "criterio": "Ο: Todos los chips son iniciados y terminados según el trabajo en bahía\nΔ: Más del 80% de los chips son iniciados y terminados según el trabajo en bahía\n×: Menos del 80% de los Chips son iniciados y terminados según el trabajo en bahía", "nota": "El inicio y fin de los trabajos en el tablero digital debe coincidir con los tiempos reales de trabajo con el vehículo", "priority": true, "isQualityGroup": false}, {"no": 2, "area": "Puesto de Lavado", "item": "El tablero digital se encuentra en el sector de lavadero", "weight": 0.0136363636, "criterio": "Ο: Se encuentra en el sector de lavadero\n×: No se encuentra en el sector del lavadero", "nota": "El tablero digital se debe encontrar en el sector de lavadero, para eliminar Muda por desplazamiento de lavadores para inicio y finalización del lavado.", "priority": false, "isQualityGroup": false}, {"no": 3, "area": "Puesto de Lavado", "item": "Se encuentra un método definido para la priorización del lavado.", "weight": 0.0136363636, "criterio": "Ο: El orden de prioridad está claramente definido de un golpe de vista\nΔ: Prioridad definida pero no está claro a la vista\n×: No hay una prioridad de lavado definida", "nota": "El orden de prioridad está basado en el tiempo de entrega del vehículo.", "priority": true, "isQualityGroup": false}, {"no": 4, "area": "Puesto de Lavado", "item": "Se encuentran definidos de forma clara los vehículos que están Esperando Lavado (EL).", "weight": 0.0136363636, "criterio": "Ο: Existe sector definido y está visible desde el lavadero\nΔ: Existe sector pero no está visible desde el levadero\n×: No se respeta el sector de ES y no está visible", "nota": "Los vehículos Esperando Lavado deben estacionarse en un lugar claramente definido y se puede ver de un golpe de vista.", "priority": true, "isQualityGroup": false}, {"no": 5, "area": "Puesto de Lavado", "item": "Se encuentran definidos de forma clara los vehículos que están Esperando Entrega (EE).", "weight": 0.0136363636, "criterio": "Ο: Existe un sector donde estacionar el vehículo y un \"disparador\" para avisarle al AS\nΔ: Existe sector donde estacionar el vehículo, pero no hay \"disparador\" para avisarle al AS\n×: No se respeta el sector de EE ni hay un \"Disparador\"", "nota": "Los vehículos Esperando Entrega (EE) deben estacionarse en un lugar claramente definido y visible por el AS. Si no está visible, debe haber algún tipo disparador que le avise al AS que ya iniciar el proceso de entrega.", "priority": true, "isQualityGroup": false}, {"no": 6, "area": "Puesto de Lavado", "item": "5S - Delimitación de ubicaciones para cada herramienta (aspiradora, baldes, trapos, mesa, etc)", "weight": 0.0136363636, "criterio": "Ο: Todos\nΔ: Algunos\n×: Ninguno", "nota": "Cada elemento debe tener un lugar definido, delimitado y cada elemento debe encontrarse en su lugar correspondiente mientras no esté en uso. \n\"un lugar para cada cosa y cada cosa en su lugar\"", "priority": false, "isQualityGroup": false}, {"no": 7, "area": "Puesto de Lavado", "item": "5S - Carteles de identificación de elementos de trabajo", "weight": 0.0136363636, "criterio": "Ο: Todos\nΔ: Algunos\n×: Ninguno", "nota": "Cada elemento debe tener el cartel que identifique donde debe ir ubicado mientras no esté en uso.", "priority": false, "isQualityGroup": false}, {"no": 8, "area": "Puesto de Lavado", "item": "Las rejillas de desagote se encuentran según guia de instalaciones", "weight": 0.0136363636, "criterio": "Ο: Cumple \nΔ: Cumple parcialmente\n×: No cumple", "nota": "Rejilla central:\nAncho: 60 cm; largo: 6 mts; profundidad: 45 cm.\nRejilla perimetral:\nAncho: 30 cm; largo: 6 mts; Profundidad: 45 cm.", "priority": false, "isQualityGroup": false}, {"no": 9, "area": "Puesto de Lavado", "item": "La pintura de pisos y paredes se encuentra en buen estado", "weight": 0.0136363636, "criterio": "Ο: Cumple\n×: No cumple", "nota": "", "priority": false, "isQualityGroup": false}, {"no": 10, "area": "Puesto de Lavado", "item": "Luces adecuadas para ver la calidad de limpieza en el puesto (1000 LUX)", "weight": 0.0136363636, "criterio": "Ο: Se ve con claridad todos los detalles\nΔ: Se ve pero falta claridad\n×: Está muy oscuro para ver los detalles", "nota": "El lavador tiene que poder ver con la misma claridad con la cual lo va a analizar el cliente", "priority": true, "isQualityGroup": false}, {"no": 11, "area": "Puesto de Lavado", "item": "No hay mangueras en el piso entorpeciendo la operación", "weight": 0.0136363636, "criterio": "Ο: Ninguna\nΔ: Algunas\n×: Todas", "nota": "Verificar manguera de Hidrolavadora, Espumadora, Aspiradora y Aire comprimido", "priority": false, "isQualityGroup": false}, {"no": 12, "area": "Equipamiento / Indumentaria", "item": "Hidrolavadora (una por puesto)", "weight": 0.0152173913, "criterio": "Ο: Tiene\n×: No tiene / Presenta pérdidas", "nota": "La potencia de la hidrolavadora debe estar entre 180 - 200 bar\nVerificar que no existan fugas de agua antes, durante y despues del uso.", "priority": true, "isQualityGroup": false}, {"no": 13, "area": "Equipamiento / Indumentaria", "item": "Brazo 360° para manguera de hidrolavadora", "weight": 0.0152173913, "criterio": "Ο: Tiene \n×: No tiene", "nota": "El brazo tiene que permitir girar alrededor del vehículo los 360° sin trabarse en ningún punto, evitando que la manguera se pise o que el lavador tenga que tirar de ella", "priority": true, "isQualityGroup": false}, {"no": 14, "area": "Equipamiento / Indumentaria", "item": "Aspiradora Industrial (una por puesto)", "weight": 0.0152173913, "criterio": "Ο: Tiene\n×: No tiene", "nota": "", "priority": true, "isQualityGroup": false}, {"no": 15, "area": "Equipamiento / Indumentaria", "item": "Espumadora", "weight": 0.0152173913, "criterio": "Ο: Tiene\n×: No tiene", "nota": "", "priority": true, "isQualityGroup": false}, {"no": 16, "area": "Equipamiento / Indumentaria", "item": "Manguera con línea de Aire y/o Sopladora industrial", "weight": 0.0152173913, "criterio": "Ο: Tiene\n×: No tiene", "nota": "", "priority": true, "isQualityGroup": false}, {"no": 17, "area": "Equipamiento / Indumentaria", "item": "Caudalímetro para medir consumo de agua / Simil", "weight": 0.0152173913, "criterio": "Ο: Tiene\n×: No tiene", "nota": "", "priority": false, "isQualityGroup": false}, {"no": 18, "area": "Equipamiento / Indumentaria", "item": "Canilla de agua cercana", "weight": 0.0152173913, "criterio": "Ο: Tiene\n×: No tiene", "nota": "", "priority": false, "isQualityGroup": false}, {"no": 19, "area": "Equipamiento / Indumentaria", "item": "Ganchos para secado de alfombras", "weight": 0.0152173913, "criterio": "Ο: Tiene\n×: No tiene", "nota": "", "priority": true, "isQualityGroup": false}, {"no": 20, "area": "Equipamiento / Indumentaria", "item": "Rociador para desengrasante", "weight": 0.0152173913, "criterio": "Ο: Tiene\n×: No tiene", "nota": "", "priority": false, "isQualityGroup": false}, {"no": 21, "area": "Equipamiento / Indumentaria", "item": "Baldes y esponja o cepillo para llantas", "weight": 0.0152173913, "criterio": "Ο: Tiene\n×: No tiene", "nota": "Se recomienda utilizar balde de 10 litros para traslado manual y esponja o cepillo que permita limpiar los espacios reducidos de las llantas sin rayarlas", "priority": false, "isQualityGroup": false}, {"no": 22, "area": "Equipamiento / Indumentaria", "item": "Baldes y esponja o cepillo para carrocería (2 por lado)", "weight": 0.0152173913, "criterio": "Ο: Tiene\n×: No tiene", "nota": "Se recomienda utilizar balde de 20 listos (no transportable) utilizar esponja o cepillo que permita limpiar los distintos paneles sin rayarlos", "priority": false, "isQualityGroup": false}, {"no": 23, "area": "Equipamiento / Indumentaria", "item": "Se encuentran los baldes a la altura de la cintura.", "weight": 0.0152173913, "criterio": "Ο: Tiene\n×: No tiene", "nota": "Se recomienda tener los baldes fijos y a la altura de la cintura para evitar que el lavador se agache cada vez que necesita buscar un cepillo o esponja.", "priority": true, "isQualityGroup": false}, {"no": 24, "area": "Equipamiento / Indumentaria", "item": "Trapos para carrocería (2 por lado)", "weight": 0.0152173913, "criterio": "Ο: Tiene\n×: No tiene", "nota": "Se recomienda trapos de microfibra gran tamaño para cubrir mayor superficie de secado (ejemplo, 60x90 cm)", "priority": true, "isQualityGroup": false}, {"no": 25, "area": "Equipamiento / Indumentaria", "item": "Trapos para paneles interiores (2 por lado)", "weight": 0.0152173913, "criterio": "Ο: Tiene\n×: No tiene", "nota": "Se recomienda trapos de microfibra", "priority": true, "isQualityGroup": false}, {"no": 26, "area": "Equipamiento / Indumentaria", "item": "Trapos para vidrios (2 por lado)", "weight": 0.0152173913, "criterio": "Ο: Tiene\n×: No tiene", "nota": "Se recomienda trapos de microfibra + Papel (en las mejores condiciones para no dejar marcas)", "priority": true, "isQualityGroup": false}, {"no": 27, "area": "Equipamiento / Indumentaria", "item": "Rociador con limpiavidrio para repasar el interior del parabrisas, vidrios y luneta", "weight": 0.0152173913, "criterio": "Ο: Tiene\n×: No tiene", "nota": "Se recomienda el uso de algún producto limpia vidrios para quitar la crasitud de la parte interior de los vidrios", "priority": false, "isQualityGroup": false}, {"no": 28, "area": "Equipamiento / Indumentaria", "item": "Producto para rociar en la superficie de los paneles de puerta y de instrumento", "weight": 0.0152173913, "criterio": "Ο: Tiene\n×: No tiene", "nota": "Utilizar productos de base acuosa compatibles para ser usada sobre cueros, plásticos, vinilos, etc.", "priority": false, "isQualityGroup": false}, {"no": 29, "area": "Equipamiento / Indumentaria", "item": "Barrales para colgar trapos", "weight": 0.0152173913, "criterio": "Ο: Tiene\n×: No tiene", "nota": "Los barrales deben contar con la demarcación para separar los distintos tipos de trapo.", "priority": true, "isQualityGroup": false}, {"no": 30, "area": "Equipamiento / Indumentaria", "item": "Producto revividor para neumáticos", "weight": 0.0152173913, "criterio": "Ο: Tiene\n×: No tiene", "nota": "Se recomienda utilizar productos de base acuosa compatibles para ser usada sobre los neumáticos", "priority": false, "isQualityGroup": false}, {"no": 31, "area": "Equipamiento / Indumentaria", "item": "Apoyo para colocar planilla, conos, productos de limpieza interior etc.", "weight": 0.0152173913, "criterio": "Ο: Tiene\n×: No tiene", "nota": "", "priority": false, "isQualityGroup": false}, {"no": 32, "area": "Equipamiento / Indumentaria", "item": "Ventilador", "weight": 0.0152173913, "criterio": "Ο: Tiene\n×: No tiene", "nota": "", "priority": false, "isQualityGroup": false}, {"no": 33, "area": "Equipamiento / Indumentaria", "item": "Elementos para limpieza de bahía", "weight": 0.0152173913, "criterio": "Ο: Tiene\n×: No tiene", "nota": "Se recomienda secador de piso, escoba.", "priority": false, "isQualityGroup": false}, {"no": 34, "area": "Equipamiento / Indumentaria", "item": "EPP - Elementos de protección personal (delantal, botas, guantes, protector auditivo) x lavador", "weight": 0.0152173913, "criterio": "Ο: Tiene\n×: No tiene", "nota": "Delantal y botas (opcional). \nGuantes y protector auditivo (obligatorio)", "priority": false, "isQualityGroup": false}, {"no": 35, "area": "Operación de Lavado", "item": "Los SOP de LAVADO están disponibles para todos los modelos.", "weight": 0.0625, "criterio": "Ο: Tiene\n×: No tiene", "nota": "Los SOP deben estar visibles en el puesto de trabajo y el proceso claramente identificable", "priority": true, "isQualityGroup": false}, {"no": 36, "area": "Operación de Lavado", "item": "El Lavado se realiza de acuerdo con el SOP.", "weight": 0.0625, "criterio": "Ο: Los lavadores realizan el lavado en la secuencia correcta según los procedimientos\nΔ: Existen minimas diferencias entre los procedimientos de Lavado y la secuencia real\n×: Existen diferencias marcadas entre los procedimientos de Lavado y las secuencia real.", "nota": "Comparar los SOP contra la secuencia real de lavado", "priority": true, "isQualityGroup": false}, {"no": 37, "area": "Operación de Lavado", "item": "Se mantiene limpio el puesto de trabajo y se hace 5S", "weight": 0.0625, "criterio": "Ο: Se realiza limpieza cada 2 vehículos y 5S\nΔ: Se realiza limpieza cada 2 vehículos pero falta 5S\n×: No se cumple la frecuencia de limpieza ni 5S", "nota": "", "priority": false, "isQualityGroup": false}, {"no": 38, "area": "Operación de Lavado", "item": "Los Lavados son terminados dentro del plazo establecido para el modelo", "weight": 0.0625, "criterio": "Ο: 90% o más de los Lavados son entregadas a tiempo\nΔ: 80% - 89%\n×: Menor al 80%", "nota": "Verificar al menos 8 vehículos y compararlo contra el menú estándar de Lavado", "priority": true, "isQualityGroup": false}, {"no": 39, "area": "Operación de Lavado", "item": "Calidad de Lavado", "weight": 0.25, "criterio": "Ο: 90% o más de los Lavados OK\nΔ: 80% - 89%\n×: Menor al 80%", "nota": "Verificar calidad en al menos 8 vehículos (\"OK\" o \"NG\")", "priority": true, "isQualityGroup": true}];
     const TWSO_QUALITY_CHECKS = [{"id": 1, "label": "Limpieza y brillo en la Carroceria", "weight": 0.0192307692}, {"id": 2, "label": "Limpieza de los Vidrios", "weight": 0.0192307692}, {"id": 3, "label": "Limpieza de las Llantas", "weight": 0.0192307692}, {"id": 4, "label": "Limpieza interior guardabarro", "weight": 0.0192307692}, {"id": 5, "label": "Limpieza partes Inferiores (bajos de carrocería)", "weight": 0.0192307692}, {"id": 6, "label": "Limpieza en marcos Interiores", "weight": 0.0192307692}, {"id": 7, "label": "Limpieza Paneles interiores", "weight": 0.0192307692}, {"id": 8, "label": "Limpieza de Motor e interior de capot", "weight": 0.0192307692}, {"id": 9, "label": "Limpieza de alfombras", "weight": 0.0192307692}, {"id": 10, "label": "Limpieza y brillo de cromados", "weight": 0.0192307692}, {"id": 11, "label": "Aspirado interior", "weight": 0.0192307692}, {"id": 12, "label": "Aspirado de baul / Lavado de caja", "weight": 0.0192307692}, {"id": 13, "label": "Calidad de secado", "weight": 0.0192307692}];
+    const TWSO_ALLOWED_BRANCHES = ["Autolux Jujuy", "Autolux Salta"];
     const TWSO_BRANCH_CODES = {
       "Autolux Jujuy": "LUX (J)",
-      "Autolux Salta": "LUX (S)",
-      "Autolux Tartagal": "LUX (T)",
-      "Autolux Lajitas": "LUX (L)"
+      "Autolux Salta": "LUX (S)"
     };
 
     // ==================== CONFIGURACIÓN COMPARTIDA Y PERSONAL POR SUCURSAL ====================
@@ -2417,7 +2844,7 @@
         state.plans = consolidatePlansMonthly([...state.plans, ...plansToUpsert]);
       }
 
-      safeLSSet(LS_KEYS.AUDITS, state.audits);
+      saveAuditsToLS();
       safeLSSet(LS_KEYS.PLANS, state.plans);
       updateNavBadges();
       renderDashboard();
@@ -2481,12 +2908,16 @@
 
     // ==================== CÓDIGO GOOGLE APPS SCRIPT EMBEBIDO ====================
     const APPS_SCRIPT_CODE = `// =========================================================================
-// AUTOLUX CALIDAD v8 — GOOGLE APPS SCRIPT (Code.gs)
-// Sin columnas duplicadas + Responsable = Jefe del Área + Planes Mensuales
-// + Usuarios con aprobación Admin + Sitio Compartido + Envío Real de Mail con PDF
+// AUTOLUX CALIDAD v10 — GOOGLE APPS SCRIPT (Code.gs)
+// Google Drive automático para Evidencia Fotográfica + Sin columnas duplicadas
+// + Planes Mensuales + Usuarios con aprobación Admin + Sitio Compartido + Mail con PDF
 // =========================================================================
 
 var ADMIN_EMAIL = 'practicautoluxmelani@gmail.com';
+// Opcional: si querés usar una carpeta específica de Google Drive, pegá aquí su ID (lo que va después de /folders/).
+// Si lo dejás vacío, se crea automáticamente la carpeta "Autolux_Calidad_Fotos" junto a esta planilla.
+var PHOTOS_DRIVE_FOLDER_ID = '';
+var PHOTOS_DRIVE_FOLDER_NAME = 'Autolux_Calidad_Fotos';
 
 var AREA_HEAD_ROLES_ = {
   'Citas Presencial': 'Jefe de Citas',
@@ -2866,6 +3297,61 @@ function appendRowByMap_(sh, obj) {
   sh.appendRow(row);
 }
 
+function writePrependMatrix_(sh, matrix) {
+  if (!matrix || !matrix.length) return;
+  var numRows = matrix.length;
+  var numCols = matrix[0].length;
+  if (sh.getLastRow() > 1) {
+    sh.insertRowsAfter(1, numRows);
+  }
+  var rng = sh.getRange(2, 1, numRows, numCols);
+  rng.setValues(matrix);
+  rng.setBackground('#FFFFFF').setFontColor('#0F172A').setFontWeight('normal');
+}
+
+function prependRowBySpecs_(sh, obj, specs) {
+  var map = getHeaderMap_(sh);
+  var lastCol = sh.getLastColumn();
+  var row = new Array(lastCol);
+  for (var i = 0; i < lastCol; i++) row[i] = '';
+  specs.forEach(function(spec) {
+    var val = obj[spec.canonical];
+    if (val === undefined) return;
+    var col = resolveColForSpec_(map, spec);
+    if (col) row[col - 1] = val;
+  });
+  writePrependMatrix_(sh, [row]);
+}
+
+function prependRowsBySpecs_(sh, objs, specs) {
+  if (!objs || !objs.length) return;
+  var map = getHeaderMap_(sh);
+  var lastCol = sh.getLastColumn();
+  var matrix = objs.map(function(obj) {
+    var row = new Array(lastCol);
+    for (var i = 0; i < lastCol; i++) row[i] = '';
+    specs.forEach(function(spec) {
+      var val = obj[spec.canonical];
+      if (val === undefined) return;
+      var col = resolveColForSpec_(map, spec);
+      if (col) row[col - 1] = val;
+    });
+    return row;
+  });
+  writePrependMatrix_(sh, matrix);
+}
+
+function prependRowByMap_(sh, obj) {
+  var map = getHeaderMap_(sh);
+  var lastCol = sh.getLastColumn();
+  var row = new Array(lastCol);
+  for (var i = 0; i < lastCol; i++) row[i] = '';
+  Object.keys(obj).forEach(function(k) {
+    if (map[k]) row[map[k] - 1] = obj[k];
+  });
+  writePrependMatrix_(sh, [row]);
+}
+
 function setFieldsByMap_(sh, rowNum, obj) {
   var map = getHeaderMap_(sh);
   Object.keys(obj).forEach(function(k) {
@@ -2888,7 +3374,8 @@ function readSheetObjects_(sh) {
       if (!h) continue;
       var v = values[r][c];
       if (v instanceof Date) {
-        v = Utilities.formatDate(v, Session.getScriptTimeZone(), 'yyyy-MM-dd');
+        var fmtD = (h === 'Fecha_Hora' || h === 'Ultima_Actualizacion') ? 'yyyy-MM-dd HH:mm' : 'yyyy-MM-dd';
+        v = Utilities.formatDate(v, Session.getScriptTimeZone(), fmtD);
       }
       var isNonEmpty = (v !== '' && v !== null && v !== undefined);
       if (isNonEmpty) hasVal = true;
@@ -2940,7 +3427,10 @@ function ensureAllSheets_(ss) {
   var shDet = getOrCreateSheetWithSpecs_(ss, 'Detalle_Items', DET_SPECS_);
   var shPlan = getOrCreateSheetWithSpecs_(ss, 'Planes_de_Accion', PLAN_SPECS_);
   var shResp = getOrCreateSheet_(ss, 'Responsables_Areas', [
-    'Sucursal', 'Area', 'Nombre', 'Email', 'CC'
+    'Sucursal', 'Area', 'Nombre', 'Email', 'CC', 'Ultima_Actualizacion', 'Actualizado_Por'
+  ]);
+  var shRespLog = getOrCreateSheet_(ss, 'Historial_Responsables', [
+    'Fecha_Hora', 'Usuario', 'Email', 'Sucursal', 'Detalle'
   ]);
   var shUsers = getOrCreateSheet_(ss, 'Usuarios', [
     'User_ID', 'Email', 'Nombre', 'Cargo', 'Sucursal', 'Rol', 'Estado', 'Password_Hash', 'Fecha_Alta'
@@ -2951,7 +3441,10 @@ function ensureAllSheets_(ss) {
     'Conteo_O', 'Conteo_Tri', 'Conteo_X', 'Calidad_OK', 'Calidad_NG',
     'Observacion_General', 'Items_JSON', 'Calidad_JSON', 'Ultima_Actualizacion'
   ]);
-  return { shAud: shAud, shDet: shDet, shPlan: shPlan, shResp: shResp, shUsers: shUsers, shTwso: shTwso };
+  var shPhotos = getOrCreateSheet_(ss, 'Evidencia_Fotografica', [
+    'Photo_ID', 'Ref_ID', 'Tipo', 'Tag', 'Caption', 'Drive_File_ID', 'Drive_URL', 'Fecha_Registro'
+  ]);
+  return { shAud: shAud, shDet: shDet, shPlan: shPlan, shResp: shResp, shRespLog: shRespLog, shUsers: shUsers, shTwso: shTwso, shPhotos: shPhotos };
 }
 
 function jsonOut_(obj) {
@@ -3132,6 +3625,152 @@ function consolidateMonthlyPlansSheet_(shPlan, shDet, criteriaCatalog, today) {
   return result;
 }
 
+function getOrCreatePhotosRootFolder_(ss) {
+  var customId = String(PHOTOS_DRIVE_FOLDER_ID || '').trim();
+  if (customId) {
+    return DriveApp.getFolderById(customId);
+  }
+  var props = PropertiesService.getScriptProperties();
+  var cachedId = props.getProperty('PHOTOS_DRIVE_FOLDER_ID');
+  if (cachedId) {
+    try {
+      var cachedFolder = DriveApp.getFolderById(cachedId);
+      if (cachedFolder && !cachedFolder.isTrashed()) return cachedFolder;
+    } catch (e) {}
+  }
+
+  var parentFolder = DriveApp.getRootFolder();
+  try {
+    var ssFile = DriveApp.getFileById(ss.getId());
+    var parents = ssFile.getParents();
+    if (parents.hasNext()) parentFolder = parents.next();
+  } catch (e) {}
+
+  var existing = parentFolder.getFoldersByName(PHOTOS_DRIVE_FOLDER_NAME);
+  var folder = existing.hasNext() ? existing.next() : parentFolder.createFolder(PHOTOS_DRIVE_FOLDER_NAME);
+  props.setProperty('PHOTOS_DRIVE_FOLDER_ID', folder.getId());
+  return folder;
+}
+
+function getOrCreateMonthPhotosFolder_(ss, ym) {
+  var root = getOrCreatePhotosRootFolder_(ss);
+  var subName = String(ym || '').trim() || Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM');
+  var it = root.getFoldersByName(subName);
+  return it.hasNext() ? it.next() : root.createFolder(subName);
+}
+
+function saveBase64PhotoToDrive_(folder, dataUrl, fileBaseName) {
+  var raw = String(dataUrl || '');
+  var match = raw.match(/^data:(image\\/[a-zA-Z0-9.+-]+);base64,([\\s\\S]+)$/);
+  if (!match) return null;
+  var mime = match[1];
+  var ext = (mime.indexOf('png') !== -1) ? '.png' : '.jpg';
+  var cleanB64 = match[2].replace(/\\s+/g, '');
+  var bytes = Utilities.base64Decode(cleanB64);
+  var blob = Utilities.newBlob(bytes, mime, fileBaseName + ext);
+  var file = folder.createFile(blob);
+  return {
+    fileId: file.getId(),
+    url: file.getUrl()
+  };
+}
+
+function deletePhotoRowsByRef_(shPhotos, refId) {
+  var target = String(refId || '').trim();
+  if (!target || shPhotos.getLastRow() < 2) return 0;
+  var map = getHeaderMap_(shPhotos);
+  var refCol = (map['Ref_ID'] || 2) - 1;
+  var fidCol = (map['Drive_File_ID'] || 6) - 1;
+  var vals = shPhotos.getDataRange().getValues();
+  var removed = 0;
+  for (var r = vals.length - 1; r >= 1; r--) {
+    if (String(vals[r][refCol] || '').trim() === target) {
+      var fid = String(vals[r][fidCol] || '').trim();
+      if (fid) {
+        try { DriveApp.getFileById(fid).setTrashed(true); } catch (e) {}
+      }
+      shPhotos.deleteRow(r + 1);
+      removed++;
+    }
+  }
+  return removed;
+}
+
+function readPhotoMetaLightweight_(shPhotos) {
+  var lastRow = shPhotos.getLastRow();
+  if (lastRow < 2) return [];
+  var map = getHeaderMap_(shPhotos);
+  var vals = shPhotos.getRange(2, 1, lastRow - 1, shPhotos.getLastColumn()).getValues();
+  var cId = (map['Photo_ID'] || 1) - 1;
+  var cRef = (map['Ref_ID'] || 2) - 1;
+  var cTipo = (map['Tipo'] || 3) - 1;
+  var cTag = (map['Tag'] || 4) - 1;
+  var cCap = (map['Caption'] || 5) - 1;
+  var cFid = (map['Drive_File_ID'] || 6) - 1;
+  var cUrl = (map['Drive_URL'] || 7) - 1;
+  var out = [];
+  for (var i = 0; i < vals.length; i++) {
+    var row = vals[i];
+    var rid = String(row[cRef] || '').trim();
+    if (!rid) continue;
+    out.push({
+      id: String(row[cId] || ('ph_' + i)),
+      refId: rid,
+      tipo: String(row[cTipo] || 'audit'),
+      tag: String(row[cTag] || 'General'),
+      caption: String(row[cCap] || ''),
+      driveFileId: String(row[cFid] || ''),
+      driveUrl: String(row[cUrl] || '')
+    });
+  }
+  return out;
+}
+
+function readPhotosForRefs_(shPhotos, refIds) {
+  var lastRow = shPhotos.getLastRow();
+  if (lastRow < 2 || !refIds || !refIds.length) return [];
+  var wanted = {};
+  refIds.forEach(function(id) {
+    var k = String(id || '').trim();
+    if (k) wanted[k] = true;
+  });
+  var map = getHeaderMap_(shPhotos);
+  var vals = shPhotos.getDataRange().getValues();
+  var cId = (map['Photo_ID'] || 1) - 1;
+  var cRef = (map['Ref_ID'] || 2) - 1;
+  var cTipo = (map['Tipo'] || 3) - 1;
+  var cTag = (map['Tag'] || 4) - 1;
+  var cCap = (map['Caption'] || 5) - 1;
+  var cFid = (map['Drive_File_ID'] || 6) - 1;
+  var cUrl = (map['Drive_URL'] || 7) - 1;
+  var out = [];
+  for (var i = 1; i < vals.length; i++) {
+    var row = vals[i];
+    var rid = String(row[cRef] || '').trim();
+    if (!wanted[rid]) continue;
+    var fid = String(row[cFid] || '').trim();
+    if (!fid) continue;
+    try {
+      var file = DriveApp.getFileById(fid);
+      if (file.isTrashed()) continue;
+      var blob = file.getBlob();
+      var mime = blob.getContentType() || 'image/jpeg';
+      var b64 = Utilities.base64Encode(blob.getBytes());
+      out.push({
+        id: String(row[cId] || ('ph_' + i)),
+        refId: rid,
+        tipo: String(row[cTipo] || 'audit'),
+        tag: String(row[cTag] || 'General'),
+        caption: String(row[cCap] || ''),
+        driveFileId: fid,
+        driveUrl: String(row[cUrl] || file.getUrl()),
+        dataUrl: 'data:' + mime + ';base64,' + b64
+      });
+    } catch (e) {}
+  }
+  return out;
+}
+
 function doGet(e) {
   try {
     var action = (e && e.parameter && e.parameter.action) ? e.parameter.action : 'ping';
@@ -3157,7 +3796,9 @@ function doGet(e) {
         return formatNormalizedPlanForResponse_(normalizePlanInput_(r));
       });
       var resps = readSheetObjects_(sheets.shResp);
+      var respLog = readSheetObjects_(sheets.shRespLog);
       var twsoList = readSheetObjects_(sheets.shTwso);
+      var photoMeta = readPhotoMetaLightweight_(sheets.shPhotos);
       return jsonOut_({
         ok: true,
         sheetName: ss.getName(),
@@ -3171,8 +3812,25 @@ function doGet(e) {
         planes: pls,
         plans: pls,
         responsables: resps,
-        twso: twsoList
+        respLog: respLog,
+        twso: twsoList,
+        photoMeta: photoMeta
       });
+    }
+
+    if (action === 'getPhotos') {
+      var singleRef = (e && e.parameter && e.parameter.refId) ? String(e.parameter.refId).trim() : '';
+      var multiRefs = (e && e.parameter && e.parameter.refIds) ? String(e.parameter.refIds).trim() : '';
+      var refList = [];
+      if (singleRef) refList.push(singleRef);
+      if (multiRefs) {
+        multiRefs.split(',').forEach(function(r) {
+          var clean = String(r || '').trim();
+          if (clean && refList.indexOf(clean) === -1) refList.push(clean);
+        });
+      }
+      var photosOut = readPhotosForRefs_(sheets.shPhotos, refList);
+      return jsonOut_({ ok: true, photos: photosOut });
     }
 
     return jsonOut_({ ok: false, error: 'Acción GET no reconocida: ' + action });
@@ -3318,20 +3976,22 @@ function doPost(e) {
         if (String(audVals[i][(audMap['Audit_ID'] || 1) - 1]) === String(a.id)) { existsAud = true; break; }
       }
       if (!existsAud) {
-        appendRowBySpecs_(sheets.shAud, {
+        var nowReg = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd HH:mm');
+        prependRowBySpecs_(sheets.shAud, {
           Audit_ID: a.id, Fecha: a.date, Sucursal: a.branch, Area: a.area, Auditado: a.auditee, Auditor: a.auditor,
           OR_Referencia: a.ref || 'N/A', Cumple_1: m.pass || 0, Desvios_0: m.fail || 0, No_Aplica: m.na || 0,
           Evaluables: m.evaluated || 0, Porcentaje_Cumplimiento: m.percent || 0,
           Email_Responsable: a.respEmail || '', Email_CC: a.respCC || '',
-          Observacion_General: a.generalObs || '', Fecha_Registro: today
+          Observacion_General: a.generalObs || '', Fecha_Registro: nowReg
         }, AUD_SPECS_);
-        (data.detailItems || []).forEach(function(it) {
-          appendRowBySpecs_(sheets.shDet, {
+        var detObjs = (data.detailItems || []).map(function(it) {
+          return {
             Audit_ID: a.id, Fecha: a.date, Sucursal: a.branch, Area: a.area, Auditado: it.auditado || a.auditee,
             Item_ID: it.id, Referencia: it.ref || '', Actividad: it.act || it.ref || '',
             Criterio: it.criterio || '', Resultado: it.estado || '', Observacion: it.obs || ''
-          }, DET_SPECS_);
+          };
         });
+        prependRowsBySpecs_(sheets.shDet, detObjs, DET_SPECS_);
       }
 
       // Agrupar planes por Período mensual + Sucursal + Área + Criterio en UNA sola fila sin duplicar columnas
@@ -3687,7 +4347,7 @@ function doPost(e) {
         if (String(twVals[ti][twIdCol] || '').trim() === tId) { foundTwRow = ti + 1; break; }
       }
       if (foundTwRow) setFieldsByMap_(sheets.shTwso, foundTwRow, rowFields);
-      else appendRowByMap_(sheets.shTwso, rowFields);
+      else prependRowByMap_(sheets.shTwso, rowFields);
       return jsonOut_({ ok: true, updated: !!foundTwRow });
     }
 
@@ -3707,18 +4367,86 @@ function doPost(e) {
           deletedTw = true;
         }
       }
+      deletePhotoRowsByRef_(sheets.shPhotos, delId);
       return jsonOut_({ ok: true, deleted: deletedTw });
+    }
+
+    if (action === 'savePhotos') {
+      var refIdP = String(data.refId || '').trim();
+      var tipoP = String(data.tipo || 'audit').trim();
+      if (!refIdP) return jsonOut_({ ok: false, error: 'Falta refId.' });
+      if (data.replaceExisting) {
+        deletePhotoRowsByRef_(sheets.shPhotos, refIdP);
+      }
+      var photosIn = Array.isArray(data.photos) ? data.photos : [];
+      var nowPh = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd HH:mm');
+      var ymPh = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM');
+      var folderPh = getOrCreateMonthPhotosFolder_(ss, ymPh);
+      var savedItems = [];
+      photosIn.forEach(function(ph, idxPh) {
+        var du = String(ph.dataUrl || '');
+        if (!du || du.indexOf('data:image/') !== 0) return;
+        var pId = String(ph.id || ('ph_' + new Date().getTime() + '_' + idxPh));
+        var safeTag = slugKey_(ph.tag || 'General').slice(0, 20) || 'GENERAL';
+        var fileName = today + '_' + tipoP + '_' + refIdP + '_' + safeTag + '_' + (idxPh + 1);
+        var drv = saveBase64PhotoToDrive_(folderPh, du, fileName);
+        if (!drv) return;
+        prependRowByMap_(sheets.shPhotos, {
+          Photo_ID: pId,
+          Ref_ID: refIdP,
+          Tipo: tipoP,
+          Tag: String(ph.tag || 'General'),
+          Caption: String(ph.caption || ''),
+          Drive_File_ID: drv.fileId,
+          Drive_URL: drv.url,
+          Fecha_Registro: nowPh
+        });
+        savedItems.push({ id: pId, driveFileId: drv.fileId, driveUrl: drv.url });
+      });
+      return jsonOut_({ ok: true, saved: savedItems.length, items: savedItems, folderUrl: folderPh.getUrl() });
+    }
+
+    if (action === 'deletePhotos') {
+      var refIdDel = String(data.refId || '').trim();
+      var remCount = refIdDel ? deletePhotoRowsByRef_(sheets.shPhotos, refIdDel) : 0;
+      return jsonOut_({ ok: true, removed: remCount });
     }
 
     if (action === 'saveResponsables') {
       var list = data.responsables || [];
+      var nowTs = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd HH:mm');
+      var editorName = String(data.updatedByName || '').trim() || 'Usuario';
+      var editorEmail = String(data.updatedByEmail || '').trim();
+      var editorLabel = editorEmail ? (editorName + ' (' + editorEmail + ')') : editorName;
+      var editedBranch = String(data.editedBranch || '').trim();
+      var changesSummary = String(data.changesSummary || 'Configuración actualizada').trim();
+
       if (sheets.shResp.getLastRow() > 1) {
         sheets.shResp.getRange(2, 1, sheets.shResp.getLastRow() - 1, sheets.shResp.getLastColumn()).clearContent();
       }
       list.forEach(function(item) {
-        appendRowByMap_(sheets.shResp, { Sucursal: item.branch || item.sucursal || 'Autolux Salta', Area: item.area || '', Nombre: item.name || '', Email: item.email || '', CC: item.cc || '' });
+        var bName = item.branch || item.sucursal || 'Autolux Salta';
+        var isEditedB = (!editedBranch || bName === editedBranch);
+        appendRowByMap_(sheets.shResp, {
+          Sucursal: bName,
+          Area: item.area || '',
+          Nombre: item.name || '',
+          Email: item.email || '',
+          CC: item.cc || '',
+          Ultima_Actualizacion: isEditedB ? nowTs : (item.updatedAt || ''),
+          Actualizado_Por: isEditedB ? editorLabel : (item.updatedBy || '')
+        });
       });
-      return jsonOut_({ ok: true });
+
+      var logEntry = {
+        Fecha_Hora: nowTs,
+        Usuario: editorName,
+        Email: editorEmail,
+        Sucursal: editedBranch || 'General',
+        Detalle: changesSummary
+      };
+      prependRowByMap_(sheets.shRespLog, logEntry);
+      return jsonOut_({ ok: true, updatedAt: nowTs, updatedBy: editorLabel, logEntry: logEntry });
     }
 
     return jsonOut_({ ok: false, error: 'Acción POST no reconocida: ' + action });
@@ -3737,6 +4465,7 @@ function doPost(e) {
       users: [],
       branches: [...DEFAULT_BRANCHES],
       responsables: {},
+      respLog: [],
       selectedRespBranch: 'Autolux Jujuy',
       audits: [],
       plans: [],
@@ -3801,8 +4530,172 @@ function doPost(e) {
       // Botón Actualizar Puntajes OR solo para usuarios con cargo Calidad
       document.getElementById('btn-dash-update-or')?.classList.toggle('hidden', !quality);
 
+      document.getElementById('resp-admin-log-card')?.classList.toggle('hidden', !admin);
       if (typeof updateTwsoAccessUI === 'function') updateTwsoAccessUI();
     }
+
+    // ==================== ORDENAMIENTO: ÚLTIMA AUDITORÍA SIEMPRE ARRIBA ====================
+    function getRecordSortTimestamp(rec) {
+      if (!rec) return 0;
+      if (rec.savedAt) {
+        const ts = Date.parse(rec.savedAt);
+        if (!isNaN(ts)) return ts;
+      }
+      const idStr = String(rec.id || '');
+      const m = idStr.match(/(?:aud_|twso_)(\d{10,})/);
+      if (m) return Number(m[1]) || 0;
+      if (rec.fechaRegistro) {
+        const ts = Date.parse(String(rec.fechaRegistro).replace(' ', 'T'));
+        if (!isNaN(ts)) return ts;
+      }
+      if (rec.updatedAt) {
+        const ts = Date.parse(String(rec.updatedAt).replace(' ', 'T'));
+        if (!isNaN(ts)) return ts;
+      }
+      return 0;
+    }
+
+    function compareRecordsNewestFirst(a, b) {
+      const da = String(a?.date || '');
+      const db = String(b?.date || '');
+      if (db !== da) return db.localeCompare(da);
+      const ta = getRecordSortTimestamp(a);
+      const tb = getRecordSortTimestamp(b);
+      if (tb !== ta) return tb - ta;
+      return String(b?.id || '').localeCompare(String(a?.id || ''));
+    }
+
+    // ==================== PROTECCIÓN CONTRA SALIDA ACCIDENTAL DE AUDITORÍA ====================
+    let pendingLeaveAuditAction = null;
+
+    function hasActiveUnsavedAudit() {
+      const auditOpen = state.activeAudit && !document.getElementById('audit-checklist-section')?.classList.contains('hidden');
+      if (auditOpen) {
+        const m = calculateAuditMetrics(state.activeAudit);
+        return {
+          type: 'audit',
+          area: state.activeAudit.area,
+          auditee: state.activeAudit.auditee,
+          isServicio: state.activeAudit.area === 'Servicio',
+          answered: m.answered,
+          total: m.total
+        };
+      }
+      const twsoOpen = state.activeTwso && !document.getElementById('twso-editor-view')?.classList.contains('hidden');
+      if (twsoOpen) {
+        const m = calculateTwsoMetrics(state.activeTwso);
+        return {
+          type: 'twso',
+          area: 'TWSO (Lavadero)',
+          auditee: state.activeTwso.branch || '',
+          isServicio: false,
+          answered: m.answered,
+          total: m.totalItems
+        };
+      }
+      return null;
+    }
+
+    function pushAuditHistoryGuard() {
+      try {
+        if (!history.state || !history.state.autoluxAuditGuard) {
+          history.pushState({ autoluxAuditGuard: true }, '', window.location.href);
+        }
+      } catch {}
+    }
+
+    function discardActiveAuditSilently() {
+      if (state.activeAudit) {
+        state.activeAudit = null;
+        toggleServicioPauseUI(false);
+        document.getElementById('audit-checklist-section')?.classList.add('hidden');
+        document.getElementById('audit-setup-card')?.classList.remove('hidden');
+        renderPausedAudits();
+      }
+      if (state.activeTwso) {
+        state.activeTwso = null;
+        document.getElementById('twso-editor-view')?.classList.add('hidden');
+        document.getElementById('twso-list-view')?.classList.remove('hidden');
+        renderTwsoList();
+      }
+    }
+
+    function requestLeaveActiveAudit(onConfirmExit) {
+      const info = hasActiveUnsavedAudit();
+      if (!info) {
+        if (typeof onConfirmExit === 'function') onConfirmExit();
+        return;
+      }
+      pendingLeaveAuditAction = onConfirmExit;
+      const msgEl = document.getElementById('leave-audit-msg');
+      if (msgEl) {
+        msgEl.innerHTML = `Tenés una auditoría de <b>${escapeHtml(info.area)}</b>${info.auditee ? ` (<b>${escapeHtml(info.auditee)}</b>)` : ''} en proceso con <b>${info.answered}/${info.total}</b> punto(s) cargados sin guardar.<br>¿Confirmás que querés salir y descartar el avance?`;
+      }
+      document.getElementById('btn-leave-audit-pause')?.classList.toggle('hidden', !info.isServicio);
+      document.getElementById('modal-leave-audit')?.classList.remove('hidden');
+    }
+
+    window.cancelLeaveActiveAudit = function() {
+      pendingLeaveAuditAction = null;
+      closeModal('modal-leave-audit');
+    };
+
+    window.pauseAndLeaveActiveAudit = function() {
+      const cb = pendingLeaveAuditAction;
+      pendingLeaveAuditAction = null;
+      closeModal('modal-leave-audit');
+      if (state.activeAudit && state.activeAudit.area === 'Servicio') {
+        pauseCurrentAudit();
+      }
+      if (typeof cb === 'function') cb();
+    };
+
+    window.confirmLeaveActiveAudit = function() {
+      const cb = pendingLeaveAuditAction;
+      pendingLeaveAuditAction = null;
+      closeModal('modal-leave-audit');
+      discardActiveAuditSilently();
+      if (typeof cb === 'function') cb();
+    };
+
+    window.addEventListener('beforeunload', function(e) {
+      if (hasActiveUnsavedAudit()) {
+        e.preventDefault();
+        e.returnValue = '';
+      }
+    });
+
+    window.addEventListener('popstate', function() {
+      if (hasActiveUnsavedAudit()) {
+        pushAuditHistoryGuard();
+        requestLeaveActiveAudit(() => {
+          showToast('Saliste de la auditoría en curso', 'info');
+        });
+      }
+    });
+
+    document.addEventListener('keydown', function(e) {
+      if (!hasActiveUnsavedAudit()) return;
+      const leaveModal = document.getElementById('modal-leave-audit');
+      if (leaveModal && !leaveModal.classList.contains('hidden')) return;
+      const anyOtherModalOpen = ['modal-lightbox', 'modal-branch', 'modal-detail', 'modal-twso-detail', 'modal-mail', 'modal-area-report', 'modal-edit-plan', 'modal-admin-user', 'modal-confirm-delete', 'modal-test-email']
+        .some(id => { const el = document.getElementById(id); return el && !el.classList.contains('hidden'); });
+      if (anyOtherModalOpen) return;
+
+      const tag = (document.activeElement?.tagName || '').toUpperCase();
+      const inField = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || document.activeElement?.isContentEditable;
+      const isBackCombo = (e.altKey && e.key === 'ArrowLeft') || (e.key === 'Backspace' && !inField) || e.key === 'Escape';
+      if (isBackCombo) {
+        e.preventDefault();
+        requestLeaveActiveAudit(() => {
+          showToast('Saliste de la auditoría en curso', 'info');
+        });
+      }
+    });
+
+    window.addEventListener('resize', () => {
+      if (typeof updatePlansTopScrollbarWidth === 'function') updatePlansTopScrollbarWidth();
+    });
 
     function showAuthBanner(msg, type = 'info') {
       const el = document.getElementById('auth-status-banner');
@@ -4181,6 +5074,17 @@ function doPost(e) {
       state.plans = consolidatePlansMonthly(safeLSGet(LS_KEYS.PLANS, []));
       state.drafts = safeLSGet(LS_KEYS.DRAFTS, []);
       state.twsoAudits = safeLSGet(LS_KEYS.TWSO, []);
+      state.respLog = safeLSGet(LS_KEYS.RESP_LOG, []);
+      state.audits.sort(compareRecordsNewestFirst);
+      state.twsoAudits.sort(compareRecordsNewestFirst);
+      const [migA, migT, migD] = await Promise.all([
+        hydrateRecordsPhotosFromIDB(state.audits),
+        hydrateRecordsPhotosFromIDB(state.twsoAudits),
+        hydrateRecordsPhotosFromIDB(state.drafts)
+      ]);
+      if (migA) saveAuditsToLS();
+      if (migT) saveTwsoToLS();
+      if (migD) saveDraftsToLS();
 
       populateUserDatalist();
       populateStaticSelectors();
@@ -4480,7 +5384,11 @@ function doPost(e) {
       }
     }
 
-    window.handleLogout = function() {
+    window.handleLogout = function(forceLeave = false) {
+      if (!forceLeave && hasActiveUnsavedAudit()) {
+        requestLeaveActiveAudit(() => handleLogout(true));
+        return;
+      }
       localStorage.removeItem(LS_KEYS.SESSION);
       try { sessionStorage.removeItem('autolux_active_tab'); } catch {}
       state.currentUser = null;
@@ -4637,7 +5545,15 @@ function doPost(e) {
     };
 
     // ==================== NAVEGACIÓN ====================
-    window.switchMainTab = function(tab) {
+    window.switchMainTab = function(tab, forceLeave = false) {
+      if (!forceLeave) {
+        const activeInfo = hasActiveUnsavedAudit();
+        const activeTab = activeInfo?.type === 'audit' ? 'nueva' : (activeInfo?.type === 'twso' ? 'twso' : '');
+        if (activeInfo && tab !== activeTab) {
+          requestLeaveActiveAudit(() => switchMainTab(tab, true));
+          return;
+        }
+      }
       const tabs = ['dashboard', 'nueva', 'planes', 'twso', 'responsables', 'sheets', 'usuarios'];
       const admin = isAdminUser();
       const quality = isQualityUser();
@@ -4704,6 +5620,7 @@ function doPost(e) {
       const branch = state.selectedRespBranch || state.branches[0];
       ensureResponsablesBranch(branch);
 
+      renderRespAdminLog();
       document.getElementById('responsables-grid').innerHTML = AREA_NAMES.map((area, idx) => {
         const r = getRespFor(branch, area);
         return `
@@ -4731,25 +5648,156 @@ function doPost(e) {
       }).join('');
     }
 
+    function formatDateTimeAR(ts) {
+      const s = String(ts || '').trim();
+      if (!s) return '—';
+      const m = s.match(/^(\d{4})-(\d{2})-(\d{2})[T\s](\d{2}):(\d{2})/);
+      if (m) return `${m[3]}/${m[2]}/${m[1]} ${m[4]}:${m[5]}`;
+      return formatDateDDMMYYYY(s);
+    }
+
+    function getLocalNowFormatted() {
+      const d = new Date();
+      const pad = n => String(n).padStart(2, '0');
+      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    }
+
+    window.toggleRespHistoryTable = function() {
+      const panel = document.getElementById('resp-history-panel');
+      if (panel) panel.classList.toggle('hidden');
+    };
+
+    function renderRespAdminLog() {
+      const card = document.getElementById('resp-admin-log-card');
+      if (!card) return;
+      if (!isAdminUser()) {
+        card.classList.add('hidden');
+        return;
+      }
+      card.classList.remove('hidden');
+      const branch = state.selectedRespBranch || state.branches[0];
+      const infoEl = document.getElementById('resp-last-update-info');
+      const btnHist = document.getElementById('btn-toggle-resp-history');
+      const cntEl = document.getElementById('resp-history-count');
+      const tbody = document.getElementById('resp-history-tbody');
+
+      const logs = (state.respLog || []).slice();
+      const latestForBranch = logs.find(l => l.sucursal === branch);
+      const latestAny = logs[0] || null;
+
+      // Respaldo desde las filas de la sucursal si aún no hay log en Historial_Responsables
+      let fallbackBranchTs = '', fallbackBranchBy = '';
+      AREA_NAMES.forEach(ar => {
+        const r = getRespFor(branch, ar);
+        if (r.updatedAt && r.updatedAt > fallbackBranchTs) {
+          fallbackBranchTs = r.updatedAt;
+          fallbackBranchBy = r.updatedBy || '';
+        }
+      });
+
+      let summaryParts = [];
+      if (latestForBranch) {
+        const who = latestForBranch.email ? `${latestForBranch.usuario} (${latestForBranch.email})` : latestForBranch.usuario;
+        summaryParts.push(`<b>${escapeHtml(branch)}:</b> ${escapeHtml(formatDateTimeAR(latestForBranch.fechaHora))} por <b>${escapeHtml(who)}</b>${latestForBranch.detalle ? ` — <span class="text-slate-500">${escapeHtml(latestForBranch.detalle)}</span>` : ''}`);
+      } else if (fallbackBranchTs) {
+        summaryParts.push(`<b>${escapeHtml(branch)}:</b> ${escapeHtml(formatDateTimeAR(fallbackBranchTs))}${fallbackBranchBy ? ` por <b>${escapeHtml(fallbackBranchBy)}</b>` : ''}`);
+      } else {
+        summaryParts.push(`<b>${escapeHtml(branch)}:</b> Sin modificaciones registradas aún.`);
+      }
+
+      if (latestAny && latestAny.sucursal !== branch) {
+        const whoAny = latestAny.email ? `${latestAny.usuario} (${latestAny.email})` : latestAny.usuario;
+        summaryParts.push(`<span class="text-slate-500">Último cambio general (${escapeHtml(latestAny.sucursal)}): ${escapeHtml(formatDateTimeAR(latestAny.fechaHora))} por <b>${escapeHtml(whoAny)}</b></span>`);
+      }
+
+      if (infoEl) infoEl.innerHTML = summaryParts.join('<br>');
+      if (cntEl) cntEl.textContent = logs.length;
+      if (btnHist) btnHist.classList.toggle('hidden', logs.length === 0);
+
+      if (tbody) {
+        tbody.innerHTML = logs.slice(0, 15).map(l => `
+          <tr class="hover:bg-slate-50">
+            <td class="px-4 py-2 whitespace-nowrap font-mono text-[10px] text-slate-600">${escapeHtml(formatDateTimeAR(l.fechaHora))}</td>
+            <td class="px-4 py-2 font-semibold text-[#0F172A]">${escapeHtml(l.usuario || '—')}${l.email ? ` <span class="text-[10px] font-normal text-slate-400">(${escapeHtml(l.email)})</span>` : ''}</td>
+            <td class="px-4 py-2 whitespace-nowrap">${escapeHtml(l.sucursal || '—')}</td>
+            <td class="px-4 py-2 text-slate-600">${escapeHtml(l.detalle || 'Configuración actualizada')}</td>
+          </tr>`).join('');
+      }
+    }
+
     window.saveAllResponsables = async function() {
+      const branch = state.selectedRespBranch || state.branches[0];
+      ensureResponsablesBranch(branch);
+
+      // Detectar áreas modificadas antes de sobrescribir el estado
+      const changedAreas = [];
+      AREA_NAMES.forEach((area, idx) => {
+        const prev = getRespFor(branch, area);
+        const nVal = document.getElementById(`resp-name-${idx}`)?.value.trim() ?? prev.name;
+        const eVal = document.getElementById(`resp-email-${idx}`)?.value.trim() ?? prev.email;
+        const cVal = document.getElementById(`resp-cc-${idx}`)?.value.trim() ?? prev.cc;
+        if (nVal !== (prev.name || '') || eVal !== (prev.email || '') || cVal !== (prev.cc || '')) {
+          changedAreas.push(area);
+        }
+      });
+
       captureVisibleResponsablesIntoState();
+
+      const nowTs = getLocalNowFormatted();
+      const editorName = state.currentUser?.name || state.currentUser?.email || 'Usuario';
+      const editorEmail = state.currentUser?.email || '';
+      const editorLabel = editorEmail ? `${editorName} (${editorEmail})` : editorName;
+      const changesSummary = changedAreas.length
+        ? `Áreas editadas: ${changedAreas.join(', ')}`
+        : 'Guardado sin cambios en campos';
+
+      AREA_NAMES.forEach(area => {
+        setRespFor(branch, area, { updatedAt: nowTs, updatedBy: editorLabel });
+      });
+
       const flatList = [];
-      Object.keys(state.responsables).forEach(branch => {
+      Object.keys(state.responsables).forEach(b => {
         AREA_NAMES.forEach(area => {
-          const r = getRespFor(branch, area);
+          const r = getRespFor(b, area);
           if (r.name || r.email || r.cc) flatList.push(r);
         });
       });
+
+      const localEntry = {
+        fechaHora: nowTs,
+        usuario: editorName,
+        email: editorEmail,
+        sucursal: branch,
+        detalle: changesSummary
+      };
+      state.respLog.unshift(localEntry);
+      if (state.respLog.length > 50) state.respLog = state.respLog.slice(0, 50);
+
       safeLSSet(LS_KEYS.RESP, state.responsables);
+      safeLSSet(LS_KEYS.RESP_LOG, state.respLog);
+      renderRespAdminLog();
       onAuditAreaChange();
+
       if (state.sheetsCfg.scriptUrl) {
         try {
-          await postToAppsScript({ action: 'saveResponsables', responsables: flatList });
-          showToast(`Responsables y mails de ${state.selectedRespBranch} guardados en Google Sheets`, 'success');
+          const res = await postToAppsScript({
+            action: 'saveResponsables',
+            responsables: flatList,
+            editedBranch: branch,
+            updatedByName: editorName,
+            updatedByEmail: editorEmail,
+            changesSummary
+          });
+          if (res.ok && res.updatedAt) {
+            localEntry.fechaHora = res.updatedAt;
+            safeLSSet(LS_KEYS.RESP_LOG, state.respLog);
+            renderRespAdminLog();
+          }
+          showToast(`Responsables y mails de ${branch} guardados en Google Sheets`, 'success');
           return;
         } catch {}
       }
-      showToast(`Responsables de ${state.selectedRespBranch} guardados`, 'success');
+      showToast(`Responsables de ${branch} guardados`, 'success');
     };
 
     // ==================== NUEVA AUDITORÍA ====================
@@ -4934,6 +5982,7 @@ function doPost(e) {
       renderChecklistItems();
       renderPhotosGallery();
       updateLiveMetrics();
+      pushAuditHistoryGuard();
       window.scrollTo({ top: 0, behavior: 'smooth' });
       if (autoLinkedToastMsg) showToast(autoLinkedToastMsg, 'info');
     };
@@ -4994,7 +6043,8 @@ function doPost(e) {
       if (idx !== -1) state.drafts[idx] = snapshot;
       else state.drafts.unshift(snapshot);
 
-      safeLSSet(LS_KEYS.DRAFTS, state.drafts);
+      idbPutPhotos(snapshot.id, snapshot.photos || []);
+      saveDraftsToLS();
       state.activeAudit = null;
       clearAuditAuditeeInputs(true);
       toggleServicioPauseUI(false);
@@ -5006,12 +6056,14 @@ function doPost(e) {
       showToast(`Auditoría de ${snapshot.auditee} pausada. Podés retomarla en la entrega.`, 'warning');
     };
 
-    window.resumePausedAudit = function(draftId) {
+    window.resumePausedAudit = async function(draftId) {
       const draft = state.drafts.find(d => d.id === draftId);
       if (!draft) return showToast('No se encontró el borrador', 'error');
 
       state.activeAudit = JSON.parse(JSON.stringify(draft));
       const a = state.activeAudit;
+      const cachedDraftPhotos = await idbGetPhotos(a.id);
+      if (cachedDraftPhotos.length > 0) a.photos = mergePhotoLists(cachedDraftPhotos, a.photos || []);
 
       document.getElementById('sticky-area-badge').textContent = a.area;
       document.getElementById('sticky-meta-info').textContent = `${a.branch} · Auditado: ${a.auditee} · ${formatDateDDMMYYYY(a.date)}${a.ref ? ' · ' + a.ref : ''}`;
@@ -5024,6 +6076,7 @@ function doPost(e) {
       renderChecklistItems();
       renderPhotosGallery();
       updateLiveMetrics();
+      pushAuditHistoryGuard();
 
       if (a.area === 'Servicio') {
         const st = getServicioStageStats(a);
@@ -5042,7 +6095,8 @@ function doPost(e) {
       if (!draft) return;
       if (!confirm(`¿Descartar la auditoría pausada de ${draft.auditee} (${draft.area})? Se perderán las respuestas sin guardar.`)) return;
       state.drafts = state.drafts.filter(d => d.id !== draftId);
-      safeLSSet(LS_KEYS.DRAFTS, state.drafts);
+      idbDeletePhotos(draftId);
+      saveDraftsToLS();
       renderPausedAudits();
       updateNavBadges();
       showToast('Borrador descartado', 'info');
@@ -5106,20 +6160,9 @@ function doPost(e) {
     }
 
     window.cancelCurrentAudit = function() {
-      const a = state.activeAudit;
-      if (a && a.area === 'Servicio') {
-        const m = calculateAuditMetrics(a);
-        if (m.answered > 0 || (a.photos && a.photos.length > 0)) {
-          if (confirm('Tenés avances cargados en esta auditoría de Servicio.\n\n• Aceptar: PAUSAR y guardar borrador para continuar en la entrega.\n• Cancelar: Volver a Datos sin guardar borrador.')) {
-            pauseCurrentAudit();
-            return;
-          }
-        }
-      }
-      toggleServicioPauseUI(false);
-      document.getElementById('audit-checklist-section').classList.add('hidden');
-      document.getElementById('audit-setup-card').classList.remove('hidden');
-      renderPausedAudits();
+      requestLeaveActiveAudit(() => {
+        showToast('Volviste a los datos de la auditoría', 'info');
+      });
     };
 
     function renderChecklistItems() {
@@ -5192,10 +6235,15 @@ function doPost(e) {
               </div>
               <p class="text-sm font-semibold text-[#0F172A] pt-1">${item.preg}</p>
             </div>
-            <button type="button" onclick="triggerItemPhoto('ID ${item.id}')" class="self-start shrink-0 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold flex items-center gap-1.5">
-              <i class="fa-solid fa-camera text-[#DC2626]"></i> Foto
-              <span id="item-photo-badge-${item.id}" class="hidden ml-0.5 px-1.5 py-0.5 rounded-full bg-[#DC2626] text-white text-[10px] font-bold">0</span>
-            </button>
+            <div class="self-start shrink-0 flex items-center gap-1.5">
+              <button type="button" onclick="triggerItemPhoto('ID ${item.id}', 'camera')" title="Abrir cámara directamente" class="px-2.5 py-1.5 rounded-xl bg-red-50 hover:bg-red-100 text-[#DC2626] border border-red-200 text-xs font-semibold flex items-center gap-1 transition">
+                <i class="fa-solid fa-camera"></i> Cámara
+              </button>
+              <button type="button" onclick="triggerItemPhoto('ID ${item.id}', 'gallery')" title="Seleccionar desde galería" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 text-xs font-semibold flex items-center gap-1 transition">
+                <i class="fa-solid fa-images text-blue-600"></i> Galería
+                <span id="item-photo-badge-${item.id}" class="hidden ml-0.5 px-1.5 py-0.5 rounded-full bg-[#DC2626] text-white text-[10px] font-bold">0</span>
+              </button>
+            </div>
           </div>
 
           <div>
@@ -5441,13 +6489,17 @@ function doPost(e) {
     }
 
     // ==================== FOTOS ====================
-    window.triggerItemPhoto = function(tag) { state.pendingPhotoItemTag = tag; document.getElementById('item-photo-input').click(); };
+    window.triggerItemPhoto = function(tag, mode = 'gallery') {
+      state.pendingPhotoItemTag = tag;
+      const inputId = mode === 'camera' ? 'item-camera-input' : 'item-photo-input';
+      document.getElementById(inputId)?.click();
+    };
     window.handleItemPhotoUpload = function(e) { handlePhotoUpload(e, state.pendingPhotoItemTag || 'General'); };
     window.handlePhotoUpload = async function(e, tag = 'General') {
       const files = Array.from(e.target.files || []);
       for (const file of files) {
         try {
-          const dataUrl = await compressImage(file, 800, 0.72);
+          const dataUrl = await compressImage(file, 960, 0.75);
           state.activeAudit.photos.push({ id: 'ph_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6), dataUrl, tag, caption: '' });
         } catch { showToast('Error al procesar imagen', 'error'); }
       }
@@ -5456,17 +6508,21 @@ function doPost(e) {
       if (files.length) showToast(`${files.length} foto(s) agregada(s) a ${tag}`, 'success');
     };
 
-    function compressImage(file, maxW, quality) {
+    function compressImage(file, maxSide = 960, quality = 0.75) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
         reader.onload = ev => {
           const img = new Image();
           img.onload = () => {
-            const scale = Math.min(1, maxW / img.width);
+            const longest = Math.max(img.width, img.height) || 1;
+            const scale = Math.min(1, maxSide / longest);
             const c = document.createElement('canvas');
-            c.width = Math.round(img.width * scale);
-            c.height = Math.round(img.height * scale);
-            c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+            c.width = Math.max(1, Math.round(img.width * scale));
+            c.height = Math.max(1, Math.round(img.height * scale));
+            const ctx = c.getContext('2d');
+            ctx.fillStyle = '#FFFFFF';
+            ctx.fillRect(0, 0, c.width, c.height);
+            ctx.drawImage(img, 0, 0, c.width, c.height);
             resolve(c.toDataURL('image/jpeg', quality));
           };
           img.onerror = reject;
@@ -5599,12 +6655,15 @@ function doPost(e) {
 
       // Si provenía de una auditoría pausada, quitarla de borradores
       state.drafts = (state.drafts || []).filter(d => d.id !== a.id);
-      safeLSSet(LS_KEYS.DRAFTS, state.drafts);
+      saveDraftsToLS();
 
+      a.photoCount = (a.photos || []).filter(p => p && p.dataUrl).length;
       const newPlans = buildPlansForAudit(a);
       state.audits.unshift(a);
+      state.audits.sort(compareRecordsNewestFirst);
       state.plans = consolidatePlansMonthly([...state.plans, ...newPlans]);
-      safeLSSet(LS_KEYS.AUDITS, state.audits);
+      await idbPutPhotos(a.id, a.photos || []);
+      saveAuditsToLS();
       safeLSSet(LS_KEYS.PLANS, state.plans);
       await fbSaveDoc('audit_records', a.id, a);
 
@@ -5625,7 +6684,7 @@ function doPost(e) {
         try {
           const res = await postToAppsScript({
             action: 'saveAudit',
-            audit: a,
+            audit: { ...a, photos: [] },
             detailItems,
             plans: newPlans,
             sendEmail: shouldEmail,
@@ -5636,9 +6695,18 @@ function doPost(e) {
             pdfFileName: getPdfFileName(a)
           });
           if (res.ok) {
-            if (shouldEmail && res.emailSent) showToast('Auditoría sincronizada y correo enviado con PDF adjunto', 'success');
+            let photoDriveWarning = '';
+            if ((a.photos || []).some(p => p && p.dataUrl)) {
+              const pRes = await uploadPhotosToDrive(a.id, 'audit', a.photos);
+              if (pRes && !pRes.ok && !pRes.skipped) {
+                photoDriveWarning = ' (fotos guardadas en este equipo; actualizá y autorizá Code.gs v10 para guardarlas en Drive)';
+              } else if (pRes && pRes.ok) {
+                saveAuditsToLS();
+              }
+            }
+            if (shouldEmail && res.emailSent) showToast('Auditoría sincronizada y correo enviado con PDF adjunto' + photoDriveWarning, photoDriveWarning ? 'warning' : 'success');
             else if (shouldEmail && res.emailError) showToast('Guardado en Sheets, pero falló el mail: ' + res.emailError, 'warning');
-            else showToast('Auditoría y planes sincronizados con Google Sheets', 'success');
+            else showToast('Auditoría y fotos guardadas en Google Sheets / Drive' + photoDriveWarning, photoDriveWarning ? 'warning' : 'success');
           }
         } catch (err) {
           showToast('Guardado localmente (error al conectar con Sheets)', 'warning');
@@ -5825,7 +6893,7 @@ function doPost(e) {
         tableY = pdf.lastAutoTable.finalY + 5;
       }
 
-      const photos = a.photos || [];
+      const photos = (a.photos || []).filter(ph => ph && ph.dataUrl);
       let head = [], body = [], colStyles = {};
 
       if (a.isStockAudit) {
@@ -5955,9 +7023,13 @@ function doPost(e) {
       return pdf;
     }
 
-    window.exportAuditPDF = function(auditId) {
+    window.exportAuditPDF = async function(auditId) {
       const a = state.audits.find(x => x.id === auditId);
       if (!a) return;
+      const expected = Math.max(Number(a.photoCount || 0), (a.photos || []).length);
+      const loaded = (a.photos || []).filter(p => p && p.dataUrl).length;
+      if (expected > loaded) showToast('Descargando evidencia fotográfica desde Google Drive...', 'info');
+      await ensurePhotosLoadedForRecord(a, 'audit');
       buildAuditPDF(a).save(getPdfFileName(a));
       showToast('Reporte PDF descargado', 'success');
     };
@@ -6119,7 +7191,17 @@ function doPost(e) {
           populateSheetsConfigUI();
         }
 
-        // 1. Reconstruir y fusionar Auditorías + Detalle_Items (sitio 100% compartido)
+        // 1. Reconstruir y fusionar Auditorías + Detalle_Items + Metadatos de Fotos Drive (sitio 100% compartido)
+        const idbPhotosMap = await idbGetAllPhotosMap();
+        const remotePhotoMeta = Array.isArray(json.photoMeta) ? json.photoMeta : [];
+        const photoMetaByRef = new Map();
+        remotePhotoMeta.forEach(pm => {
+          const rid = String(pm.refId || '').trim();
+          if (!rid) return;
+          if (!photoMetaByRef.has(rid)) photoMetaByRef.set(rid, []);
+          photoMetaByRef.get(rid).push(pm);
+        });
+
         const remoteAuds = json.auditorias || json.audits || [];
         const remoteDets = json.detalles || json.details || [];
         const existingAudMap = new Map(state.audits.map(a => [String(a.id), a]));
@@ -6183,6 +7265,7 @@ function doPost(e) {
             ...prev,
             id,
             date: String(row.Fecha || prev.date || ''),
+            fechaRegistro: String(row.Fecha_Registro || prev.fechaRegistro || ''),
             branch,
             area,
             auditee: audAuditeeStr,
@@ -6195,13 +7278,14 @@ function doPost(e) {
             isStockAudit: isStock,
             responses: isStock ? [] : mappedResponses,
             stockParts: isStock ? prev.stockParts : (prev.stockParts || []),
-            photos: prev.photos || [],
+            photos: mergePhotoLists(idbPhotosMap.get(id) || prev.photos || [], photoMetaByRef.get(id) || []),
+            photoCount: Math.max((idbPhotosMap.get(id) || prev.photos || []).length, (photoMetaByRef.get(id) || []).length),
             metrics: { total: evaluated + na, answered: evaluated + na, pass, fail, na, evaluated, percent: Number(pct.toFixed(1)) }
           });
         });
 
-        state.audits = Array.from(mergedAudMap.values()).sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
-        safeLSSet(LS_KEYS.AUDITS, state.audits);
+        state.audits = Array.from(mergedAudMap.values()).sort(compareRecordsNewestFirst);
+        saveAuditsToLS();
 
         // 2. Fusionar y consolidar Planes de Acción por período mensual + criterio (compatible con todos los alias de Sheets)
         const remotePlans = json.planes || json.plans || [];
@@ -6250,7 +7334,7 @@ function doPost(e) {
         state.plans = consolidatePlansMonthly([...parsedRemote, ...localSamples]);
         safeLSSet(LS_KEYS.PLANS, state.plans);
 
-        // 3. Fusionar Responsables por Sucursal y Área
+        // 3. Fusionar Responsables por Sucursal y Área + Historial de cambios (Admin)
         const remoteResps = json.responsables || [];
         if (Array.isArray(remoteResps) && remoteResps.length) {
           remoteResps.forEach(r => {
@@ -6261,10 +7345,24 @@ function doPost(e) {
             setRespFor(branch, area, {
               name: String(r.Nombre || '').trim(),
               email: String(r.Email || '').trim(),
-              cc: String(r.CC || '').trim()
+              cc: String(r.CC || '').trim(),
+              updatedAt: String(r.Ultima_Actualizacion || '').trim(),
+              updatedBy: String(r.Actualizado_Por || '').trim()
             });
           });
           safeLSSet(LS_KEYS.RESP, state.responsables);
+        }
+        const remoteRespLog = json.respLog || [];
+        if (Array.isArray(remoteRespLog) && remoteRespLog.length) {
+          state.respLog = remoteRespLog.map(row => ({
+            fechaHora: String(row.Fecha_Hora || '').trim(),
+            usuario: String(row.Usuario || '').trim(),
+            email: String(row.Email || '').trim(),
+            sucursal: String(row.Sucursal || '').trim(),
+            detalle: String(row.Detalle || '').trim()
+          })).filter(x => x.fechaHora || x.usuario)
+            .sort((a, b) => String(b.fechaHora || '').localeCompare(String(a.fechaHora || '')));
+          safeLSSet(LS_KEYS.RESP_LOG, state.respLog);
         }
 
         // 4. Fusionar Auditorías TWSO desde Sheets
@@ -6292,7 +7390,8 @@ function doPost(e) {
               generalObs: String(row.Observacion_General || prev.generalObs || ''),
               items: normalizeTwsoItems(parsedItems),
               qualityChecks: normalizeTwsoQualityChecks(parsedQual),
-              photos: prev.photos || [],
+              photos: mergePhotoLists(idbPhotosMap.get(tid) || prev.photos || [], photoMetaByRef.get(tid) || []),
+              photoCount: Math.max((idbPhotosMap.get(tid) || prev.photos || []).length, (photoMetaByRef.get(tid) || []).length),
               updatedAt: String(row.Ultima_Actualizacion || prev.updatedAt || '')
             };
             twObj.metrics = calculateTwsoMetrics(twObj);
@@ -6301,8 +7400,8 @@ function doPost(e) {
           if (remoteTwso.length === 0 && state.twsoAudits.length > 0) {
             state.twsoAudits.forEach(t => mergedTwMap.set(String(t.id), t));
           }
-          state.twsoAudits = Array.from(mergedTwMap.values()).sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
-          safeLSSet(LS_KEYS.TWSO, state.twsoAudits);
+          state.twsoAudits = Array.from(mergedTwMap.values()).sort(compareRecordsNewestFirst);
+          saveTwsoToLS();
         }
 
         safeLSSet(LS_KEYS.BRANCHES, state.branches);
@@ -6502,16 +7601,18 @@ function doPost(e) {
       document.getElementById('modal-mail').classList.remove('hidden');
     };
 
-    function triggerDownloadCurrentMailPdf() {
+    async function triggerDownloadCurrentMailPdf() {
       const ctx = state.mailContext;
       if (ctx && ctx.type === 'twso' && ctx.twsoId) {
-        exportTwsoPDF(ctx.twsoId);
+        await exportTwsoPDF(ctx.twsoId);
       } else if (ctx && ctx.type === 'areaPeriod') {
+        const audits = getAreaPeriodAudits(ctx.period, ctx.branch, ctx.areaSel);
+        if (ctx.opts?.incPhotos) await ensurePhotosLoadedForRecords(audits, 'audit');
         const pdf = buildAreaPeriodPDF(ctx.period, ctx.branch, ctx.areaSel, ctx.opts);
         pdf.save(`${getAreaPeriodBaseFileName(ctx.period, ctx.branch, ctx.areaSel)}.pdf`);
         showToast('Reporte PDF por área descargado para adjuntar', 'success');
       } else if (state.mailAuditId) {
-        exportAuditPDF(state.mailAuditId);
+        await exportAuditPDF(state.mailAuditId);
       }
     }
 
@@ -6533,6 +7634,7 @@ function doPost(e) {
         if (ctx && ctx.type === 'twso' && ctx.twsoId) {
           const t = state.twsoAudits.find(x => x.id === ctx.twsoId);
           if (!t) throw new Error('No se encontró la auditoría TWSO');
+          await ensurePhotosLoadedForRecord(t, 'twso');
           const tm = calculateTwsoMetrics(t);
           const pdf = buildTwsoPDF(t);
           const dataUri = pdf.output('datauristring');
@@ -6558,6 +7660,7 @@ function doPost(e) {
           const periodLabel = ctx.period ? `${formatMonthPeriod(ctx.period)} (${ctx.period})` : 'Histórico completo';
           const areaLabel = ctx.areaSel === '__ALL__' ? 'Todas las áreas' : ctx.areaSel;
           const branchLabel = ctx.branch || 'Todas las sucursales';
+          if (ctx.opts?.incPhotos) await ensurePhotosLoadedForRecords(audits, 'audit');
           const pdf = buildAreaPeriodPDF(ctx.period, ctx.branch, ctx.areaSel, ctx.opts);
           const dataUri = pdf.output('datauristring');
           const pureBase64 = dataUri.substring(dataUri.indexOf(',') + 1).replace(/\s+/g, '');
@@ -6583,6 +7686,7 @@ function doPost(e) {
         } else {
           const a = state.audits.find(x => x.id === state.mailAuditId);
           if (!a) throw new Error('No se encontró la auditoría');
+          await ensurePhotosLoadedForRecord(a, 'audit');
           const pureBase64 = buildAuditPdfBase64(a);
           const m = a.metrics || calculateAuditMetrics(a);
           payload = {
@@ -6764,6 +7868,31 @@ function doPost(e) {
             </td>
           </tr>`;
       }).join('');
+      requestAnimationFrame(updatePlansTopScrollbarWidth);
+    };
+
+    let isSyncingPlansScroll = false;
+    function updatePlansTopScrollbarWidth() {
+      const tbl = document.getElementById('plans-table');
+      const inner = document.getElementById('plans-top-scroll-inner');
+      if (tbl && inner) {
+        inner.style.width = `${Math.max(tbl.scrollWidth, 1340)}px`;
+      }
+    }
+    window.syncPlansScroll = function(src) {
+      if (isSyncingPlansScroll) return;
+      const topEl = document.getElementById('plans-top-scroll');
+      const mainEl = document.getElementById('plans-table-scroll');
+      if (!topEl || !mainEl) return;
+      isSyncingPlansScroll = true;
+      if (src === 'top') mainEl.scrollLeft = topEl.scrollLeft;
+      else topEl.scrollLeft = mainEl.scrollLeft;
+      requestAnimationFrame(() => { isSyncingPlansScroll = false; });
+    };
+    window.scrollPlansTable = function(delta) {
+      const mainEl = document.getElementById('plans-table-scroll');
+      if (!mainEl) return;
+      mainEl.scrollBy({ left: delta, behavior: 'smooth' });
     };
 
     window.openEditPlanModal = function(planId) {
@@ -6883,7 +8012,7 @@ function doPost(e) {
           if (!parts.includes(auditee.toLowerCase()) && String(a.auditee || '').toLowerCase() !== auditee.toLowerCase()) return false;
         }
         return true;
-      });
+      }).sort(compareRecordsNewestFirst);
     }
 
     function groupAvg(list, key, sortByKey = false, filterAuditee = '') {
@@ -7072,7 +8201,7 @@ function doPost(e) {
             <td class="px-4 py-3 font-semibold">${escapeHtml(a.area)}</td>
             <td class="px-4 py-3">${auditeeCellHtml}</td>
             <td class="px-4 py-3 text-slate-500">${escapeHtml(a.auditor)}</td>
-            <td class="px-4 py-3 text-center"><span class="px-2 py-0.5 rounded-full bg-slate-100 font-semibold">${(a.photos||[]).length}</span></td>
+            <td class="px-4 py-3 text-center"><span class="px-2 py-0.5 rounded-full bg-slate-100 font-semibold">${Math.max(Number(a.photoCount||0), (a.photos||[]).length)}</span></td>
             <td class="px-4 py-3 text-center whitespace-nowrap">${pBadge}</td>
             <td class="px-4 py-3 text-center">${scoreBadgeHtml}</td>
             <td class="px-4 py-3 text-right whitespace-nowrap space-x-1">
@@ -7087,9 +8216,10 @@ function doPost(e) {
     }
 
     // ==================== DETALLE, ELIMINACIÓN, EXPORT DASHBOARD Y EJEMPLOS ====================
-    window.openDetailModal = function(auditId) {
+    window.openDetailModal = async function(auditId) {
       const a = state.audits.find(x => x.id === auditId);
       if (!a) return;
+      await ensurePhotosLoadedForRecord(a, 'audit');
       const m = a.metrics || calculateAuditMetrics(a);
       document.getElementById('detail-title').textContent = `${a.area} — ${a.auditee} (${m.percent.toFixed(1)}%)`;
       document.getElementById('detail-subtitle').textContent = `${a.branch} · Fecha: ${formatDateDDMMYYYY(a.date)} · Auditor: ${a.auditor}`;
@@ -7133,8 +8263,9 @@ function doPost(e) {
             return `<div class="p-2.5 rounded-xl border flex justify-between items-start gap-3"><div><b>ID ${r.id}</b> · ${rTag}${escapeHtml(r.preg)}${r.obs?`<div class="text-[#DC2626] italic mt-0.5">Obs: ${escapeHtml(r.obs)}</div>`:''}</div><span class="px-2 py-0.5 rounded font-bold shrink-0 ${r.score==='1'?'bg-emerald-100 text-emerald-700':r.score==='0'?'bg-red-100 text-[#DC2626]':'bg-slate-100 text-slate-600'}">${r.score||'-'}</span></div>`;
           }).join('') + `</div>`;
 
-      const photosHtml = (a.photos && a.photos.length)
-        ? `<div><h4 class="font-bold text-sm mb-2">Evidencia Fotográfica (${a.photos.length})</h4><div class="grid grid-cols-2 sm:grid-cols-3 gap-3">` + a.photos.map(ph => `<div class="border rounded-xl overflow-hidden cursor-pointer" onclick="openLightbox('${ph.id}','${a.id}')"><img src="${ph.dataUrl}" class="h-28 w-full object-cover"/><div class="p-1.5 text-[11px] truncate"><b>${escapeHtml(ph.tag)}</b> ${escapeHtml(ph.caption||'')}</div></div>`).join('') + `</div></div>` : '';
+      const validDetailPhotos = (a.photos || []).filter(ph => ph && ph.dataUrl);
+      const photosHtml = validDetailPhotos.length
+        ? `<div><h4 class="font-bold text-sm mb-2">Evidencia Fotográfica (${validDetailPhotos.length})</h4><div class="grid grid-cols-2 sm:grid-cols-3 gap-3">` + validDetailPhotos.map(ph => `<div class="border rounded-xl overflow-hidden cursor-pointer relative group" onclick="openLightbox('${ph.id}','${a.id}')"><img src="${ph.dataUrl}" class="h-28 w-full object-cover"/><div class="p-1.5 text-[11px] flex items-center justify-between gap-1"><span class="truncate"><b>${escapeHtml(ph.tag)}</b> ${escapeHtml(ph.caption||'')}</span>${ph.driveUrl ? `<a href="${escapeHtml(ph.driveUrl)}" target="_blank" onclick="event.stopPropagation()" title="Abrir en Google Drive" class="text-blue-600 hover:text-blue-800 shrink-0"><i class="fa-brands fa-google-drive"></i></a>` : ''}</div></div>`).join('') + `</div></div>` : '';
 
       document.getElementById('detail-body').innerHTML = `
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 bg-slate-50 p-3 rounded-xl border">
@@ -7168,8 +8299,12 @@ function doPost(e) {
           const remaining = getPlanAuditIds(p).filter(id => id !== String(auditId));
           return { ...p, auditId: remaining.join(', '), cantidad: Math.max(1, remaining.length) };
         }).filter(p => getPlanAuditIds(p).length > 0);
-        safeLSSet(LS_KEYS.AUDITS, state.audits);
+        saveAuditsToLS();
         safeLSSet(LS_KEYS.PLANS, state.plans);
+        await idbDeletePhotos(auditId);
+        if (state.sheetsCfg.scriptUrl) {
+          try { await postToAppsScript({ action: 'deletePhotos', refId: auditId }); } catch {}
+        }
         await fbDeleteDoc('audit_records', auditId);
         closeModal('modal-confirm-delete');
         updateNavBadges(); populateDashboardFilterOptions(); renderDashboard();
@@ -7365,7 +8500,7 @@ function doPost(e) {
         na += (m.na || 0);
         evaluated += (m.evaluated || 0);
         if ((m.percent || 0) >= 90) inMeta++;
-        photos += (a.photos || []).length;
+        photos += Math.max(Number(a.photoCount || 0), (a.photos || []).length);
         if (a.auditee) auditeeSet.add(a.auditee);
       });
       const count = (auditsList || []).length;
@@ -8007,7 +9142,7 @@ function doPost(e) {
         if (opts.incPhotos) {
           const sectorPhotos = [];
           arAuds.forEach(a => {
-            (a.photos || []).forEach(ph => sectorPhotos.push({ audit: a, ph }));
+            (a.photos || []).filter(ph => ph && ph.dataUrl).forEach(ph => sectorPhotos.push({ audit: a, ph }));
           });
           if (sectorPhotos.length > 0) {
             const drawPhotoHeader = () => {
@@ -8200,7 +9335,7 @@ function doPost(e) {
       return fileName;
     }
 
-    window.downloadAreaPeriodReport = function(format = 'pdf') {
+    window.downloadAreaPeriodReport = async function(format = 'pdf') {
       const { period, branch, areaSel } = getAreaPeriodSelection();
       const audits = getAreaPeriodAudits(period, branch, areaSel);
       if (!audits.length) return showToast('No hay auditorías para esa selección', 'warning');
@@ -8216,25 +9351,26 @@ function doPost(e) {
       btn.disabled = true;
       btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Generando ${format.toUpperCase()}...`;
 
-      setTimeout(() => {
-        try {
-          if (format === 'pdf') {
-            const pdf = buildAreaPeriodPDF(period, branch, areaSel, opts);
-            const fname = `${getAreaPeriodBaseFileName(period, branch, areaSel)}.pdf`;
-            pdf.save(fname);
-            showToast(`Reporte PDF descargado (${audits.length} auditoría/s)`, 'success');
-          } else {
-            exportAreaPeriodExcel(period, branch, areaSel, opts);
-            showToast(`Reporte Excel descargado (${audits.length} auditoría/s)`, 'success');
-          }
-          closeModal('modal-area-report');
-        } catch (err) {
-          showToast('Error al generar el reporte: ' + err.message, 'error');
-        } finally {
-          btn.disabled = false;
-          btn.innerHTML = oldHtml;
+      try {
+        if (format === 'pdf' && opts.incPhotos) {
+          await ensurePhotosLoadedForRecords(audits, 'audit');
         }
-      }, 40);
+        if (format === 'pdf') {
+          const pdf = buildAreaPeriodPDF(period, branch, areaSel, opts);
+          const fname = `${getAreaPeriodBaseFileName(period, branch, areaSel)}.pdf`;
+          pdf.save(fname);
+          showToast(`Reporte PDF descargado (${audits.length} auditoría/s)`, 'success');
+        } else {
+          exportAreaPeriodExcel(period, branch, areaSel, opts);
+          showToast(`Reporte Excel descargado (${audits.length} auditoría/s)`, 'success');
+        }
+        closeModal('modal-area-report');
+      } catch (err) {
+        showToast('Error al generar el reporte: ' + err.message, 'error');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = oldHtml;
+      }
     };
 
     // ==================== MÓDULO COMPLETO DE AUDITORÍA TWSO ====================
@@ -8386,11 +9522,12 @@ function doPost(e) {
       const pSel = document.getElementById('twso-filter-period');
       if (!bSel || !pSel) return;
       const cb = bSel.value, cp = pSel.value;
-      const branches = Array.from(new Set([...state.branches, ...(state.twsoAudits || []).map(t => t.branch).filter(Boolean)])).sort();
+      const branches = [...TWSO_ALLOWED_BRANCHES];
       const periods = Array.from(new Set((state.twsoAudits || []).map(t => extractMonthPeriod(t.date)).filter(p => p && p !== 'SIN-PERIODO'))).sort().reverse();
       bSel.innerHTML = `<option value="">Todas las sucursales</option>` + branches.map(b => `<option value="${escapeHtml(b)}">${escapeHtml(b)}</option>`).join('');
       pSel.innerHTML = `<option value="">Todos los períodos</option>` + periods.map(ym => `<option value="${escapeHtml(ym)}">${escapeHtml(formatMonthPeriod(ym))} (${escapeHtml(ym)})</option>`).join('');
-      bSel.value = cb; pSel.value = cp;
+      bSel.value = branches.includes(cb) ? cb : '';
+      pSel.value = cp;
     }
 
     window.resetTwsoFilters = function() {
@@ -8420,7 +9557,7 @@ function doPost(e) {
         if (fb && t.branch !== fb) return false;
         if (fp && extractMonthPeriod(t.date) !== fp) return false;
         return true;
-      }).sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+      }).sort(compareRecordsNewestFirst);
 
       document.getElementById('twso-count-badge').textContent = `${list.length} registro(s)`;
 
@@ -8530,8 +9667,10 @@ function doPost(e) {
       const t = state.activeTwso;
 
       const brSel = document.getElementById('twso-branch');
-      brSel.innerHTML = state.branches.map(b => `<option value="${escapeHtml(b)}">${escapeHtml(b)}</option>`).join('');
-      brSel.value = state.branches.includes(t.branch) ? t.branch : (state.currentUser?.branch && state.branches.includes(state.currentUser.branch) ? state.currentUser.branch : state.branches[0]);
+      brSel.innerHTML = TWSO_ALLOWED_BRANCHES.map(b => `<option value="${escapeHtml(b)}">${escapeHtml(b)}</option>`).join('');
+      brSel.value = TWSO_ALLOWED_BRANCHES.includes(t.branch)
+        ? t.branch
+        : (state.currentUser?.branch && TWSO_ALLOWED_BRANCHES.includes(state.currentUser.branch) ? state.currentUser.branch : TWSO_ALLOWED_BRANCHES[0]);
 
       document.getElementById('twso-dealer-code').value = t.dealerCode || TWSO_BRANCH_CODES[brSel.value] || '';
       document.getElementById('twso-date').value = t.date || getTodayISO();
@@ -8547,14 +9686,15 @@ function doPost(e) {
       renderTwsoEditorItems();
       renderTwsoPhotosGallery();
       updateTwsoLiveMetrics();
+      pushAuditHistoryGuard();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     window.startNewTwsoAudit = function() {
       if (!canEditTwso()) return showToast('Solo usuarios con "Calidad" en su cargo pueden auditar TWSO.', 'error');
-      const defBranch = (state.currentUser?.branch && state.branches.includes(state.currentUser.branch))
+      const defBranch = (state.currentUser?.branch && TWSO_ALLOWED_BRANCHES.includes(state.currentUser.branch))
         ? state.currentUser.branch
-        : state.branches[0];
+        : TWSO_ALLOWED_BRANCHES[0];
       openTwsoEditorWith({
         id: 'twso_' + Date.now(),
         branch: defBranch,
@@ -8568,19 +9708,19 @@ function doPost(e) {
       }, false);
     };
 
-    window.editTwsoAudit = function(twsoId) {
+    window.editTwsoAudit = async function(twsoId) {
       if (!canEditTwso()) return showToast('Solo usuarios con "Calidad" en su cargo pueden editar TWSO.', 'error');
       const found = state.twsoAudits.find(x => x.id === twsoId);
       if (!found) return;
+      await ensurePhotosLoadedForRecord(found, 'twso');
       closeModal('modal-twso-detail');
       openTwsoEditorWith(found, true);
     };
 
     window.cancelTwsoEditor = function() {
-      state.activeTwso = null;
-      document.getElementById('twso-editor-view').classList.add('hidden');
-      document.getElementById('twso-list-view').classList.remove('hidden');
-      renderTwsoList();
+      requestLeaveActiveAudit(() => {
+        showToast('Saliste de la auditoría TWSO', 'info');
+      });
     };
 
     window.jumpToTwsoSection = function(secId) {
@@ -8695,8 +9835,11 @@ function doPost(e) {
                     <div class="text-[10px] font-bold uppercase text-slate-400">Calidad OK</div>
                     <div id="twso-q-summary" class="text-xs font-extrabold text-[#0F172A] tabular-nums">${m.okCount}/13 (${m.qualityRatioPct.toFixed(1)}%)</div>
                   </div>
-                  <button type="button" onclick="triggerTwsoItemPhoto('No. 39')" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold flex items-center gap-1.5">
-                    <i class="fa-solid fa-camera text-[#DC2626]"></i> Foto
+                  <button type="button" onclick="triggerTwsoItemPhoto('No. 39', 'camera')" title="Abrir cámara directamente" class="px-2.5 py-1.5 rounded-xl bg-red-50 hover:bg-red-100 text-[#DC2626] border border-red-200 text-xs font-semibold flex items-center gap-1 transition">
+                    <i class="fa-solid fa-camera"></i> Cámara
+                  </button>
+                  <button type="button" onclick="triggerTwsoItemPhoto('No. 39', 'gallery')" title="Seleccionar desde galería" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 text-xs font-semibold flex items-center gap-1 transition">
+                    <i class="fa-solid fa-images text-blue-600"></i> Galería
                     <span id="twso-photo-badge-39" class="hidden ml-0.5 px-1.5 py-0.5 rounded-full bg-[#DC2626] text-white text-[10px] font-bold">0</span>
                   </button>
                 </div>
@@ -8726,10 +9869,15 @@ function doPost(e) {
                 </div>
                 <p class="text-sm font-semibold text-[#0F172A] pt-1">${escapeHtml(it.item)}</p>
               </div>
-              <button type="button" onclick="triggerTwsoItemPhoto('No. ${it.no}')" class="self-start shrink-0 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold flex items-center gap-1.5">
-                <i class="fa-solid fa-camera text-[#DC2626]"></i> Foto
-                <span id="twso-photo-badge-${it.no}" class="hidden ml-0.5 px-1.5 py-0.5 rounded-full bg-[#DC2626] text-white text-[10px] font-bold">0</span>
-              </button>
+              <div class="self-start shrink-0 flex items-center gap-1.5">
+                <button type="button" onclick="triggerTwsoItemPhoto('No. ${it.no}', 'camera')" title="Abrir cámara directamente" class="px-2.5 py-1.5 rounded-xl bg-red-50 hover:bg-red-100 text-[#DC2626] border border-red-200 text-xs font-semibold flex items-center gap-1 transition">
+                  <i class="fa-solid fa-camera"></i> Cámara
+                </button>
+                <button type="button" onclick="triggerTwsoItemPhoto('No. ${it.no}', 'gallery')" title="Seleccionar desde galería" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 text-xs font-semibold flex items-center gap-1 transition">
+                  <i class="fa-solid fa-images text-blue-600"></i> Galería
+                  <span id="twso-photo-badge-${it.no}" class="hidden ml-0.5 px-1.5 py-0.5 rounded-full bg-[#DC2626] text-white text-[10px] font-bold">0</span>
+                </button>
+              </div>
             </div>
 
             ${guideContent ? `
@@ -8843,9 +9991,10 @@ function doPost(e) {
     }
 
     // ==================== FOTOS TWSO ====================
-    window.triggerTwsoItemPhoto = function(tag) {
+    window.triggerTwsoItemPhoto = function(tag, mode = 'gallery') {
       state.pendingTwsoPhotoTag = tag;
-      document.getElementById('twso-item-photo-input').click();
+      const inputId = mode === 'camera' ? 'twso-item-camera-input' : 'twso-item-photo-input';
+      document.getElementById(inputId)?.click();
     };
     window.handleTwsoItemPhotoUpload = function(e) {
       handleTwsoPhotoUpload(e, state.pendingTwsoPhotoTag || 'General');
@@ -8855,7 +10004,7 @@ function doPost(e) {
       const files = Array.from(e.target.files || []);
       for (const file of files) {
         try {
-          const dataUrl = await compressImage(file, 800, 0.72);
+          const dataUrl = await compressImage(file, 960, 0.75);
           state.activeTwso.photos.push({ id: 'tph_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6), dataUrl, tag, caption: '' });
         } catch { showToast('Error al procesar imagen', 'error'); }
       }
@@ -8924,12 +10073,16 @@ function doPost(e) {
       btn.disabled = true;
       btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Guardando TWSO...';
 
+      t.savedAt = new Date().toISOString();
       const idx = state.twsoAudits.findIndex(x => x.id === t.id);
       const savedCopy = JSON.parse(JSON.stringify(t));
       if (idx !== -1) state.twsoAudits[idx] = savedCopy;
       else state.twsoAudits.unshift(savedCopy);
+      state.twsoAudits.sort(compareRecordsNewestFirst);
 
-      safeLSSet(LS_KEYS.TWSO, state.twsoAudits);
+      savedCopy.photoCount = (savedCopy.photos || []).filter(p => p && p.dataUrl).length;
+      await idbPutPhotos(savedCopy.id, savedCopy.photos || []);
+      saveTwsoToLS();
       await fbSaveDoc('twso_records', savedCopy.id, savedCopy);
 
       if (state.sheetsCfg.scriptUrl) {
@@ -8941,8 +10094,14 @@ function doPost(e) {
             userPasswordHash: state.authHash || '',
             twso: payloadTwso
           });
-          if (res.ok) showToast(`Auditoría TWSO guardada y sincronizada en Sheets (${m.totalPct.toFixed(1)}%)`, 'success');
-          else showToast('Guardado local; Sheets respondió: ' + (res.error || 'Actualizá Code.gs v8'), 'warning');
+          if (res.ok) {
+            const pRes = await uploadPhotosToDrive(savedCopy.id, 'twso', savedCopy.photos || []);
+            if (pRes && pRes.ok) saveTwsoToLS();
+            const warn = (pRes && !pRes.ok && !pRes.skipped && savedCopy.photoCount > 0)
+              ? ' (fotos en este equipo; actualizá Code.gs v10 para Drive)'
+              : '';
+            showToast(`Auditoría TWSO guardada y sincronizada (${m.totalPct.toFixed(1)}%)${warn}`, warn ? 'warning' : 'success');
+          } else showToast('Guardado local; Sheets respondió: ' + (res.error || 'Actualizá Code.gs v10'), 'warning');
         } catch {
           showToast('Auditoría TWSO guardada localmente (error al conectar con Sheets)', 'warning');
         }
@@ -8967,7 +10126,8 @@ function doPost(e) {
       if (!confirm(`¿Eliminar la auditoría TWSO de ${t.branch} (${formatDateDDMMYYYY(t.date)})?`)) return;
 
       state.twsoAudits = state.twsoAudits.filter(x => x.id !== twsoId);
-      safeLSSet(LS_KEYS.TWSO, state.twsoAudits);
+      saveTwsoToLS();
+      await idbDeletePhotos(twsoId);
       await fbDeleteDoc('twso_records', twsoId);
 
       if (state.sheetsCfg.scriptUrl) {
@@ -8986,9 +10146,10 @@ function doPost(e) {
     };
 
     // ==================== DETALLE TWSO (SOLO LECTURA PARA TODOS) ====================
-    window.openTwsoDetailModal = function(twsoId) {
+    window.openTwsoDetailModal = async function(twsoId) {
       const t = state.twsoAudits.find(x => x.id === twsoId);
       if (!t) return;
+      await ensurePhotosLoadedForRecord(t, 'twso');
       const m = calculateTwsoMetrics(t);
       const editable = canEditTwso();
       const info = getScoreInfo(m.totalPct);
@@ -9026,8 +10187,9 @@ function doPost(e) {
           </tr>`;
       }).join('');
 
-      const photosHtml = (t.photos && t.photos.length)
-        ? `<div><h4 class="font-bold text-sm mb-2">Evidencia Fotográfica (${t.photos.length})</h4><div class="grid grid-cols-2 sm:grid-cols-3 gap-3">${t.photos.map(ph => `<div class="border rounded-xl overflow-hidden cursor-pointer" onclick="openLightbox('${ph.id}','${escapeHtml(t.id)}','twso')"><img src="${ph.dataUrl}" class="h-28 w-full object-cover"/><div class="p-1.5 text-[11px] truncate"><b>${escapeHtml(ph.tag)}</b> ${escapeHtml(ph.caption||'')}</div></div>`).join('')}</div></div>`
+      const validTwsoPhotos = (t.photos || []).filter(ph => ph && ph.dataUrl);
+      const photosHtml = validTwsoPhotos.length
+        ? `<div><h4 class="font-bold text-sm mb-2">Evidencia Fotográfica (${validTwsoPhotos.length})</h4><div class="grid grid-cols-2 sm:grid-cols-3 gap-3">${validTwsoPhotos.map(ph => `<div class="border rounded-xl overflow-hidden cursor-pointer" onclick="openLightbox('${ph.id}','${escapeHtml(t.id)}','twso')"><img src="${ph.dataUrl}" class="h-28 w-full object-cover"/><div class="p-1.5 text-[11px] flex items-center justify-between gap-1"><span class="truncate"><b>${escapeHtml(ph.tag)}</b> ${escapeHtml(ph.caption||'')}</span>${ph.driveUrl ? `<a href="${escapeHtml(ph.driveUrl)}" target="_blank" onclick="event.stopPropagation()" title="Abrir en Google Drive" class="text-blue-600 hover:text-blue-800 shrink-0"><i class="fa-brands fa-google-drive"></i></a>` : ''}</div></div>`).join('')}</div></div>`
         : '';
 
       document.getElementById('twso-detail-body').innerHTML = `
@@ -9290,7 +10452,7 @@ function doPost(e) {
         }
       });
 
-      const photos = t.photos || [];
+      const photos = (t.photos || []).filter(ph => ph && ph.dataUrl);
       if (photos.length > 0) {
         const drawPhotoHeader = () => {
           pdf.addPage();
@@ -9328,9 +10490,13 @@ function doPost(e) {
       return pdf;
     }
 
-    window.exportTwsoPDF = function(twsoId) {
+    window.exportTwsoPDF = async function(twsoId) {
       const t = state.twsoAudits.find(x => x.id === twsoId);
       if (!t) return;
+      const expected = Math.max(Number(t.photoCount || 0), (t.photos || []).length);
+      const loaded = (t.photos || []).filter(p => p && p.dataUrl).length;
+      if (expected > loaded) showToast('Descargando fotos TWSO desde Google Drive...', 'info');
+      await ensurePhotosLoadedForRecord(t, 'twso');
       buildTwsoPDF(t).save(getTwsoPdfFileName(t));
       showToast('Informe TWSO PDF descargado', 'success');
     };
