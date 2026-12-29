@@ -303,6 +303,9 @@
             <button onclick="switchMainTab('twso')" id="nav-btn-twso" class="nav-tab-btn px-2.5 py-2 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 whitespace-nowrap">
               <i class="fa-solid fa-droplet"></i> TWSO
             </button>
+            <button onclick="switchMainTab('em')" id="nav-btn-em" class="nav-tab-btn px-2.5 py-2 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 whitespace-nowrap">
+              <i class="fa-solid fa-gauge-high"></i> EM
+            </button>
             <button onclick="switchMainTab('responsables')" id="nav-btn-responsables" class="nav-tab-btn px-2.5 py-2 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 whitespace-nowrap">
               <i class="fa-solid fa-envelope-open-text"></i> Responsables y Mails
             </button>
@@ -342,6 +345,9 @@
           </button>
           <button onclick="switchMainTab('twso')" id="mob-nav-twso" class="mob-tab-btn px-3 py-2 rounded-lg text-xs font-semibold whitespace-nowrap">
             <i class="fa-solid fa-droplet mr-1"></i>TWSO
+          </button>
+          <button onclick="switchMainTab('em')" id="mob-nav-em" class="mob-tab-btn px-3 py-2 rounded-lg text-xs font-semibold whitespace-nowrap">
+            <i class="fa-solid fa-gauge-high mr-1"></i>EM
           </button>
           <button onclick="switchMainTab('responsables')" id="mob-nav-responsables" class="mob-tab-btn px-3 py-2 rounded-lg text-xs font-semibold whitespace-nowrap">
             <i class="fa-solid fa-envelope mr-1"></i>Mails
@@ -1373,6 +1379,294 @@
           </div>
         </div>
       </section>
+      <!-- ==================== PESTAÑA 8: AUDITORÍA EM (EXPRESS MAINTENANCE) ==================== -->
+      <section id="view-em" class="hidden space-y-6">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div>
+            <div class="flex items-center gap-2.5 flex-wrap">
+              <h2 class="text-2xl font-extrabold text-[#000000] tracking-tight flex items-center gap-2">
+                <i class="fa-solid fa-gauge-high text-[#EB0A1E]"></i> Auditoría EM — Express Maintenance
+              </h2>
+              <span id="em-access-badge" class="px-2.5 py-1 rounded-full text-[11px] font-bold border bg-slate-100 text-slate-600 border-slate-200">
+                Verificando permiso...
+              </span>
+            </div>
+            <p class="text-sm text-slate-500 mt-0.5">Evaluación Programa EM 2026 (50 ítems · 100 pts): Bahía EM, Tablero digital, Citas, Lay-out, Repuestos y Otros.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="btn-em-sync-sheets" onclick="syncFromGoogleSheets()" class="hidden px-3.5 py-2 bg-white hover:bg-blue-50 text-blue-700 border border-blue-200 rounded-xl text-xs font-semibold shadow-sm transition flex items-center gap-1.5">
+              <i class="fa-solid fa-arrows-rotate"></i> Sincronizar Sheets
+            </button>
+            <button id="btn-em-new" onclick="startNewEmAudit()" class="hidden px-4 py-2.5 bg-[#EB0A1E] hover:bg-[#C20818] text-white rounded-xl text-xs font-bold shadow transition flex items-center gap-1.5">
+              <i class="fa-solid fa-plus-circle"></i> Nueva Auditoría EM
+            </button>
+          </div>
+        </div>
+
+        <!-- Vista Listado / Resumen EM (Todos los usuarios pueden ver y descargar informes) -->
+        <div id="em-list-view" class="space-y-5">
+          <!-- Filtros EM -->
+          <div class="bg-white rounded-2xl border border-[#D9DADB] p-4 shadow-sm grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-500 mb-1">Sucursal / Concesionario</label>
+              <select id="em-filter-branch" onchange="renderEmList()" class="w-full px-3 py-2 text-xs border border-[#D9DADB] rounded-xl bg-white focus:border-[#EB0A1E] focus:outline-none">
+                <option value="">Todas las sucursales</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-500 mb-1">Período (Mes / Año)</label>
+              <select id="em-filter-period" onchange="renderEmList()" class="w-full px-3 py-2 text-xs border border-[#D9DADB] rounded-xl bg-white focus:border-[#EB0A1E] focus:outline-none">
+                <option value="">Todos los períodos</option>
+              </select>
+            </div>
+            <div class="flex justify-end">
+              <button type="button" onclick="resetEmFilters()" class="text-xs font-semibold text-[#EB0A1E] hover:underline flex items-center gap-1 py-2">
+                <i class="fa-solid fa-rotate-left"></i> Limpiar Filtros
+              </button>
+            </div>
+          </div>
+
+          <!-- Tarjetas KPI EM: Resultado Total + 6 Sectores -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="bg-white rounded-2xl border border-[#D9DADB] border-t-4 border-t-[#000000] p-4 shadow-sm">
+              <div class="flex items-center justify-between gap-1">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Último Resultado EM</span>
+                <span id="em-kpi-badge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-600">Meta 90%</span>
+              </div>
+              <div id="em-kpi-latest" class="mt-2 text-3xl font-extrabold text-[#000000] tabular-nums">—</div>
+              <p id="em-kpi-latest-sub" class="text-[11px] text-slate-400 mt-1">Sin auditorías registradas</p>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-[#D9DADB] border-t-4 border-t-[#EB0A1E] p-4 shadow-sm">
+              <div class="flex items-center justify-between gap-1">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Bahía EM</span>
+                <span class="text-[10px] font-bold text-[#EB0A1E] bg-red-50 px-2 py-0.5 rounded-full">22 pts</span>
+              </div>
+              <div id="em-kpi-bahia" class="mt-2 text-2xl font-extrabold text-[#000000] tabular-nums">—</div>
+              <p id="em-kpi-bahia-sub" class="text-[11px] text-slate-400 mt-1">11 ítems (6, 7, 41–49)</p>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-[#D9DADB] border-t-4 border-t-blue-600 p-4 shadow-sm">
+              <div class="flex items-center justify-between gap-1">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Tablero Digital</span>
+                <span class="text-[10px] font-bold text-blue-700 bg-blue-50 px-2 py-0.5 rounded-full">24 pts</span>
+              </div>
+              <div id="em-kpi-tablero" class="mt-2 text-2xl font-extrabold text-[#000000] tabular-nums">—</div>
+              <p id="em-kpi-tablero-sub" class="text-[11px] text-slate-400 mt-1">12 ítems (JPCB / JPB)</p>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-[#D9DADB] border-t-4 border-t-purple-600 p-4 shadow-sm">
+              <div class="flex items-center justify-between gap-1">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Citas</span>
+                <span class="text-[10px] font-bold text-purple-700 bg-purple-50 px-2 py-0.5 rounded-full">18 pts</span>
+              </div>
+              <div id="em-kpi-citas" class="mt-2 text-2xl font-extrabold text-[#000000] tabular-nums">—</div>
+              <p id="em-kpi-citas-sub" class="text-[11px] text-slate-400 mt-1">9 ítems (Citas y Recepción)</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div class="bg-white rounded-2xl border border-[#D9DADB] border-t-4 border-t-amber-500 p-4 shadow-sm">
+              <div class="flex items-center justify-between gap-1">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Lay-out / Instalaciones</span>
+                <span class="text-[10px] font-bold text-amber-800 bg-amber-50 px-2 py-0.5 rounded-full">16 pts</span>
+              </div>
+              <div id="em-kpi-layout" class="mt-2 text-2xl font-extrabold text-[#000000] tabular-nums">—</div>
+              <p id="em-kpi-layout-sub" class="text-[11px] text-slate-400 mt-1">8 ítems (5, 8, 10, 28, 38–40, 50)</p>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-[#D9DADB] border-t-4 border-t-emerald-600 p-4 shadow-sm">
+              <div class="flex items-center justify-between gap-1">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Repuestos</span>
+                <span class="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">8 pts</span>
+              </div>
+              <div id="em-kpi-repuestos" class="mt-2 text-2xl font-extrabold text-[#000000] tabular-nums">—</div>
+              <p id="em-kpi-repuestos-sub" class="text-[11px] text-slate-400 mt-1">4 ítems (34 al 37)</p>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-[#D9DADB] border-t-4 border-t-[#58595B] p-4 shadow-sm">
+              <div class="flex items-center justify-between gap-1">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Otros (Procesos / Entrega)</span>
+                <span class="text-[10px] font-bold text-[#58595B] bg-slate-100 px-2 py-0.5 rounded-full">12 pts</span>
+              </div>
+              <div id="em-kpi-otros" class="mt-2 text-2xl font-extrabold text-[#000000] tabular-nums">—</div>
+              <p id="em-kpi-otros-sub" class="text-[11px] text-slate-400 mt-1">6 ítems (1, 9, 11, 13, 32, 33)</p>
+            </div>
+          </div>
+
+          <!-- Leyenda de Evaluación EM -->
+          <div class="bg-white rounded-2xl border border-[#D9DADB] px-4 py-3 shadow-sm flex flex-wrap items-center gap-3 text-xs">
+            <span class="font-bold text-slate-500 uppercase text-[10px] tracking-wider">Escala EM (100 pts):</span>
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 font-semibold"><span class="inline-block w-3 h-3 rounded-full bg-emerald-600"></span> O = Cumple (2 pts)</span>
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-50 text-amber-800 border border-amber-200 font-semibold"><span class="text-amber-500 font-black">▲</span> Δ = Parcial (1 pt)</span>
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-red-50 text-[#EB0A1E] border border-red-200 font-semibold"><i class="fa-solid fa-xmark"></i> X = No Cumple (0 pts)</span>
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 border border-slate-200 font-semibold">Sub-controles (Ítems 6, 13, 29, 34, 48 y 49): <b class="text-emerald-700">OK</b> / <b class="text-[#EB0A1E]">NG</b></span>
+          </div>
+
+          <!-- Tabla Historial EM -->
+          <div class="bg-white rounded-2xl border border-[#D9DADB] shadow-sm overflow-hidden">
+            <div class="px-5 py-4 border-b border-[#D9DADB] flex items-center justify-between">
+              <h3 class="text-sm font-bold text-[#000000]">Historial de Auditorías Express Maintenance (EM)</h3>
+              <span id="em-count-badge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">0 registros</span>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse min-w-[1060px]">
+                <thead>
+                  <tr class="bg-slate-50 border-b border-[#D9DADB] text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                    <th class="px-3 py-3">Fecha</th>
+                    <th class="px-3 py-3">Sucursal / Conc.</th>
+                    <th class="px-3 py-3">Auditor</th>
+                    <th class="px-2.5 py-3 text-center">Bahía EM</th>
+                    <th class="px-2.5 py-3 text-center">Tablero</th>
+                    <th class="px-2.5 py-3 text-center">Citas</th>
+                    <th class="px-2.5 py-3 text-center">Lay-out</th>
+                    <th class="px-2.5 py-3 text-center">Repuestos</th>
+                    <th class="px-2.5 py-3 text-center">Otros</th>
+                    <th class="px-2.5 py-3 text-center">O / Δ / X</th>
+                    <th class="px-3 py-3 text-center">Resultado</th>
+                    <th class="px-3 py-3 text-right">Acciones</th>
+                  </tr>
+                </thead>
+                <tbody id="em-table-body" class="divide-y divide-[#D9DADB] text-xs"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Vista Editor / Nueva Auditoría EM (Solo usuarios con "Calidad" en su cargo) -->
+        <div id="em-editor-view" class="hidden space-y-5">
+          <!-- Datos Generales EM -->
+          <div class="bg-white rounded-2xl border border-[#D9DADB] shadow-sm overflow-hidden">
+            <div class="bg-[#000000] px-6 py-4 flex items-center justify-between text-white">
+              <div>
+                <h3 id="em-editor-title" class="text-base font-bold flex items-center gap-2">
+                  <i class="fa-solid fa-gauge-high text-[#EB0A1E]"></i> Nueva Auditoría EM
+                </h3>
+                <p class="text-xs text-slate-300 mt-0.5">Evaluá los 50 ítems del Programa Express Maintenance con Círculo Verde (2 pts), Triángulo Amarillo (1 pt) o X Roja (0 pts).</p>
+              </div>
+              <button type="button" onclick="cancelEmEditor()" class="px-3 py-1.5 rounded-lg bg-[#1A1A1A] hover:bg-[#58595B]/40 text-xs font-semibold text-slate-200 transition">
+                <i class="fa-solid fa-arrow-left mr-1"></i> Volver al Listado
+              </button>
+            </div>
+            <div class="p-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Sucursal *</label>
+                <select id="em-branch" onchange="onEmBranchChange()" class="w-full px-3 py-2 text-xs border border-[#D9DADB] rounded-xl bg-white focus:border-[#EB0A1E] focus:outline-none"></select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Código Concesionario</label>
+                <input id="em-dealer-code" type="text" placeholder="Ej: LUX (J) / LUX (S)"
+                  class="w-full px-3 py-2 text-xs border border-[#D9DADB] rounded-xl focus:border-[#EB0A1E] focus:outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Fecha *</label>
+                <input id="em-date" type="date"
+                  class="w-full px-3 py-2 text-xs border border-[#D9DADB] rounded-xl focus:border-[#EB0A1E] focus:outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Auditor (Calidad) *</label>
+                <input id="em-auditor" type="text" placeholder="Nombre del auditor"
+                  class="w-full px-3 py-2 text-xs border border-[#D9DADB] rounded-xl focus:border-[#EB0A1E] focus:outline-none" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Barra Fija de Puntaje en Vivo EM -->
+          <div class="sticky top-16 z-30 bg-white/95 backdrop-blur border border-[#D9DADB] rounded-2xl shadow-md p-4 space-y-3">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="px-2.5 py-1 rounded-lg bg-[#000000] text-white text-xs font-bold">EM 2026</span>
+                <span class="text-xs text-slate-500">Progreso: <b id="em-live-progress" class="text-[#000000] tabular-nums">0/50</b></span>
+                <span class="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-bold tabular-nums">O: <span id="em-live-o">0</span></span>
+                <span class="px-2 py-0.5 rounded-md bg-amber-50 text-amber-800 border border-amber-200 text-[11px] font-bold tabular-nums">Δ: <span id="em-live-tri">0</span></span>
+                <span class="px-2 py-0.5 rounded-md bg-red-50 text-[#EB0A1E] border border-red-200 text-[11px] font-bold tabular-nums">X: <span id="em-live-x">0</span></span>
+              </div>
+              <div class="flex flex-wrap items-center gap-2 sm:gap-2.5">
+                <div class="text-center px-1.5">
+                  <div class="text-[9px] font-bold uppercase text-[#EB0A1E]">Bahía EM</div>
+                  <div id="em-live-bahia" class="text-xs font-extrabold text-[#000000] tabular-nums">0%</div>
+                </div>
+                <div class="text-center px-1.5">
+                  <div class="text-[9px] font-bold uppercase text-blue-600">Tablero</div>
+                  <div id="em-live-tablero" class="text-xs font-extrabold text-[#000000] tabular-nums">0%</div>
+                </div>
+                <div class="text-center px-1.5">
+                  <div class="text-[9px] font-bold uppercase text-purple-600">Citas</div>
+                  <div id="em-live-citas" class="text-xs font-extrabold text-[#000000] tabular-nums">0%</div>
+                </div>
+                <div class="text-center px-1.5">
+                  <div class="text-[9px] font-bold uppercase text-amber-600">Lay-out</div>
+                  <div id="em-live-layout" class="text-xs font-extrabold text-[#000000] tabular-nums">0%</div>
+                </div>
+                <div class="text-center px-1.5">
+                  <div class="text-[9px] font-bold uppercase text-emerald-600">Repuestos</div>
+                  <div id="em-live-repuestos" class="text-xs font-extrabold text-[#000000] tabular-nums">0%</div>
+                </div>
+                <div class="text-center px-1.5">
+                  <div class="text-[9px] font-bold uppercase text-[#58595B]">Otros</div>
+                  <div id="em-live-otros" class="text-xs font-extrabold text-[#000000] tabular-nums">0%</div>
+                </div>
+                <div id="em-live-total-box" class="px-3.5 py-1.5 rounded-xl bg-slate-100 text-slate-700 font-extrabold text-base min-w-[92px] text-center border border-slate-200 tabular-nums">
+                  0 pts
+                </div>
+              </div>
+            </div>
+            <!-- Accesos rápidos a las 4 áreas EM -->
+            <div class="pt-2.5 border-t border-slate-100 flex flex-wrap items-center gap-2">
+              <button type="button" onclick="jumpToEmSection('em-sec-conceptos')" class="px-2.5 py-1 rounded-lg bg-red-50 hover:bg-red-100 text-[#EB0A1E] border border-red-200 text-[11px] font-bold transition">1. Conceptos EM (1–11)</button>
+              <button type="button" onclick="jumpToEmSection('em-sec-gerencia')" class="px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-800 border border-blue-200 text-[11px] font-bold transition">2. Gerencia (12)</button>
+              <button type="button" onclick="jumpToEmSection('em-sec-kaizen')" class="px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-[11px] font-bold transition">3. Kaizen y TPS (13–49)</button>
+              <button type="button" onclick="jumpToEmSection('em-sec-otros')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-[#000000] border border-[#D9DADB] text-[11px] font-bold transition">4. Otros / 4S (50)</button>
+            </div>
+          </div>
+
+          <!-- Checklist EM (50 ítems) -->
+          <div id="em-items-container" class="space-y-4"></div>
+
+          <!-- Evidencia Fotográfica EM -->
+          <div class="bg-white rounded-2xl border border-[#D9DADB] p-5 shadow-sm space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <h3 class="text-base font-bold text-[#000000] flex items-center gap-2">
+                  <i class="fa-solid fa-camera text-[#EB0A1E]"></i> Evidencia Fotográfica EM
+                </h3>
+                <p class="text-xs text-slate-500">Adjuntá fotos generales o por ítem. Se guardan en Google Drive y se incluyen en el Anexo del informe PDF.</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <label class="cursor-pointer px-4 py-2.5 bg-[#EB0A1E] hover:bg-[#C20818] text-white text-xs font-semibold rounded-xl shadow transition inline-flex items-center gap-2">
+                  <i class="fa-solid fa-camera"></i> Sacar Foto
+                  <input id="em-general-camera-input" type="file" accept="image/*" capture="environment" class="hidden" onchange="handleEmPhotoUpload(event, 'General')" />
+                </label>
+                <label class="cursor-pointer px-4 py-2.5 bg-[#000000] hover:bg-[#262626] text-white text-xs font-semibold rounded-xl shadow transition inline-flex items-center gap-2">
+                  <i class="fa-solid fa-images"></i> Galería
+                  <input id="em-general-photo-input" type="file" accept="image/*" multiple class="hidden" onchange="handleEmPhotoUpload(event, 'General')" />
+                </label>
+              </div>
+            </div>
+            <input id="em-item-camera-input" type="file" accept="image/*" capture="environment" class="hidden" onchange="handleEmItemPhotoUpload(event)" />
+            <input id="em-item-photo-input" type="file" accept="image/*" multiple class="hidden" onchange="handleEmItemPhotoUpload(event)" />
+            <div id="em-photos-gallery" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4"></div>
+            <p id="em-photos-empty-msg" class="text-xs text-slate-400 text-center py-5 border-2 border-dashed border-slate-200 rounded-xl">
+              Todavía no se adjuntaron fotografías a esta auditoría EM.
+            </p>
+          </div>
+
+          <!-- Observación General y Guardado EM -->
+          <div class="bg-white rounded-2xl border border-[#D9DADB] p-5 shadow-sm space-y-4">
+            <label class="block text-sm font-bold text-[#000000]">Observación General / Conclusiones EM</label>
+            <textarea id="em-general-obs" rows="3" placeholder="Escribí observaciones generales, oportunidades de mejora o acuerdos del Programa Express Maintenance..."
+              class="w-full px-3.5 py-2.5 text-sm border border-[#D9DADB] rounded-xl focus:border-[#EB0A1E] focus:outline-none"></textarea>
+            <div class="flex flex-col sm:flex-row items-center justify-between gap-3 pt-2">
+              <button type="button" onclick="cancelEmEditor()" class="w-full sm:w-auto px-5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm rounded-xl transition">
+                <i class="fa-solid fa-arrow-left mr-1.5"></i> Cancelar
+              </button>
+              <button type="button" id="btn-save-em" onclick="saveCurrentEmAudit()" class="w-full sm:w-auto px-7 py-3 bg-[#EB0A1E] hover:bg-[#C20818] text-white font-bold text-sm rounded-xl shadow-lg transition flex items-center justify-center gap-2">
+                <i class="fa-solid fa-floppy-disk"></i> Guardar Auditoría EM
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
 
     </main>
   </div>
@@ -1700,6 +1994,21 @@
     </div>
   </div>
 
+  <!-- Modal: Ver Detalle EM (Todos pueden ver y descargar) -->
+  <div id="modal-em-detail" class="fixed inset-0 z-50 hidden bg-slate-900/60 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-5xl w-full max-h-[92vh] flex flex-col shadow-2xl border border-[#D9DADB] overflow-hidden">
+      <div class="bg-[#000000] px-6 py-4 flex items-center justify-between text-white border-b-2 border-[#EB0A1E]">
+        <div>
+          <h3 id="em-detail-title" class="text-base font-bold">Detalle Auditoría EM</h3>
+          <p id="em-detail-subtitle" class="text-xs text-slate-300"></p>
+        </div>
+        <button onclick="closeModal('modal-em-detail')" class="text-slate-300 hover:text-white text-lg"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div id="em-detail-body" class="p-6 overflow-y-auto space-y-5 text-xs"></div>
+      <div id="em-detail-footer" class="px-6 py-3.5 bg-slate-50 border-t border-[#D9DADB] flex flex-wrap justify-end gap-2"></div>
+    </div>
+  </div>
+
   <!-- Modal: Confirmar Salida de Auditoría en Curso -->
   <div id="modal-leave-audit" class="fixed inset-0 z-[70] hidden bg-slate-900/65 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-[#D9DADB] space-y-4">
@@ -1764,6 +2073,7 @@
       SESSION: 'autolux_audit_session_v2',
       DRAFTS: 'autolux_audit_drafts_v1',
       TWSO: 'autolux_twso_audits_v1',
+      EM: 'autolux_em_audits_v1',
       RESP_LOG: 'autolux_audit_resp_log_v1'
     };
 
@@ -1902,6 +2212,9 @@
     function saveTwsoToLS() {
       safeLSSet(LS_KEYS.TWSO, stripPhotosForLS(state.twsoAudits));
     }
+    function saveEmToLS() {
+      safeLSSet(LS_KEYS.EM, stripPhotosForLS(state.emAudits));
+    }
     function saveDraftsToLS() {
       safeLSSet(LS_KEYS.DRAFTS, stripPhotosForLS(state.drafts));
     }
@@ -2032,6 +2345,7 @@
             rec.photoCount = rec.photos.length;
             await idbPutPhotos(rec.id, rec.photos);
             if (tipo === 'twso') saveTwsoToLS();
+            else if (tipo === 'em') saveEmToLS();
             else saveAuditsToLS();
           }
         } catch (err) {
@@ -2091,6 +2405,7 @@
         }
       }
       if (tipo === 'twso') saveTwsoToLS();
+            else if (tipo === 'em') saveEmToLS();
       else saveAuditsToLS();
     }
 
@@ -2322,6 +2637,15 @@
     const TWSO_QUALITY_CHECKS = [{"id": 1, "label": "Limpieza y brillo en la Carroceria", "weight": 0.0192307692}, {"id": 2, "label": "Limpieza de los Vidrios", "weight": 0.0192307692}, {"id": 3, "label": "Limpieza de las Llantas", "weight": 0.0192307692}, {"id": 4, "label": "Limpieza interior guardabarro", "weight": 0.0192307692}, {"id": 5, "label": "Limpieza partes Inferiores (bajos de carrocería)", "weight": 0.0192307692}, {"id": 6, "label": "Limpieza en marcos Interiores", "weight": 0.0192307692}, {"id": 7, "label": "Limpieza Paneles interiores", "weight": 0.0192307692}, {"id": 8, "label": "Limpieza de Motor e interior de capot", "weight": 0.0192307692}, {"id": 9, "label": "Limpieza de alfombras", "weight": 0.0192307692}, {"id": 10, "label": "Limpieza y brillo de cromados", "weight": 0.0192307692}, {"id": 11, "label": "Aspirado interior", "weight": 0.0192307692}, {"id": 12, "label": "Aspirado de baul / Lavado de caja", "weight": 0.0192307692}, {"id": 13, "label": "Calidad de secado", "weight": 0.0192307692}];
     const TWSO_ALLOWED_BRANCHES = ["Autolux Jujuy", "Autolux Salta"];
     const TWSO_BRANCH_CODES = {
+      "Autolux Jujuy": "LUX (J)",
+      "Autolux Salta": "LUX (S)"
+    };
+
+    // ==================== CHECKLIST OFICIAL EM 2026 (50 ÍTEMS · 100 PTS · 6 SECTORES) ====================
+    const EM_ITEMS = [{"no": 1, "area": "Conceptos del Servicio de Mantenimiento Express", "subarea": "Operaciones en tiempo reducido", "sector": "Otros", "item": "El tiempo de espera es de 60/90 min. (dependiendo de servicio y modelo) para el EM superando el 50% de las expectativas de los clientes.", "metodo": "PKS - Encuestas a clientes.\n(Tiempo que el cliente esta dispuesto a esperar)", "criterio": "Ο: Dentro de 60/90 min y cumple el 50% de las expectativas de los clientes.\nΔ: Dentro de 60/90 pero NO cumple el 50% de las expectativas de los clientes.\n×: Mas de 60/90 minutos.", "ayuda": "El tiempo del EM es el tiempo de espera a informar a los clientes, que se compone del tiempo en bahia + tiempo de lavado.", "subChecks": []}, {"no": 2, "area": "Conceptos del Servicio de Mantenimiento Express", "subarea": "Operaciones en tiempo reducido", "sector": "Citas", "item": "Se atiende por el/los puesto/s EM al menos el 50% de los mantenimientos pesados (40 Km / 80 Km) de los modelos vigentes.", "metodo": "PKS - \"Nro de unidades recibidas para mantenimiento periódico por tipo de vehículo\".", "criterio": "Ο: EM cubre mas del 50% de los servicios pesados recibidos.\nΔ: Cubre entre 30-49%.\n×: Cubre menos del 30%.", "ayuda": "", "subChecks": []}, {"no": 3, "area": "Conceptos del Servicio de Mantenimiento Express", "subarea": "Operaciones en tiempo reducido", "sector": "Citas", "item": "El menú de EM está disponible y puede ser utilizado para el proceso de citas y recepción?", "metodo": "Chequeo visual del menú EM.", "criterio": "Ο: El menú EM está disponible en ambos procesos y menciona la información necesaria.\nΔ: El menú EM está disponible en ambos procesos pero falta información.\n×: El menú EM no está disponible en el proceso de citas o recepción.", "ayuda": "El menú EM debe tener la siguiente información: \n1) Modelo de vehículos aplicables.\n2) Tiempo de espera del EM.\n3) Tiempo en el puesto EM (Chip).\n4) Trabajos adicionales incluidos en el tiempo de espera del EM.", "subChecks": []}, {"no": 4, "area": "Conceptos del Servicio de Mantenimiento Express", "subarea": "Operaciones en tiempo reducido", "sector": "Citas", "item": "Los trabajos adicionales de servicio están establecidos y cubren el 50% de la demanda.", "metodo": "PKS - “Trabajos adicionales” para cada categoría de mantenimiento son cruzados con el menú EM.", "criterio": "Ο: Los trabajos adicionales cubren el 50% de la demanda en cada categoría de mantenimiento.\nΔ: Cubre 30-40%.\n×: Menor que 30%.", "ayuda": "Los trabajos adicionales se miden en el PKS y se incluyen el los SOP de EM que pueden ser terminados dentro de los 60/90 min.", "subChecks": []}, {"no": 5, "area": "Conceptos del Servicio de Mantenimiento Express", "subarea": "Imagen de precios", "sector": "Lay-out", "item": "El Menú de servicios está expuesto en la recepción de servicio y en la sala de espera de clientes.", "metodo": "Chequeo visual del Menú de Servicios en Totem y/o pantallas.", "criterio": "Ο: Costos del servicio son indicados en el menú de servicio.\n×: No están indicados los precios de los servicios en el menú.", "ayuda": "Clientes en la sala de espera o en la recepción tienen la posibilidad de ver el menú de servicios sin ninguna asistencia.", "subChecks": []}, {"no": 6, "area": "Conceptos del Servicio de Mantenimiento Express", "subarea": "Proveer un servicio de alta calidad", "sector": "Bahía EM", "item": "Todos los ítems de mantenimiento establecidos por TASA son implementados.", "metodo": "Cruzar el SOP del puesto EM con el manual del vehículo y observar el funcionamiento actual del puesto EM.", "criterio": "Ο: SOP y trabajo EM implementan todos los Ítem establecidos.\nΔ: SOP implementa todos los ítems de mantenimiento pero en el trabajo actual no se realiza 1 de las operaciones\n×: No está implementado un SOP, o en el trabajo actual no se realizan 2 o más  ítems de mantenimiento.", "ayuda": "Si en el trabajo del EM no se toma en cuenta un ítem mayor este debe calificarse con X (lubricantes, dirección, frenos)", "subChecks": [{"id": 1, "label": "Control de Luces exterior e interior"}, {"id": 2, "label": "Cinturón seguridad / lubricación bisgras"}, {"id": 3, "label": "Torque tren del. y tras.  (ver adjunto Torques)"}, {"id": 4, "label": "Calibración / inspección de neumáticos"}, {"id": 5, "label": "Calibración / Inspección neumático auxilio"}, {"id": 6, "label": "Limpieza e inspección de frenos (del. y tras.)"}, {"id": 7, "label": "Rotación y balanceo"}, {"id": 8, "label": "Torque de llantas (ver adjunto \"Torques\")"}, {"id": 9, "label": "Cambio de líquido de freno"}, {"id": 10, "label": "Estado de Batería"}, {"id": 11, "label": "Cambio de lubricante"}]}, {"no": 7, "area": "Conceptos del Servicio de Mantenimiento Express", "subarea": "Proveer un servicio de alta calidad", "sector": "Bahía EM", "item": "Para realizar el EM se utilizan correctamente las herramientas adecuadas", "metodo": "Observar un servicio pesado en el puesto EM.", "criterio": "Ο: Manómetro, torquímetro, Múltimetro y/o probadores de batería son correctamente utilizados.\nΔ: Alguna herramienta mencionada no se utiliza\n×: Ninguna herramienta no son utilizadas", "ayuda": "Refiérase al material de entrenamiento TEAMGP para detalles del manejo y cuidado de los ítems de mantenimiento.", "subChecks": []}, {"no": 8, "area": "Conceptos del Servicio de Mantenimiento Express", "subarea": "Proveer un servicio de alta calidad", "sector": "Lay-out", "item": "El servicio EM puede ser observado desde la sala de espera.", "metodo": "Ver la visibilidad en la sala de espera hacia el puesto EM", "criterio": "Ο: El trabajo EM se puede ver desde la sala de espera ya sea directamente o por monitor.\nΔ: Se pueden ver los puestos pero es difícil identificar los trabajos del técnico.\n×: No se pueden ver los puestos EM.", "ayuda": "", "subChecks": []}, {"no": 9, "area": "Conceptos del Servicio de Mantenimiento Express", "subarea": "Proveer un servicio de alta calidad", "sector": "Otros", "item": "Clientes pueden comunicarse con los técnicos o inspector durante la operación del EM", "metodo": "Control visual o entrevistas", "criterio": "Ο: Clientes pueden comunicarse con ellos directo o por intercomunicador.\n×: Cliente no se puede comunicar con ellos o las reglas del concesionario no lo permiten", "ayuda": "Se obtiene una “O” si la comunicación esta restringida a la presencia del asesor de servicio", "subChecks": []}, {"no": 10, "area": "Conceptos del Servicio de Mantenimiento Express", "subarea": "Proveer un servicio de alta calidad", "sector": "Lay-out", "item": "Los puestos EM son reconocidos a primera vista.", "metodo": "Chequeo visual del puesto EM.", "criterio": "Ο: Las puestos EM tienen diseño diferente de los demás y se encuentra expuesto el logo de EM\nΔ: Diferenciación de los puestos solo por diseño o por el logo EM.\n×: No hay una clara diferencia del resto del taller solo los carros EM", "ayuda": "Diferenciación del puesto:\n1) colores de equipos\n2) uniformes\n3) color del piso", "subChecks": []}, {"no": 11, "area": "Conceptos del Servicio de Mantenimiento Express", "subarea": "Proveer un servicio de alta calidad", "sector": "Otros", "item": "El concesionario utiliza partes genuinas y aprobadas por TASA.", "metodo": "Control visual o entrevistas", "criterio": "Ο: Se utilizan partes genuinas de TASA\n×: Se utilizan partes no genuinas de TASA", "ayuda": "", "subChecks": []}, {"no": 12, "area": "Gerencia del negocio", "subarea": "", "sector": "Tablero digital", "item": "El Gerente de Postventa o Responsable de Calidad realiza un seguimiento de la productividad de la Bahía EM en base a los datos del Tablero Digital", "metodo": "Se analizan los datos y la calidad del servicio EM basado en el Tablero Digital (cant. de servicios EM, tiempo promedio en bahía vs target, marcación de inicio y final del servicio)", "criterio": "Ο: Se realiza un control y se lleva una planilla de seguimiento\nΔ: Se realiza un control pero no se lleva una planilla de seguimiento\n×: No se realiza ningún control de productividad de la bahía EM", "ayuda": "El concesionario realiza un control periódico controlando que el tiempo esté dentro del target del programa EM y el correcto uso del tablero digital", "subChecks": []}, {"no": 13, "area": "Conceptos Kaizen y TPS", "subarea": "General", "sector": "Otros", "item": "Los SOP están preparados y provistos para todos los procesos", "metodo": "Chequeo visual de los SOP actuales en los procesos", "criterio": "Ο: El SOP original es aprobado por el Gerente de Servicio y provisto para todos los procesos por el supervisor\nΔ: El SOP es aplicable pero no está disponible para algunos procesos o no está actualizado\n×: SOP no está disponible en el concesionario", "ayuda": "El SOP debe contener al menos los ítems siguientes:\n1) Paso\n2) Responsable\n3) Operación\n4) Tiempo “por paso en el proceso” El supervisor tiene la responsabilidad de actualizar el SOP", "subChecks": [{"id": 1, "label": "Citas"}, {"id": 2, "label": "Sol. Rep + Conf. Citas"}, {"id": 3, "label": "No cumplimiento"}, {"id": 4, "label": "Recepcion"}, {"id": 5, "label": "Asignacion Trab."}, {"id": 6, "label": "Mantenimiento"}, {"id": 7, "label": "Mto. EM"}, {"id": 8, "label": "Inspeccion Final"}, {"id": 9, "label": "No show"}, {"id": 10, "label": "Cierre OR y Fact."}, {"id": 11, "label": "Entrega"}, {"id": 12, "label": "Demora en Entrega"}, {"id": 13, "label": "Lavado"}, {"id": 14, "label": "Pre-Pull"}, {"id": 15, "label": "Pedidos Especiales"}, {"id": 16, "label": "Vehiculos Detenidos"}]}, {"no": 14, "area": "Conceptos Kaizen y TPS", "subarea": "General", "sector": "Tablero digital", "item": "Las reglas para operar las herramientas de control visual están expuestas en cada herramienta", "metodo": "Chequeo visual de herramientas de control visual", "criterio": "Ο: Las reglas para operar están expuestas en cada herramienta/ estan actualizadas\nΔ: Algunas herramientas no tienen reglas de operación expuestas/ no estan actualizadas\n×: Reglas de operación no están expuestas", "ayuda": "Herramientas de control visual: Planificación de Citas, Preparación de Citas, Citas del día, Progreso de trabajo y horario de técnicos.\nLas reglas de operación deben incluir: sincronización o oportunidad de usar las herramientas, Procedimientos de Operación y la persona a cargo.", "subChecks": []}, {"no": 15, "area": "Conceptos Kaizen y TPS", "subarea": "Citas", "sector": "Citas", "item": "El AC puede decir inmediatamente la fecha y hora de cita a los clientes y la hora de salida basándose en el  horario de planificación del taller.", "metodo": "Chequeo visual de la operación actual\n(o role-play)", "criterio": "Ο: Informa inmediatamente fecha/hora de cita y hora de entrega según estándar EM\nΔ: Cumple parcialmente\n×: No informa correctamente", "ayuda": "- Revisar que se venda el servicio EM resaltando sus beneficios (detalle del servicio, duración, rotación y balanceo bonificado, etc.)\n- Fomentar la \"Espera\" y registrar correctamente en la orden", "subChecks": []}, {"no": 16, "area": "Conceptos Kaizen y TPS", "subarea": "Citas", "sector": "Tablero digital", "item": "Toda la información necesaria del cliente se registra en el Tablero Digital", "metodo": "Chequeo con la base del Tablero Digital los servicios EM agendados en los últimos 30 días", "criterio": "Ο: 90% o más de lo servicios contienen la información necesaria\nΔ: Entre 80% y 90% de los servicios contienen la información necesaria\n×: 80% o menos tienen la información necesaria", "ayuda": "- Información del cliente (Nombre, apellido, celular y mail)\n- Información del vehículo (Modelo, Patente, Servicio km)\n- Horario de \"recepción\" y \"entrega\" es automático", "subChecks": []}, {"no": 17, "area": "Conceptos Kaizen y TPS", "subarea": "Citas", "sector": "Tablero digital", "item": "Los chips están correctamente planificados según las habilidades que tiene asignada la bahía", "metodo": "Chequeo visual de chips en el tablero digital de los turnos planificados para los próximos días (N-1, N-2, N-3).", "criterio": "Ο: Todos los chips están correctamente asignados según la habilidad de la bahía\n×: Al menos una OR está asignada en una bahía que no tiene la habilidad para realizar el trabajo", "ayuda": "Se debe revisar alertas por OR planificados en bahías sin la habilidad para realizar el trabajo en los días posteriores (N-1, N-2, N-3)", "subChecks": []}, {"no": 18, "area": "Conceptos Kaizen y TPS", "subarea": "Citas", "sector": "Tablero digital", "item": "No existen trabajos planificados de forma superpuesta en una misma bahía", "metodo": "Evaluar si existen dos trabajos asignados en la misma bahía y en el mismo horario, para los próximos días (N-1, N-2, N-3).", "criterio": "Ο: No existe superposición de trabajos planificados en la misma bahía\n×: Existe superposición de trabajos planificados en la misma bahía", "ayuda": "Se debe revisar alertas por superposición de trabajos (OR) en la planificación de los días posteriores (N-1, N-2, N-3)", "subChecks": []}, {"no": 19, "area": "Conceptos Kaizen y TPS", "subarea": "Preparación de Citas", "sector": "Citas", "item": "La confirmación de la cita y pedidos especiales pueden ser observados de un vistazo.", "metodo": "Chequeo visual de las Pre-OR en las herramientas de control visual", "criterio": "Ο: El estatus puede ser visto sin retirar las Pre-ORs del tablero\nΔ: Pre-ORs deben ser sacadas para verificar el estatus \n×: El estatus no es controlado o no se visualiza", "ayuda": "Para herramientas computarizadas:\nΟ: El estatus esta siempre visible en la página\nΔ: Es necesario ingresar a la información de la cita para poder verificar el estatus", "subChecks": []}, {"no": 20, "area": "Conceptos Kaizen y TPS", "subarea": "Preparación de Citas", "sector": "Citas", "item": "Confirmación de la cita y pedido especial de repuestos se realiza de acuerdo con el SOP.", "metodo": "Chequeo visual de las Pre-OR en herramientas de control visual y revisión los Procesos de Operación Estándar", "criterio": "Ο: 80% o más de Pre-OR siguen completamente los SOP de  citas, reconfirmación y pedidos especiales\nΔ: 50% - 79% de OR siguen los SOP\n×: Menos del 50% de OR siguen los SOP o no hay reglas de citas reconfirmación y pedidos especiales", "ayuda": "", "subChecks": []}, {"no": 21, "area": "Conceptos Kaizen y TPS", "subarea": "Recepción", "sector": "Citas", "item": "No hay tiempos largos de espera de clientes en la recepción", "metodo": "Se mide el tiempo de espera de los clientes en la recepción.", "criterio": "Ο: El tiempo máximo de espera son 10 minutos\nΔ: Entre 10 minutos y 15 minutos\n×: Mas de 15 minutos", "ayuda": "", "subChecks": []}, {"no": 22, "area": "Conceptos Kaizen y TPS", "subarea": "Recepción", "sector": "Citas", "item": "El asesor de servicio o el personal de recepción puede revisar las condiciones del taller inmediatamente y responder tiempos estimados de inicio y fin del servicio a un cliente sin cita.", "metodo": "Relevamiento del staff del concesionario y medición del tiempo de respuesta.", "criterio": "Ο: El personal puede responder en menos de 30 segundos\nΔ: Entre 30 y 60 segundos\n×: Sobre 60 segundos, no se revisa la capacidad del taller o la respuesta es equivocada", "ayuda": "", "subChecks": []}, {"no": 23, "area": "Conceptos Kaizen y TPS", "subarea": "Recepción", "sector": "Citas", "item": "Se relevan los clientes que no acuden a la cita pactada y se registran las respuestas en algún documento estandarizado?", "metodo": "Chequeo visual de procesos de operación estándar y tablero de citas del día.\nEntrevistar al personal encargado del recordatorio", "criterio": "Ο: Se toman acciones con más del 80% de clientes de acuerdo al SOP\nΔ: La respuesta es mencionada en el SOP pero se toman acciones entre el 40% y 79%\n×: La respuesta no se menciona en el SOP o el rango de acción es menor que el 40%", "ayuda": "Debe haber usa señal que indique si el personal tomo acciones o no para determinado cliente.", "subChecks": []}, {"no": 24, "area": "Conceptos Kaizen y TPS", "subarea": "Tablero de control de procesos (JPCB)", "sector": "Tablero digital", "item": "Las OR en el tablero de citas del día y el tablero de control de procesos coinciden con los Chips en el tablero de planificación?", "metodo": "Chequeo visual de las herramientas de control", "criterio": "Ο: 100 % coinciden\nΔ: Menos que el 20% no coinciden\n×: 20% o más no coinciden", "ayuda": "1) El total de chips en el JPB debe coincidir con el total de OR en el tablero de citas para el día\n2) “Espera de servicio” “trabajo siguiente” “en servicio” “Espera de servicio” es asignado según cronograma.\n3) OR “en servicio” coinciden con chips en el JPB", "subChecks": []}, {"no": 25, "area": "Conceptos Kaizen y TPS", "subarea": "Tablero de control de procesos (JPCB)", "sector": "Tablero digital", "item": "Se registra de forma correcta el \"Inicio\" y \"Fin\" de cada Servicio EM", "metodo": "Chequeo con la base del Tablero Digital los servicios EM agendados en los últimos 30 días", "criterio": "Ο: 90% o más son iniciados y terminados según el trabajo en bahía\nΔ: Más del 80% de los chips son iniciados y terminados según el trabajo en bahía\n×: Menos del 80% de los Chips son iniciados y terminados según el trabajo en bahía", "ayuda": "El objetivo es evaluar si los técnicos realizan la apertura y cierre del chip de forma correcta en el tablero digital", "subChecks": []}, {"no": 26, "area": "Conceptos Kaizen y TPS", "subarea": "Tablero de control de procesos (JPCB)", "sector": "Tablero digital", "item": "Se registra de forma correcta el \"Inicio\" y \"Fin\" de cada Lavado", "metodo": "Chequeo con la base del Tablero Digital los servicios EM agendados en los últimos 30 días", "criterio": "Ο: 90% o más son iniciados y terminados según el trabajo en bahía\nΔ: Más del 80% de los chips son iniciados y terminados según el trabajo en bahía\n×: Menos del 80% de los Chips son iniciados y terminados según el trabajo en bahía", "ayuda": "El objetivo es evaluar si los lavadores realizan la apertura y cierre del chip de forma correcta en el tablero digital", "subChecks": []}, {"no": 27, "area": "Conceptos Kaizen y TPS", "subarea": "Tablero de control de procesos (JPCB)", "sector": "Tablero digital", "item": "Se registran como \"No-show\" los clientes que no se presentaron", "metodo": "Verificar que no haya trabajos pendientes detrás de la línea de tiempo.\n(revisar N+1, N+2, N+3)", "criterio": "Ο: Todos los clientes que no acudieron al servicio son registrados como No-show en el Tablero Digital\nΔ: Más del 90% de los clientes que no acudieron al servicio son registrados como No-show\n×: Menos del 90% de los clientes que no acudieron al servicio son registrados como No-show", "ayuda": "No deben existir trabajos sin realizar detrás de la línea de tiempo", "subChecks": []}, {"no": 28, "area": "Conceptos Kaizen y TPS", "subarea": "Tablero de control de procesos (JPCB)", "sector": "Lay-out", "item": "Se encuentra un método definido para la priorización del lavado.", "metodo": "Entrevistar con el personal el proceso y cruzar con SOP", "criterio": "Ο: El tiempo de arranque y el orden de prioridad está claramente definido en todos los procesos\nΔ: Prioridad definida pero no actualizada en SOP\n×: El tiempo de arranque y el orden de prioridad no está claro", "ayuda": "El orden de prioridad está basado en el tiempo de entrega del vehículo.\nEl orden de lavado y sus modificaciones debe reflejarse en el tablero digital.", "subChecks": []}, {"no": 29, "area": "Conceptos Kaizen y TPS", "subarea": "Tablero de control de procesos (JPCB)", "sector": "Tablero digital", "item": "Las órdenes de reparación en el tablero de control del proceso de trabajo coincide con las condiciones actuales.", "metodo": "Comparar las OR en el tablero con la información y el estado actual del taller (máx. 100 vehículos)", "criterio": "Ο: 100% coinciden\nΔ: Menos del 20% no coinciden\n×: 20% o más no coinciden", "ayuda": "Los siguientes procesos deben ser chequeados:\nEsperando servicio, inspección final, esperando  lavado, trabajo detenido, esperando cierre OR, esperando entrega.", "subChecks": [{"id": 1, "label": "Esp. Lavado"}, {"id": 2, "label": "Esp. Servicio"}, {"id": 3, "label": "Esp. Entrega"}, {"id": 4, "label": "Esp. Repuestos"}, {"id": 5, "label": "PS + ES"}, {"id": 6, "label": "Trab. Detenidos"}]}, {"no": 30, "area": "Conceptos Kaizen y TPS", "subarea": "Tablero de control de procesos (JPCB)", "sector": "Tablero digital", "item": "Las razones y horario de recomienzo son indicados en las OR o en el JPCB y la información puede verse de un vistazo para trabajos detenidos", "metodo": "Control visual del JPCB y OR para vehículos detenidos", "criterio": "Ο: La información se indica para todas ORs\nΔ: Menos del 20% or ORs no tienen información\n×: 20% o más ORs no tienen información", "ayuda": "Si el horario de reinicio no está claro, debe ser indicado como “No definido” o \"No claro\"\nSi el horario de reinicio está en blanco, debe considerarse como sin información", "subChecks": []}, {"no": 31, "area": "Conceptos Kaizen y TPS", "subarea": "JPB", "sector": "Tablero digital", "item": "La condición actual de los técnicos, ubicación de los vehículos en los puestos de trabajo coinciden con el Tablero de Planificación de Trabajos (JPB).", "metodo": "Comparar el plan de trabajo del JPB y las condiciones actuales del concesionario", "criterio": "Ο: Coincide en 100%\nΔ: Coincide entre 80% - 99%\n×: Menos del 80% coinciden", "ayuda": "", "subChecks": []}, {"no": 32, "area": "Conceptos Kaizen y TPS", "subarea": "Entrega de vehículos", "sector": "Otros", "item": "Las servicios EM son terminados dentro del plazo establecido para el puesto EM (On-Time Delivery).", "metodo": "Chequear el registro de inicio y fin de las OR atendidas bajo EM.", "criterio": "Ο: 90% o mas de las OR son entregadas a tiempo\nΔ: 80% - 89%\n×: Menor al 80%", "ayuda": "Verificar al menos 10 Ordenes de Reparación. Enfocarse en EM servicio Pesado, Medio y Ligero", "subChecks": []}, {"no": 33, "area": "Conceptos Kaizen y TPS", "subarea": "Entrega de vehículos", "sector": "Otros", "item": "Se utiliza una hoja estandarizada o check-list donde se detalla el trabajo realizado para explicarle al cliente", "metodo": "El AS utiliza una hoja estandarizada para explicarle al cliente el detalle realizado en el servicio al momento de entrega", "criterio": "Ο: Se entrega al cliente una hoja estándar con el detalle del servicio\nΔ: Se detalla el trabajo pero no se le entrega un detalle estándar.\n×: No se detalla el trabajo ni se entrega hoja estándar del servicio realizado", "ayuda": "Debe contener todos los ítems cambiados, los niveles de líquido controlados, las inspecciones que se realizaron en el vehículo, detallar el grado de vida útil de los frenos y neumáticos y el estado de la batería", "subChecks": []}, {"no": 34, "area": "Conceptos Kaizen y TPS", "subarea": "Control de Repuestos", "sector": "Repuestos", "item": "Los repuestos de servicio y trabajos adicionales de 2 generaciones de modelos EM están siempre disponibles en el concesionario.", "metodo": "El listado de stock está basado en el menú del EM y es actualizado según las condiciones actuales.", "criterio": "Ο: Hay en Stock todas las partes.\nΔ: Falta sólo 1 repuesto.\n×: Todas las piezas están faltantes.", "ayuda": "", "subChecks": [{"id": 1, "label": "Escobillas Yaris"}, {"id": 2, "label": "Pastilla freno delantera Hilux '15"}, {"id": 3, "label": "Pastilla freno tras Corolla"}]}, {"no": 35, "area": "Conceptos Kaizen y TPS", "subarea": "Control de Repuestos", "sector": "Repuestos", "item": "Pedido Especial de Repuestos: Cada repuesto tiene la información requerida; responsable de repuestos, información del cliente y la fecha del turno.", "metodo": "Control visual en la estantería de pedidos especiales.", "criterio": "Ο: Información en todos los Pedidos Especiales de Repuestos.\nΔ: menos del 20% de los Pedidos Especiales de Repuestos no tienen la información.\n×: más del 20% de los Pedidos Especiales de Repuestos no tienen la información.", "ayuda": "Se acepta el N° de OR para mostrar la información del cliente.", "subChecks": []}, {"no": 36, "area": "Conceptos Kaizen y TPS", "subarea": "Control de Repuestos", "sector": "Repuestos", "item": "La estantería de Pedidos Especiales de Repuestos está claramente separada por la fecha de cita, días que han pasado desde/hasta la fecha programada y fecha de devolución de los repuestos. Los pedidos de repuestos especiales se rigen de acuerdo con el procedimiento estándar.", "metodo": "Control visual de la estantería de pedidos especiales de repuestos.", "criterio": "Ο: la estantería de pedidos especiales está claramente separada; todos los PE están ubicados en la posición correcta y no hay ningún PE fuera de la fecha de devolución.\nΔ: la estantería de los PE está separada y menos del 20% de los PE están ubicados en una posición incorrecta y/o fuera de la fecha de devolución.\n×:  la estantería de los PE no está separada y más del 20% de los PE están ubicados en una posición incorrecta y/o fuera de la fecha de devolución.", "ayuda": "", "subChecks": []}, {"no": 37, "area": "Conceptos Kaizen y TPS", "subarea": "Control de Repuestos", "sector": "Repuestos", "item": "Las reglas de operación se encuentran indicadas en la estantería de pedidos especiales de repuestos y la estantería de Pre-Pull", "metodo": "Control visual de ambas estanterías (Pre-Pull y Pedidos especiales).", "criterio": "Ο: las reglas de funcionamiento están anotadas en ambas estanterías (Pre-Pull y Pedidos Especiales).\nΔ: algunos estantes no tienen anotadas las reglas.\n×: las reglas de operación no están indicadas", "ayuda": "Las reglas de operación deben incluir: \"El tiempo para operar las herramientas\", \"Procedimiento de operación\" y \"Persona a cargo de la operación\".", "subChecks": []}, {"no": 38, "area": "Conceptos Kaizen y TPS", "subarea": "Lay-Out / Instalaciones", "sector": "Lay-out", "item": "La recepción de servicio y el tablero de control de procesos (JPCB) se encuentran integrados.", "metodo": "Control visual de las instalaciones", "criterio": "Ο: la recepción de servicio y el JPCB están integrados y el AS puede ver el JPB desde su escritorio.\nΔ: la recepción de servicio y el JPCB están integrados, pero el AS no puede ver el JPB desde su escritorio.\n×: la recepción de servicio y el JPCB no están integrados.", "ayuda": "En el caso de herramientas computarizadas: (si la recepción de servicio y el JPCB no están integradas) se puede compartir la información así como en el JPB.", "subChecks": []}, {"no": 39, "area": "Conceptos Kaizen y TPS", "subarea": "Lay-Out / Instalaciones", "sector": "Lay-out", "item": "El estado del progreso de los vehículos estacionados está indicado y se puede ver a simple vista.", "metodo": "Control visual de los vehículos estacionados en el taller y en los estacionamientos.", "criterio": "Ο: se indica el estado y la ubicación de todos los vehículos.\nΔ: no se indica el estado y la ubicación en menos del 20% de los vehículos o se indica un estado equivocado.\n×: no se indica el estado en un 20% o más de los vehículos o se indica un estado equivocado.", "ayuda": "Se debe revisar todos los vehículos estacionados en las áreas del servicio (incluidos los puestos de trabajo). Se pueden excluir los vehículos que están estacionados en las áreas de B&P", "subChecks": []}, {"no": 40, "area": "Conceptos Kaizen y TPS", "subarea": "Lay-Out / Instalaciones", "sector": "Lay-out", "item": "No hay vehículos estacionados en vías de flujo", "metodo": "Control visual de áreas de servicio excepto las áreas de ventas y B&P.", "criterio": "Ο: No hay vehículos estacionados en los pasillos.\nΔ: 10% o menos de los vehículos están estacionados en los pasillos, pero no se realiza el servicio en este lugar.\n×: 10% o más vehículos esta estacionado en los pasillos o el servicio se realiza en este lugar.", "ayuda": "Los espacios que no están demarcados o no están indicados como estacionamientos son considerados pasillos", "subChecks": []}, {"no": 41, "area": "Conceptos Kaizen y TPS", "subarea": "Operación de EM", "sector": "Bahía EM", "item": "Los SOP de la bahía EM están disponibles para todos los modelos.", "metodo": "Control visual del menú de EM y de los procedimientos de operación estándar (SOP) de EM", "criterio": "Ο: los SOP de EM están disponibles para todos los modelos y para los intervalos de mantenimiento que están fijados como EM en el menú.\nΔ: menos del 20% de los modelos o de los intervalos no tienen un SOP de EM\n×: 20% ó más de los modelos o de los intervalos no tienen un SOP de ME", "ayuda": "Los SOP de EM deben estar ubicados en los puestos de trabajo.", "subChecks": []}, {"no": 42, "area": "Conceptos Kaizen y TPS", "subarea": "Operación de EM", "sector": "Bahía EM", "item": "El mantenimiento Express se realiza de acuerdo con el SOP.", "metodo": "Chequeo visual del trabajo actual del  EM", "criterio": "Ο: Los técnicos y el Inspector realizan los mantenimientos en la secuencia correcta según los procedimientos de trabajo EM\nΔ: Existen minimas diferencias entre los procedimientos de trabajo EM y la secuencia real\n×: Existen diferencias marcadas entre los procedimientos de trabajo EM y las secuencia real de la operación.", "ayuda": "", "subChecks": []}, {"no": 43, "area": "Conceptos Kaizen y TPS", "subarea": "Operación de EM", "sector": "Bahía EM", "item": "El mantenimiento Express se realiza con seguridad", "metodo": "Control visual del trabajo mismo de EM", "criterio": "Ο: El trabajo EM se realiza de manera totalmente segura.\nΔ: Existen items a mejorar sin ser críticos.\n×: Existe una evidente operación peligrosa.", "ayuda": "Operaciones peligrosas: correr, cualquier trabajo en el vehículo mientras el elevador está funcionando, cuando la seguridad del personal no se controla comunicando antes de hacer funcionar el elevador del vehículo, arrancar el motor o mover el vehículo y no limpiar el suelo inmediatamente luego de haber derramado aceite.", "subChecks": []}, {"no": 44, "area": "Conceptos Kaizen y TPS", "subarea": "Operación de EM", "sector": "Bahía EM", "item": "Se utilizan los Elementos de Protección Personal (EPP) obligatorios en el puesto de trabajo en el momento que lo requiera", "metodo": "EPP obligatorios: \n- Zapatos de seguridad\n- Casquete (debajo del vehículo)\n- Protector auditivo\n- Guantes\n- Barbijo (limpieza de frenos)", "criterio": "Ο: Se utilizan todos los EPP de forma correcta.\nΔ: Hay 1 ítem obligatorio de EPP que no se utiliza\n×: Hay más de 1 ítem obligatorio de EPP que no se utiliza", "ayuda": "Observar si durante el servicio los técnicos utilizan los EPP obligatorios en el momento que lo requiera la operación", "subChecks": []}, {"no": 45, "area": "Conceptos Kaizen y TPS", "subarea": "Operación de EM", "sector": "Bahía EM", "item": "Luego de cada EM se limpia por completo el piso del puesto de trabajo.", "metodo": "Control visual del trabajo mismo de EM", "criterio": "Ο: la limpieza se menciona en los procedimientos de trabajo de EM y se realiza siguiendo el SOP.\nΔ: se limpia el piso después de cada 2 vehículos.\n×: el intervalo de limpieza es mayor al mencionado arriba", "ayuda": "", "subChecks": []}, {"no": 46, "area": "Conceptos Kaizen y TPS", "subarea": "Operación de EM", "sector": "Bahía EM", "item": "Se realizan las 4S siempre en los carritos del sistema EM.", "metodo": "Chequeo visual del sistema de coches EM", "criterio": "Ο: Se realiza 4S en todos los carritos de EM.\nΔ: Se realiza 4S en algunos de los caritos de EM\n×: No se llevan a cabo las 4S", "ayuda": "1) Las herramientas y los carritos EM son regresados a la posición estándar después de finalizar el trabajo.\n2) Los carros EM se mantienen siempre limpios.\n3) Fluidos usados (aceite, LLC y el líquido de freno) se eliminan al final de la jornada de trabajo.\n4) Sólo se mantienen en el carrito del sistema las herramientas necesarias.", "subChecks": []}, {"no": 47, "area": "Conceptos Kaizen y TPS", "subarea": "Operación de EM", "sector": "Bahía EM", "item": "Las dimensiones de los puestos EM cumplen con los lineamientos de TASA.", "metodo": "Se controla el mapa de distribución o se miden las puestos de trabajo.", "criterio": "Ο: Los puestos de EM cumplen los lineamientos de TASA.\n×: Los puestos de EM no cumplen los lineamientos de TASA.", "ayuda": "Dimensión de los puestos EM:\nCon elevador de dos columnas con cadena superior: área min> 5,5 x 7 metros", "subChecks": []}, {"no": 48, "area": "Conceptos Kaizen y TPS", "subarea": "Operación de EM", "sector": "Bahía EM", "item": "El puesto EM cuenta con todo el herramental recomendado por TASA.", "metodo": "Chequeo visual del puesto de trabajo de EM", "criterio": "Ο: El puesto EM cuenta con todos las herramientas y equipos\nΔ: Se comparten herramientas escenciales entre puestos.\n×: El puesto EM no cuenta con todos las herramientas y equipos", "ayuda": "Ver listado de Equipamiento de bahía EM", "subChecks": [{"id": 1, "label": "Carros EM x 2 (x puesto EM)"}, {"id": 2, "label": "Balanceadora"}, {"id": 3, "label": "Pistola neumática x2 (x puesto EM)"}, {"id": 4, "label": "Recolector de aceite x 2 (x puesto EM)"}, {"id": 5, "label": "Equipo Purga frenos"}]}, {"no": 49, "area": "Conceptos Kaizen y TPS", "subarea": "Operación de EM", "sector": "Bahía EM", "item": "Los puestos de EM están equipados con salidas de aire para los carros de EM, espejos de inspección de luces, herramientas de servicio especial de mantenimiento y tablero de instrucción de trabajos especiales.", "metodo": "Chequeo visual de los puestos de trabajo de EM", "criterio": "Ο: El puesto EM cuenta con todo el equipamiento y herramientas y éstas son utilizadas adecuadamente\nΔ: El puesto EM cuenta con todo el equipamiento, pero no son utilizados adecuadamente o sólo tiene equipamiento parcial.\n×: El puesto EM no cuenta con todos las herramientas y equipos", "ayuda": "Si las luces exteriores son revisadas por el técnico o por el inspector, no es necesario colocar los espejos de inspección de luces.", "subChecks": [{"id": 1, "label": "Salidas de aire"}, {"id": 2, "label": "Espejos para inspección"}, {"id": 3, "label": "SST"}, {"id": 4, "label": "Pizarra informativa"}]}, {"no": 50, "area": "Otros", "subarea": "4S", "sector": "Lay-out", "item": "Repuestos removidos y herramientas de mano no son colocadas directamente en el piso", "metodo": "Control visual de todos los puestos de trabajo de EM y de trabajos generales.", "criterio": "Ο: Nada de ítems\nΔ: Ítems sobre el piso (menos del 20% de puestos)\n×: Ítems sobre el piso (más del 20% de puestos)", "ayuda": "Neumáticos, camillas o cualquier otro ítem que este en el suelo y que obstruya el trabajo del técnico de abajo o alrededor del vehículo son considerados como ítems que se dejan directamente en el suelo.", "subChecks": []}];
+    const EM_SECTORS = [{"name": "Bahía EM", "items": [6, 7, 41, 42, 43, 44, 45, 46, 47, 48, 49], "maxPts": 22}, {"name": "Tablero digital", "items": [12, 14, 16, 17, 18, 24, 25, 26, 27, 29, 30, 31], "maxPts": 24}, {"name": "Citas", "items": [2, 3, 4, 15, 19, 20, 21, 22, 23], "maxPts": 18}, {"name": "Lay-out", "items": [5, 8, 10, 28, 38, 39, 40, 50], "maxPts": 16}, {"name": "Repuestos", "items": [34, 35, 36, 37], "maxPts": 8}, {"name": "Otros", "items": [1, 9, 11, 13, 32, 33], "maxPts": 12}];
+    const EM_ALLOWED_BRANCHES = ["Autolux Jujuy", "Autolux Salta"];
+    const EM_BRANCH_CODES = {
       "Autolux Jujuy": "LUX (J)",
       "Autolux Salta": "LUX (S)"
     };
@@ -2922,7 +3246,8 @@
 
     // ==================== CÓDIGO GOOGLE APPS SCRIPT EMBEBIDO ====================
     const APPS_SCRIPT_CODE = `// =========================================================================
-// AUTOLUX CALIDAD v10 — GOOGLE APPS SCRIPT (Code.gs)
+// AUTOLUX CALIDAD v11 — GOOGLE APPS SCRIPT (Code.gs)
+// + Auditorías Express Maintenance (EM) sincronizadas + Google Drive Fotos
 // Google Drive automático para Evidencia Fotográfica + Sin columnas duplicadas
 // + Planes Mensuales + Usuarios con aprobación Admin + Sitio Compartido + Mail con PDF
 // =========================================================================
@@ -3229,7 +3554,7 @@ function getOrCreateSheetWithSpecs_(ss, name, specs) {
     sh = ss.insertSheet(name);
     sh.appendRow(canonicalHeaders);
     sh.getRange(1, 1, 1, canonicalHeaders.length)
-      .setBackground('#000000')
+      .setBackground('#0F172A')
       .setFontColor('#FFFFFF')
       .setFontWeight('bold');
     sh.setFrozenRows(1);
@@ -3238,7 +3563,7 @@ function getOrCreateSheetWithSpecs_(ss, name, specs) {
   if (sh.getLastRow() === 0) {
     sh.appendRow(canonicalHeaders);
     sh.getRange(1, 1, 1, canonicalHeaders.length)
-      .setBackground('#000000')
+      .setBackground('#0F172A')
       .setFontColor('#FFFFFF')
       .setFontWeight('bold');
     sh.setFrozenRows(1);
@@ -3254,7 +3579,7 @@ function getOrCreateSheetWithSpecs_(ss, name, specs) {
     if (!found) {
       sh.getRange(1, nextCol)
         .setValue(spec.canonical)
-        .setBackground('#000000')
+        .setBackground('#0F172A')
         .setFontColor('#FFFFFF')
         .setFontWeight('bold');
       map[spec.canonical] = nextCol;
@@ -3320,7 +3645,7 @@ function writePrependMatrix_(sh, matrix) {
   }
   var rng = sh.getRange(2, 1, numRows, numCols);
   rng.setValues(matrix);
-  rng.setBackground('#FFFFFF').setFontColor('#000000').setFontWeight('normal');
+  rng.setBackground('#FFFFFF').setFontColor('#0F172A').setFontWeight('normal');
 }
 
 function prependRowBySpecs_(sh, obj, specs) {
@@ -3455,10 +3780,16 @@ function ensureAllSheets_(ss) {
     'Conteo_O', 'Conteo_Tri', 'Conteo_X', 'Calidad_OK', 'Calidad_NG',
     'Observacion_General', 'Items_JSON', 'Calidad_JSON', 'Ultima_Actualizacion'
   ]);
+  var shEm = getOrCreateSheet_(ss, 'Auditorias_EM', [
+    'EM_ID', 'Fecha', 'Sucursal', 'Concesionario', 'Auditor', 'Resultado_Total',
+    'Bahia_Pct', 'Tablero_Pct', 'Citas_Pct', 'Layout_Pct', 'Repuestos_Pct', 'Otros_Pct',
+    'Conteo_O', 'Conteo_Tri', 'Conteo_X',
+    'Observacion_General', 'Items_JSON', 'Ultima_Actualizacion'
+  ]);
   var shPhotos = getOrCreateSheet_(ss, 'Evidencia_Fotografica', [
     'Photo_ID', 'Ref_ID', 'Tipo', 'Tag', 'Caption', 'Drive_File_ID', 'Drive_URL', 'Fecha_Registro'
   ]);
-  return { shAud: shAud, shDet: shDet, shPlan: shPlan, shResp: shResp, shRespLog: shRespLog, shUsers: shUsers, shTwso: shTwso, shPhotos: shPhotos };
+  return { shAud: shAud, shDet: shDet, shPlan: shPlan, shResp: shResp, shRespLog: shRespLog, shUsers: shUsers, shTwso: shTwso, shEm: shEm, shPhotos: shPhotos };
 }
 
 function jsonOut_(obj) {
@@ -3622,7 +3953,7 @@ function consolidateMonthlyPlansSheet_(shPlan, shDet, criteriaCatalog, today) {
   }
   shPlan.getRange(1, 1, 1, PLAN_CLEAN_HEADERS_.length)
     .setValues([PLAN_CLEAN_HEADERS_])
-    .setBackground('#000000')
+    .setBackground('#0F172A')
     .setFontColor('#FFFFFF')
     .setFontWeight('bold');
   shPlan.setFrozenRows(1);
@@ -3812,6 +4143,7 @@ function doGet(e) {
       var resps = readSheetObjects_(sheets.shResp);
       var respLog = readSheetObjects_(sheets.shRespLog);
       var twsoList = readSheetObjects_(sheets.shTwso);
+      var emList = readSheetObjects_(sheets.shEm);
       var photoMeta = readPhotoMetaLightweight_(sheets.shPhotos);
       return jsonOut_({
         ok: true,
@@ -3828,6 +4160,7 @@ function doGet(e) {
         responsables: resps,
         respLog: respLog,
         twso: twsoList,
+        em: emList,
         photoMeta: photoMeta
       });
     }
@@ -3885,8 +4218,8 @@ function doPost(e) {
           MailApp.sendEmail({
             to: ADMIN_EMAIL,
             subject: 'Autolux Calidad — Nueva solicitud de usuario: ' + name,
-            htmlBody: '<div style="font-family:Arial,sans-serif;padding:16px;border:1px solid #D9DADB;border-radius:10px">' +
-              '<h3 style="margin-top:0;color:#000000">Nueva solicitud de acceso</h3>' +
+            htmlBody: '<div style="font-family:Arial,sans-serif;padding:16px;border:1px solid #E2E8F0;border-radius:10px">' +
+              '<h3 style="margin-top:0;color:#0F172A">Nueva solicitud de acceso</h3>' +
               '<p><b>Nombre:</b> ' + name + '<br><b>Correo:</b> ' + email + '<br><b>Cargo:</b> ' + roleTitle + '<br><b>Sucursal:</b> ' + branch + '</p>' +
               '<p>Ingresá a la pestaña <b>Usuarios</b> de la app para aprobar o rechazar esta cuenta.</p></div>'
           });
@@ -3948,10 +4281,10 @@ function doPost(e) {
       MailApp.sendEmail({
         to: data.to,
         subject: 'Autolux Calidad — Prueba de Conexión Exitosa',
-        htmlBody: '<div style="font-family:Arial,sans-serif;padding:16px;border:1px solid #D9DADB;border-radius:10px">' +
-          '<h2 style="color:#000000;margin-top:0">Autolux Calidad</h2>' +
+        htmlBody: '<div style="font-family:Arial,sans-serif;padding:16px;border:1px solid #E2E8F0;border-radius:10px">' +
+          '<h2 style="color:#0F172A;margin-top:0">Autolux Calidad</h2>' +
           '<p>El envío automático de correos desde Google Apps Script está funcionando correctamente.</p>' +
-          '<p style="font-size:12px;color:#58595B">Planilla vinculada: ' + ss.getName() + '</p></div>'
+          '<p style="font-size:12px;color:#64748B">Planilla vinculada: ' + ss.getName() + '</p></div>'
       });
       var qTest = MailApp.getRemainingDailyQuota();
       return jsonOut_({ ok: true, emailQuota: qTest, remainingEmailQuota: qTest });
@@ -3963,16 +4296,16 @@ function doPost(e) {
       var attachmentsDirect = [];
       if (data.pdfBase64) attachmentsDirect.push(decodePdfBlob_(data.pdfBase64, data.pdfFileName || 'Reporte_Auditoria.pdf'));
       var mDirect = data.metrics || {};
-      var htmlDirect = '<div style="font-family:Arial,sans-serif;max-width:640px;margin:auto;border:1px solid #D9DADB;border-radius:12px;overflow:hidden">' +
-        '<div style="background:#000000;color:#FFF;padding:18px 22px;border-bottom:4px solid #EB0A1E">' +
+      var htmlDirect = '<div style="font-family:Arial,sans-serif;max-width:640px;margin:auto;border:1px solid #E2E8F0;border-radius:12px;overflow:hidden">' +
+        '<div style="background:#0F172A;color:#FFF;padding:18px 22px;border-bottom:4px solid #DC2626">' +
         '<h2 style="margin:0;font-size:18px">Autolux — Reporte de Auditoría Interna</h2>' +
         '<p style="margin:4px 0 0;font-size:12px;color:#CBD5E1">' + (data.branch || '') + ' | Área: ' + (data.area || '') + '</p></div>' +
-        '<div style="padding:20px;font-size:13px;color:#000000">' +
+        '<div style="padding:20px;font-size:13px;color:#0F172A">' +
         '<p><b>Fecha:</b> ' + (data.date || '') + ' &nbsp;|&nbsp; <b>Auditado:</b> ' + (data.auditee || '') + ' &nbsp;|&nbsp; <b>Auditor:</b> ' + (data.auditor || '') + '</p>' +
-        '<p style="font-size:16px"><b>Cumplimiento Final:</b> <span style="color:#EB0A1E">' + (mDirect.percent || 0) + '%</span> (Cumple: ' + (mDirect.pass || 0) + ' | Desvíos: ' + (mDirect.fail || 0) + ' | N/A: ' + (mDirect.na || 0) + ')</p>' +
-        (data.body ? '<pre style="white-space:pre-wrap;font-family:Arial,sans-serif;background:#F5F5F5;padding:12px;border-radius:8px;border:1px solid #D9DADB;font-size:12px">' + String(data.body) + '</pre>' : '') +
+        '<p style="font-size:16px"><b>Cumplimiento Final:</b> <span style="color:#DC2626">' + (mDirect.percent || 0) + '%</span> (Cumple: ' + (mDirect.pass || 0) + ' | Desvíos: ' + (mDirect.fail || 0) + ' | N/A: ' + (mDirect.na || 0) + ')</p>' +
+        (data.body ? '<pre style="white-space:pre-wrap;font-family:Arial,sans-serif;background:#F8FAFC;padding:12px;border-radius:8px;border:1px solid #E2E8F0;font-size:12px">' + String(data.body) + '</pre>' : '') +
         '<div style="margin-top:18px"><a href="https://practicautoluxmelani-stack.github.io/auditoria-autolux/" style="display:inline-block;background:#EB0A1E;color:#FFF;text-decoration:none;padding:10px 18px;border-radius:8px;font-weight:bold">Cargar Plan de Acción en la App</a></div>' +
-        '<p style="font-size:11px;color:#58595B;margin-top:18px">Se adjunta el reporte completo en formato PDF.</p></div></div>';
+        '<p style="font-size:11px;color:#64748B;margin-top:18px">Se adjunta el reporte completo en formato PDF.</p></div></div>';
       var optsDirect = { to: toAddr, subject: data.subject || ('Auditoría Interna - ' + (data.area || '') + ' - ' + (data.auditee || '')), htmlBody: htmlDirect, attachments: attachmentsDirect };
       if (data.cc) optsDirect.cc = String(data.cc).trim();
       MailApp.sendEmail(optsDirect);
@@ -4076,17 +4409,17 @@ function doPost(e) {
           var desviosHtml = (data.plans && data.plans.length)
             ? '<ul>' + data.plans.map(function(pl) { return '<li><b>Ítem ' + pl.itemId + ':</b> ' + pl.criterio + (pl.observacion ? ' — <i>' + pl.observacion + '</i>' : '') + '</li>'; }).join('') + '</ul>'
             : '<p style="color:#059669"><b>Sin desvíos detectados (100% cumplimiento).</b></p>';
-          var htmlBody = '<div style="font-family:Arial,sans-serif;max-width:640px;margin:auto;border:1px solid #D9DADB;border-radius:12px;overflow:hidden">' +
-            '<div style="background:#000000;color:#FFF;padding:18px 22px;border-bottom:4px solid #EB0A1E">' +
+          var htmlBody = '<div style="font-family:Arial,sans-serif;max-width:640px;margin:auto;border:1px solid #E2E8F0;border-radius:12px;overflow:hidden">' +
+            '<div style="background:#0F172A;color:#FFF;padding:18px 22px;border-bottom:4px solid #DC2626">' +
             '<h2 style="margin:0;font-size:18px">Autolux — Reporte de Auditoría Interna</h2>' +
             '<p style="margin:4px 0 0;font-size:12px;color:#CBD5E1">' + a.branch + ' | Área: ' + a.area + '</p></div>' +
-            '<div style="padding:20px;font-size:13px;color:#000000">' +
+            '<div style="padding:20px;font-size:13px;color:#0F172A">' +
             '<p><b>Fecha:</b> ' + a.date + ' &nbsp;|&nbsp; <b>Auditado:</b> ' + a.auditee + ' &nbsp;|&nbsp; <b>Auditor:</b> ' + a.auditor + '</p>' +
-            '<p style="font-size:16px"><b>Cumplimiento Final:</b> <span style="color:#EB0A1E">' + (m.percent || 0) + '%</span> (Cumple: ' + (m.pass || 0) + ' | Desvíos: ' + (m.fail || 0) + ' | N/A: ' + (m.na || 0) + ')</p>' +
+            '<p style="font-size:16px"><b>Cumplimiento Final:</b> <span style="color:#DC2626">' + (m.percent || 0) + '%</span> (Cumple: ' + (m.pass || 0) + ' | Desvíos: ' + (m.fail || 0) + ' | N/A: ' + (m.na || 0) + ')</p>' +
             '<h4 style="margin-bottom:6px">Desvíos Detectados (0 pts):</h4>' + desviosHtml +
             (a.generalObs ? '<p><b>Observación General:</b> ' + a.generalObs + '</p>' : '') +
             '<div style="margin-top:18px"><a href="https://practicautoluxmelani-stack.github.io/auditoria-autolux/" style="display:inline-block;background:#EB0A1E;color:#FFF;text-decoration:none;padding:10px 18px;border-radius:8px;font-weight:bold">Cargar Plan de Acción en la App</a></div>' +
-            '<p style="font-size:11px;color:#58595B;margin-top:18px">Se adjunta el reporte completo en formato PDF.</p></div></div>';
+            '<p style="font-size:11px;color:#64748B;margin-top:18px">Se adjunta el reporte completo en formato PDF.</p></div></div>';
           MailApp.sendEmail({ to: data.mailTo, cc: data.mailCc || '', subject: data.mailSubject || ('Auditoría Interna - ' + a.area + ' - ' + a.auditee), htmlBody: htmlBody, attachments: attachments });
           emailSent = true;
         } catch (mErr) { emailError = String(mErr); }
@@ -4385,6 +4718,67 @@ function doPost(e) {
       return jsonOut_({ ok: true, deleted: deletedTw });
     }
 
+    if (action === 'saveEmAudit') {
+      if (!isQualityEditor_(sheets.shUsers, data.userEmail, data.userPasswordHash)) {
+        return jsonOut_({ ok: false, error: 'Solo los usuarios cuyo cargo incluye "Calidad" pueden crear o editar auditorías EM.' });
+      }
+      var em = data.em || {};
+      var eId = String(em.id || '').trim();
+      if (!eId) return jsonOut_({ ok: false, error: 'Falta EM_ID.' });
+      var emM = em.metrics || {};
+      var secM = emM.sectors || {};
+      var emRowFields = {
+        EM_ID: eId,
+        Fecha: em.date || today,
+        Sucursal: em.branch || '',
+        Concesionario: em.dealerCode || '',
+        Auditor: em.auditor || '',
+        Resultado_Total: emM.totalPct || 0,
+        Bahia_Pct: secM['Bahía EM'] ? secM['Bahía EM'].pct : 0,
+        Tablero_Pct: secM['Tablero digital'] ? secM['Tablero digital'].pct : 0,
+        Citas_Pct: secM['Citas'] ? secM['Citas'].pct : 0,
+        Layout_Pct: secM['Lay-out'] ? secM['Lay-out'].pct : 0,
+        Repuestos_Pct: secM['Repuestos'] ? secM['Repuestos'].pct : 0,
+        Otros_Pct: secM['Otros'] ? secM['Otros'].pct : 0,
+        Conteo_O: emM.countO || 0,
+        Conteo_Tri: emM.countTri || 0,
+        Conteo_X: emM.countX || 0,
+        Observacion_General: em.generalObs || '',
+        Items_JSON: JSON.stringify(em.items || []),
+        Ultima_Actualizacion: today
+      };
+      var emMap = getHeaderMap_(sheets.shEm);
+      var emIdCol = (emMap['EM_ID'] || 1) - 1;
+      var emVals = sheets.shEm.getDataRange().getValues();
+      var foundEmRow = 0;
+      for (var ei = 1; ei < emVals.length; ei++) {
+        if (String(emVals[ei][emIdCol] || '').trim() === eId) { foundEmRow = ei + 1; break; }
+      }
+      if (foundEmRow) setFieldsByMap_(sheets.shEm, foundEmRow, emRowFields);
+      else prependRowByMap_(sheets.shEm, emRowFields);
+      return jsonOut_({ ok: true, updated: !!foundEmRow });
+    }
+
+    if (action === 'deleteEmAudit') {
+      if (!isQualityEditor_(sheets.shUsers, data.userEmail, data.userPasswordHash)) {
+        return jsonOut_({ ok: false, error: 'Solo los usuarios cuyo cargo incluye "Calidad" pueden eliminar auditorías EM.' });
+      }
+      var delEmId = String(data.emId || '').trim();
+      if (!delEmId) return jsonOut_({ ok: false, error: 'Falta emId.' });
+      var emMapD = getHeaderMap_(sheets.shEm);
+      var emIdColD = (emMapD['EM_ID'] || 1) - 1;
+      var emValsD = sheets.shEm.getDataRange().getValues();
+      var deletedEm = false;
+      for (var dei = emValsD.length - 1; dei >= 1; dei--) {
+        if (String(emValsD[dei][emIdColD] || '').trim() === delEmId) {
+          sheets.shEm.deleteRow(dei + 1);
+          deletedEm = true;
+        }
+      }
+      deletePhotoRowsByRef_(sheets.shPhotos, delEmId);
+      return jsonOut_({ ok: true, deleted: deletedEm });
+    }
+
     if (action === 'savePhotos') {
       var refIdP = String(data.refId || '').trim();
       var tipoP = String(data.tipo || 'audit').trim();
@@ -4487,6 +4881,9 @@ function doPost(e) {
       twsoAudits: [],
       activeTwso: null,
       pendingTwsoPhotoTag: 'General',
+      emAudits: [],
+      activeEm: null,
+      pendingEmPhotoTag: 'General',
       sheetsCfg: { ...DEFAULT_SHEETS_CFG },
       activeAudit: null,
       pendingPhotoItemTag: 'General',
@@ -4626,6 +5023,7 @@ function doPost(e) {
       return cargo.includes('calidad');
     }
     function canEditTwso() { return isQualityUser(); }
+    function canEditEm() { return isQualityUser(); }
 
     function applyRoleBasedUI() {
       const admin = isAdminUser();
@@ -4643,12 +5041,14 @@ function doPost(e) {
       document.getElementById('btn-dash-sync-sheets')?.classList.toggle('hidden', !admin);
       document.getElementById('btn-plans-sync-sheets')?.classList.toggle('hidden', !admin);
       document.getElementById('btn-twso-sync-sheets')?.classList.toggle('hidden', !admin);
+      document.getElementById('btn-em-sync-sheets')?.classList.toggle('hidden', !admin);
 
       // Botón Actualizar Puntajes OR solo para usuarios con cargo Calidad
       document.getElementById('btn-dash-update-or')?.classList.toggle('hidden', !quality);
 
       document.getElementById('resp-admin-log-card')?.classList.toggle('hidden', !admin);
       if (typeof updateTwsoAccessUI === 'function') updateTwsoAccessUI();
+      if (typeof updateEmAccessUI === 'function') updateEmAccessUI();
     }
 
     // ==================== ORDENAMIENTO: ÚLTIMA AUDITORÍA SIEMPRE ARRIBA ====================
@@ -4659,7 +5059,7 @@ function doPost(e) {
         if (!isNaN(ts)) return ts;
       }
       const idStr = String(rec.id || '');
-      const m = idStr.match(/(?:aud_|twso_)(\d{10,})/);
+      const m = idStr.match(/(?:aud_|twso_|em_)(\d{10,})/);
       if (m) return Number(m[1]) || 0;
       if (rec.fechaRegistro) {
         const ts = Date.parse(String(rec.fechaRegistro).replace(' ', 'T'));
@@ -4710,6 +5110,18 @@ function doPost(e) {
           total: m.totalItems
         };
       }
+      const emOpen = state.activeEm && !document.getElementById('em-editor-view')?.classList.contains('hidden');
+      if (emOpen) {
+        const m = calculateEmMetrics(state.activeEm);
+        return {
+          type: 'em',
+          area: 'Express Maintenance (EM)',
+          auditee: state.activeEm.branch || '',
+          isServicio: false,
+          answered: m.answered,
+          total: m.totalItems
+        };
+      }
       return null;
     }
 
@@ -4734,6 +5146,12 @@ function doPost(e) {
         document.getElementById('twso-editor-view')?.classList.add('hidden');
         document.getElementById('twso-list-view')?.classList.remove('hidden');
         renderTwsoList();
+      }
+      if (state.activeEm) {
+        state.activeEm = null;
+        document.getElementById('em-editor-view')?.classList.add('hidden');
+        document.getElementById('em-list-view')?.classList.remove('hidden');
+        renderEmList();
       }
     }
 
@@ -4795,7 +5213,7 @@ function doPost(e) {
       if (!hasActiveUnsavedAudit()) return;
       const leaveModal = document.getElementById('modal-leave-audit');
       if (leaveModal && !leaveModal.classList.contains('hidden')) return;
-      const anyOtherModalOpen = ['modal-lightbox', 'modal-branch', 'modal-detail', 'modal-twso-detail', 'modal-mail', 'modal-area-report', 'modal-edit-plan', 'modal-admin-user', 'modal-confirm-delete', 'modal-test-email']
+      const anyOtherModalOpen = ['modal-lightbox', 'modal-branch', 'modal-detail', 'modal-twso-detail', 'modal-em-detail', 'modal-mail', 'modal-area-report', 'modal-edit-plan', 'modal-admin-user', 'modal-confirm-delete', 'modal-test-email']
         .some(id => { const el = document.getElementById(id); return el && !el.classList.contains('hidden'); });
       if (anyOtherModalOpen) return;
 
@@ -5196,16 +5614,20 @@ function doPost(e) {
       state.plans = consolidatePlansMonthly(safeLSGet(LS_KEYS.PLANS, []));
       state.drafts = safeLSGet(LS_KEYS.DRAFTS, []);
       state.twsoAudits = safeLSGet(LS_KEYS.TWSO, []);
+      state.emAudits = safeLSGet(LS_KEYS.EM, []);
       state.respLog = safeLSGet(LS_KEYS.RESP_LOG, []);
       state.audits.sort(compareRecordsNewestFirst);
       state.twsoAudits.sort(compareRecordsNewestFirst);
-      const [migA, migT, migD] = await Promise.all([
+      state.emAudits.sort(compareRecordsNewestFirst);
+      const [migA, migT, migE, migD] = await Promise.all([
         hydrateRecordsPhotosFromIDB(state.audits),
         hydrateRecordsPhotosFromIDB(state.twsoAudits),
+        hydrateRecordsPhotosFromIDB(state.emAudits),
         hydrateRecordsPhotosFromIDB(state.drafts)
       ]);
       if (migA) saveAuditsToLS();
       if (migT) saveTwsoToLS();
+      if (migE) saveEmToLS();
       if (migD) saveDraftsToLS();
 
       populateUserDatalist();
@@ -5670,13 +6092,13 @@ function doPost(e) {
     window.switchMainTab = function(tab, forceLeave = false) {
       if (!forceLeave) {
         const activeInfo = hasActiveUnsavedAudit();
-        const activeTab = activeInfo?.type === 'audit' ? 'nueva' : (activeInfo?.type === 'twso' ? 'twso' : '');
+        const activeTab = activeInfo?.type === 'audit' ? 'nueva' : (activeInfo?.type === 'twso' ? 'twso' : (activeInfo?.type === 'em' ? 'em' : ''));
         if (activeInfo && tab !== activeTab) {
           requestLeaveActiveAudit(() => switchMainTab(tab, true));
           return;
         }
       }
-      const tabs = ['dashboard', 'nueva', 'planes', 'twso', 'responsables', 'sheets', 'usuarios'];
+      const tabs = ['dashboard', 'nueva', 'planes', 'twso', 'em', 'responsables', 'sheets', 'usuarios'];
       const admin = isAdminUser();
       const quality = isQualityUser();
       if ((tab === 'usuarios' || tab === 'sheets') && !admin) tab = 'dashboard';
@@ -5700,6 +6122,7 @@ function doPost(e) {
       if (tab === 'dashboard') { populateDashboardFilterOptions(); renderDashboard(); }
       else if (tab === 'planes') { populatePlansFilterOptions(); renderPlansView(); }
       else if (tab === 'twso') { initTwsoTabView(); }
+      else if (tab === 'em') { initEmTabView(); }
       else if (tab === 'responsables') renderResponsablesView();
       else if (tab === 'sheets') populateSheetsConfigUI();
       else if (tab === 'nueva') renderPausedAudits();
@@ -6686,6 +7109,8 @@ function doPost(e) {
       let target = null;
       if (source === 'twso') {
         target = auditId ? state.twsoAudits.find(t => t.id === auditId) : state.activeTwso;
+      } else if (source === 'em') {
+        target = auditId ? state.emAudits.find(e => e.id === auditId) : state.activeEm;
       } else {
         target = auditId ? state.audits.find(a => a.id === auditId) : state.activeAudit;
       }
@@ -7528,6 +7953,42 @@ function doPost(e) {
           saveTwsoToLS();
         }
 
+        // 5. Fusionar Auditorías EM desde Sheets
+        const remoteEm = json.em || [];
+        if (Array.isArray(remoteEm)) {
+          const existingEmMap = new Map((state.emAudits || []).map(e => [String(e.id), e]));
+          const mergedEmMap = new Map();
+          remoteEm.forEach(row => {
+            const eid = String(row.EM_ID || '').trim();
+            if (!eid) return;
+            const prev = existingEmMap.get(eid) || {};
+            const br = String(row.Sucursal || prev.branch || '').trim();
+            if (br && !state.branches.includes(br)) state.branches.push(br);
+            let parsedItems = prev.items || [];
+            try { if (row.Items_JSON) parsedItems = JSON.parse(String(row.Items_JSON)); } catch {}
+            const emObj = {
+              ...prev,
+              id: eid,
+              date: String(row.Fecha || prev.date || ''),
+              branch: br,
+              dealerCode: String(row.Concesionario || prev.dealerCode || EM_BRANCH_CODES[br] || ''),
+              auditor: String(row.Auditor || prev.auditor || ''),
+              generalObs: String(row.Observacion_General || prev.generalObs || ''),
+              items: normalizeEmItems(parsedItems),
+              photos: mergePhotoLists(idbPhotosMap.get(eid) || prev.photos || [], photoMetaByRef.get(eid) || []),
+              photoCount: Math.max((idbPhotosMap.get(eid) || prev.photos || []).length, (photoMetaByRef.get(eid) || []).length),
+              updatedAt: String(row.Ultima_Actualizacion || prev.updatedAt || '')
+            };
+            emObj.metrics = calculateEmMetrics(emObj);
+            mergedEmMap.set(eid, emObj);
+          });
+          if (remoteEm.length === 0 && state.emAudits.length > 0) {
+            state.emAudits.forEach(e => mergedEmMap.set(String(e.id), e));
+          }
+          state.emAudits = Array.from(mergedEmMap.values()).sort(compareRecordsNewestFirst);
+          saveEmToLS();
+        }
+
         safeLSSet(LS_KEYS.BRANCHES, state.branches);
         populateStaticSelectors({ preserveCurrent: true, fromSync: true });
         populateDashboardFilterOptions();
@@ -7538,6 +7999,9 @@ function doPost(e) {
         renderResponsablesView();
         if (!document.getElementById('view-twso')?.classList.contains('hidden')) {
           initTwsoTabView();
+        }
+        if (!document.getElementById('view-em')?.classList.contains('hidden')) {
+          initEmTabView();
         }
 
         if (!silent) {
@@ -7755,6 +8219,8 @@ function doPost(e) {
       const ctx = state.mailContext;
       if (ctx && ctx.type === 'twso' && ctx.twsoId) {
         await exportTwsoPDF(ctx.twsoId);
+      } else if (ctx && ctx.type === 'em' && ctx.emId) {
+        await exportEmPDF(ctx.emId);
       } else if (ctx && ctx.type === 'areaPeriod') {
         const audits = getAreaPeriodAudits(ctx.period, ctx.branch, ctx.areaSel);
         if (ctx.opts?.incPhotos) await ensurePhotosLoadedForRecords(audits, 'audit');
@@ -7802,6 +8268,28 @@ function doPost(e) {
             generalObs: t.generalObs || '',
             pdfBase64: pureBase64,
             pdfFileName: getTwsoPdfFileName(t)
+          };
+        } else if (ctx && ctx.type === 'em' && ctx.emId) {
+          const em = state.emAudits.find(x => x.id === ctx.emId);
+          if (!em) throw new Error('No se encontró la auditoría EM');
+          await ensurePhotosLoadedForRecord(em, 'em');
+          const emM = calculateEmMetrics(em);
+          const pdf = buildEmPDF(em);
+          const dataUri = pdf.output('datauristring');
+          const pureBase64 = dataUri.substring(dataUri.indexOf(',') + 1).replace(/\s+/g, '');
+          payload = {
+            action: 'sendEmail',
+            to, cc, subject, body,
+            auditId: em.id,
+            area: 'Auditoría EM (Express Maintenance)',
+            branch: em.branch,
+            auditee: em.dealerCode || em.branch,
+            auditor: em.auditor,
+            date: formatDateDDMMYYYY(em.date),
+            metrics: { percent: emM.totalPct, pass: emM.countO, fail: emM.countX, na: emM.countTri },
+            generalObs: em.generalObs || '',
+            pdfBase64: pureBase64,
+            pdfFileName: getEmPdfFileName(em)
           };
         } else if (ctx && ctx.type === 'areaPeriod') {
           const audits = getAreaPeriodAudits(ctx.period, ctx.branch, ctx.areaSel);
@@ -10759,6 +11247,1118 @@ function doPost(e) {
         `  - Operación de Lavado (50%): ${m.operTotalPct.toFixed(1)}% (incluye Calidad de Lavado: ${m.okCount}/13 OK · ${m.qualityRatioPct.toFixed(1)}% · Eval: ${m.item39Eval || '—'})`, ``,
         desvItems.length ? `PUNTOS CON DESVÍO O CUMPLIMIENTO PARCIAL:\n${desvItems.join('\n')}` : `Sin desvíos en ítems 1 al 38.`, ``,
         ngItems.length ? `CALIDAD DE LAVADO — PUNTOS NG (NOT GOOD):\n${ngItems.join('\n')}` : `Calidad de Lavado: 13/13 puntos OK.`, ``,
+        buildActionPlanRequestText(''), ``,
+        `Saludos,\nAutolux Calidad`
+      ].join('\n');
+
+      const hasScript = !!state.sheetsCfg.scriptUrl;
+      document.getElementById('btn-send-auto-mail').classList.toggle('hidden', !hasScript);
+      document.getElementById('mail-no-script-hint').classList.toggle('hidden', hasScript);
+      document.getElementById('modal-mail').classList.remove('hidden');
+    };
+
+
+    // ==================== MÓDULO COMPLETO DE AUDITORÍA EM (EXPRESS MAINTENANCE) ====================
+    function normalizeEmItems(rawItems) {
+      const byNo = new Map((rawItems || []).map(x => [Number(x.no), x]));
+      return EM_ITEMS.map(def => {
+        const saved = byNo.get(def.no) || {};
+        const savedSubs = (saved.subResults && typeof saved.subResults === 'object') ? saved.subResults : {};
+        const normSubs = {};
+        (def.subChecks || []).forEach(sc => {
+          normSubs[sc.id] = String(savedSubs[sc.id] || '');
+        });
+        return {
+          ...def,
+          eval: String(saved.eval || ''),
+          obs: String(saved.obs || ''),
+          subResults: normSubs
+        };
+      });
+    }
+
+    function getEmItemPoints(ev) {
+      const v = String(ev || '').trim();
+      if (v === 'O' || v === 'N/A') return 2;
+      if (v === 'Δ') return 1;
+      return 0;
+    }
+
+    function calculateEmMetrics(em) {
+      const items = normalizeEmItems(em?.items);
+      const sectors = {};
+      EM_SECTORS.forEach(s => {
+        sectors[s.name] = { name: s.name, pts: 0, maxPts: s.maxPts, pct: 0, count: s.items.length };
+      });
+
+      let totalPts = 0, answered = 0, countO = 0, countTri = 0, countX = 0, countNA = 0;
+      items.forEach(it => {
+        const ev = String(it.eval || '').trim();
+        if (ev) {
+          answered++;
+          if (ev === 'O') countO++;
+          else if (ev === 'Δ') countTri++;
+          else if (ev.toUpperCase() === 'X') countX++;
+          else if (ev === 'N/A') countNA++;
+        }
+        const pts = getEmItemPoints(ev);
+        totalPts += pts;
+        const secKey = sectors[it.sector] ? it.sector : 'Otros';
+        sectors[secKey].pts += pts;
+      });
+
+      Object.values(sectors).forEach(s => {
+        s.pct = s.maxPts > 0 ? Number(((s.pts / s.maxPts) * 100).toFixed(1)) : 0;
+      });
+
+      return {
+        totalPts,
+        maxPts: 100,
+        totalPct: Number(((totalPts / 100) * 100).toFixed(1)),
+        answered,
+        totalItems: items.length,
+        countO, countTri, countX, countNA,
+        sectors
+      };
+    }
+
+    function updateEmAccessUI() {
+      const editable = canEditEm();
+      const badge = document.getElementById('em-access-badge');
+      const btnNew = document.getElementById('btn-em-new');
+      if (badge) {
+        if (editable) {
+          badge.className = 'px-2.5 py-1 rounded-full text-[11px] font-bold border bg-emerald-50 text-emerald-700 border-emerald-200';
+          badge.innerHTML = '<i class="fa-solid fa-pen-to-square mr-1"></i>Edición habilitada (Calidad)';
+        } else {
+          badge.className = 'px-2.5 py-1 rounded-full text-[11px] font-bold border bg-slate-100 text-slate-600 border-slate-200';
+          badge.innerHTML = '<i class="fa-solid fa-eye mr-1"></i>Solo lectura (Ver y descargar informes)';
+        }
+      }
+      if (btnNew) btnNew.classList.toggle('hidden', !editable);
+      if (!editable) {
+        document.getElementById('em-editor-view')?.classList.add('hidden');
+        document.getElementById('em-list-view')?.classList.remove('hidden');
+        state.activeEm = null;
+      }
+    }
+
+    function populateEmFilterOptions() {
+      const bSel = document.getElementById('em-filter-branch');
+      const pSel = document.getElementById('em-filter-period');
+      if (!bSel || !pSel) return;
+      const cb = bSel.value, cp = pSel.value;
+      const branches = [...EM_ALLOWED_BRANCHES];
+      const periods = Array.from(new Set((state.emAudits || []).map(e => extractMonthPeriod(e.date)).filter(p => p && p !== 'SIN-PERIODO'))).sort().reverse();
+      bSel.innerHTML = `<option value="">Todas las sucursales</option>` + branches.map(b => `<option value="${escapeHtml(b)}">${escapeHtml(b)}</option>`).join('');
+      pSel.innerHTML = `<option value="">Todos los períodos</option>` + periods.map(ym => `<option value="${escapeHtml(ym)}">${escapeHtml(formatMonthPeriod(ym))} (${escapeHtml(ym)})</option>`).join('');
+      bSel.value = branches.includes(cb) ? cb : '';
+      pSel.value = cp;
+    }
+
+    window.resetEmFilters = function() {
+      const bSel = document.getElementById('em-filter-branch');
+      const pSel = document.getElementById('em-filter-period');
+      if (bSel) bSel.value = '';
+      if (pSel) pSel.value = '';
+      renderEmList();
+    };
+
+    function initEmTabView() {
+      updateEmAccessUI();
+      populateEmFilterOptions();
+      if (!state.activeEm) {
+        document.getElementById('em-editor-view')?.classList.add('hidden');
+        document.getElementById('em-list-view')?.classList.remove('hidden');
+        renderEmList();
+      }
+    }
+
+    window.renderEmList = function() {
+      const fb = document.getElementById('em-filter-branch')?.value || '';
+      const fp = document.getElementById('em-filter-period')?.value || '';
+      const editable = canEditEm();
+
+      const list = (state.emAudits || []).filter(e => {
+        if (fb && e.branch !== fb) return false;
+        if (fp && extractMonthPeriod(e.date) !== fp) return false;
+        return true;
+      }).sort(compareRecordsNewestFirst);
+
+      document.getElementById('em-count-badge').textContent = `${list.length} registro(s)`;
+
+      const latestEl = document.getElementById('em-kpi-latest');
+      const latestSub = document.getElementById('em-kpi-latest-sub');
+      const latestBadge = document.getElementById('em-kpi-badge');
+      const kpiMap = {
+        'Bahía EM': document.getElementById('em-kpi-bahia'),
+        'Tablero digital': document.getElementById('em-kpi-tablero'),
+        'Citas': document.getElementById('em-kpi-citas'),
+        'Lay-out': document.getElementById('em-kpi-layout'),
+        'Repuestos': document.getElementById('em-kpi-repuestos'),
+        'Otros': document.getElementById('em-kpi-otros')
+      };
+
+      if (!list.length) {
+        latestEl.textContent = '—';
+        latestSub.textContent = 'Sin auditorías EM cargadas';
+        latestBadge.textContent = 'Meta 90%';
+        latestBadge.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-600';
+        Object.values(kpiMap).forEach(el => { if (el) el.textContent = '—'; });
+      } else {
+        const latest = list[0];
+        const lm = calculateEmMetrics(latest);
+        const lInfo = getScoreInfo(lm.totalPct);
+        latestEl.textContent = `${lm.totalPct.toFixed(1)}%`;
+        latestSub.textContent = `${latest.branch}${latest.dealerCode ? ' · ' + latest.dealerCode : ''} · ${formatDateDDMMYYYY(latest.date)} (${lm.totalPts}/100 pts)`;
+        latestBadge.textContent = lInfo.label;
+        latestBadge.className = `px-2 py-0.5 rounded-full text-[10px] font-bold border ${lInfo.badge}`;
+
+        Object.entries(kpiMap).forEach(([secName, el]) => {
+          if (!el) return;
+          const avgPct = list.reduce((s, e) => s + (calculateEmMetrics(e).sectors[secName]?.pct || 0), 0) / list.length;
+          el.textContent = `${avgPct.toFixed(1)}%`;
+        });
+      }
+
+      const tbody = document.getElementById('em-table-body');
+      if (!list.length) {
+        tbody.innerHTML = `<tr><td colspan="12" class="px-4 py-10 text-center text-slate-400">No hay auditorías EM registradas para los filtros seleccionados.${editable ? ' Hacé clic en <b>Nueva Auditoría EM</b> para cargar la primera.' : ''}</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = list.map(e => {
+        const m = calculateEmMetrics(e);
+        const info = getScoreInfo(m.totalPct);
+        const editBtns = editable
+          ? `<button onclick="editEmAudit('${escapeHtml(e.id)}')" title="Editar Auditoría EM" class="p-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-700"><i class="fa-solid fa-pen"></i></button>
+             <button onclick="openEmMailModal('${escapeHtml(e.id)}')" title="Enviar por Mail" class="p-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700"><i class="fa-solid fa-paper-plane"></i></button>
+             <button onclick="deleteEmAudit('${escapeHtml(e.id)}')" title="Eliminar" class="p-1.5 rounded-lg bg-slate-100 hover:bg-red-100 text-slate-500 hover:text-[#EB0A1E]"><i class="fa-solid fa-trash"></i></button>`
+          : '';
+        const secCell = name => {
+          const sp = m.sectors[name]?.pct ?? 0;
+          return `<td class="px-2.5 py-3 text-center tabular-nums font-semibold">${sp.toFixed(1)}%</td>`;
+        };
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="px-3 py-3 whitespace-nowrap font-medium">${formatDateDDMMYYYY(e.date)}</td>
+            <td class="px-3 py-3"><div class="font-bold text-[#000000]">${escapeHtml(e.branch)}</div>${e.dealerCode ? `<div class="text-[10px] text-slate-400">${escapeHtml(e.dealerCode)}</div>` : ''}</td>
+            <td class="px-3 py-3 text-slate-600">${escapeHtml(e.auditor || '—')}</td>
+            ${secCell('Bahía EM')}
+            ${secCell('Tablero digital')}
+            ${secCell('Citas')}
+            ${secCell('Lay-out')}
+            ${secCell('Repuestos')}
+            ${secCell('Otros')}
+            <td class="px-2.5 py-3 text-center whitespace-nowrap tabular-nums">
+              <span class="text-emerald-700 font-bold">${m.countO}</span> /
+              <span class="text-amber-700 font-bold">${m.countTri}</span> /
+              <span class="text-[#EB0A1E] font-bold">${m.countX}</span>
+            </td>
+            <td class="px-3 py-3 text-center">
+              <span class="px-2.5 py-1 rounded-full text-[11px] font-extrabold border tabular-nums ${info.badge}">${m.totalPct.toFixed(1)}%</span>
+            </td>
+            <td class="px-3 py-3 text-right whitespace-nowrap space-x-1">
+              <button onclick="openEmDetailModal('${escapeHtml(e.id)}')" title="Ver Informe" class="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700"><i class="fa-solid fa-eye"></i></button>
+              <button onclick="exportEmPDF('${escapeHtml(e.id)}')" title="Descargar PDF" class="p-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-[#EB0A1E]"><i class="fa-solid fa-file-pdf"></i></button>
+              <button onclick="exportEmExcel('${escapeHtml(e.id)}')" title="Descargar Excel" class="p-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700"><i class="fa-solid fa-file-excel"></i></button>
+              ${editBtns}
+            </td>
+          </tr>`;
+      }).join('');
+    };
+
+    window.onEmBranchChange = function() {
+      const br = document.getElementById('em-branch')?.value || '';
+      const codeEl = document.getElementById('em-dealer-code');
+      if (codeEl && EM_BRANCH_CODES[br]) codeEl.value = EM_BRANCH_CODES[br];
+    };
+
+    function openEmEditorWithRecord(record, isEditing = false) {
+      if (!canEditEm()) return showToast('Solo los usuarios cuyo cargo incluye "Calidad" pueden realizar auditorías EM.', 'error');
+      state.activeEm = JSON.parse(JSON.stringify(record));
+      state.activeEm.items = normalizeEmItems(state.activeEm.items);
+      state.activeEm.photos = Array.isArray(state.activeEm.photos) ? state.activeEm.photos : [];
+
+      const bSel = document.getElementById('em-branch');
+      const allowedEmBranches = [...EM_ALLOWED_BRANCHES];
+      if (bSel) {
+        bSel.innerHTML = allowedEmBranches.map(b => `<option value="${escapeHtml(b)}">${escapeHtml(b)}</option>`).join('');
+        bSel.value = allowedEmBranches.includes(state.activeEm.branch) ? state.activeEm.branch : allowedEmBranches[0];
+        state.activeEm.branch = bSel.value;
+      }
+      document.getElementById('em-dealer-code').value = state.activeEm.dealerCode || EM_BRANCH_CODES[state.activeEm.branch] || '';
+      document.getElementById('em-date').value = state.activeEm.date || getTodayISO();
+      document.getElementById('em-auditor').value = state.activeEm.auditor || state.currentUser?.name || '';
+      document.getElementById('em-general-obs').value = state.activeEm.generalObs || '';
+      document.getElementById('em-editor-title').innerHTML = isEditing
+        ? `<i class="fa-solid fa-pen-to-square text-[#EB0A1E]"></i> Editando Auditoría EM — ${escapeHtml(state.activeEm.branch)}`
+        : `<i class="fa-solid fa-gauge-high text-[#EB0A1E]"></i> Nueva Auditoría EM`;
+
+      document.getElementById('em-list-view').classList.add('hidden');
+      document.getElementById('em-editor-view').classList.remove('hidden');
+
+      renderEmEditorItems();
+      renderEmPhotosGallery();
+      updateEmLiveMetrics();
+      pushAuditHistoryGuard();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    window.startNewEmAudit = function() {
+      if (!canEditEm()) return showToast('Solo usuarios con "Calidad" en su cargo pueden crear auditorías EM.', 'error');
+      const defaultBr = EM_ALLOWED_BRANCHES.includes(state.currentUser?.branch)
+        ? state.currentUser.branch
+        : EM_ALLOWED_BRANCHES[0];
+      openEmEditorWithRecord({
+        id: 'em_' + Date.now(),
+        branch: defaultBr,
+        dealerCode: EM_BRANCH_CODES[defaultBr] || '',
+        date: getTodayISO(),
+        auditor: state.currentUser?.name || state.currentUser?.email || '',
+        generalObs: '',
+        items: normalizeEmItems([]),
+        photos: []
+      }, false);
+    };
+
+    window.editEmAudit = async function(emId) {
+      if (!canEditEm()) return showToast('Solo usuarios con "Calidad" en su cargo pueden editar auditorías EM.', 'error');
+      const found = state.emAudits.find(x => x.id === emId);
+      if (!found) return;
+      await ensurePhotosLoadedForRecord(found, 'em');
+      openEmEditorWithRecord(found, true);
+    };
+
+    window.cancelEmEditor = function() {
+      requestLeaveActiveAudit(() => {
+        showToast('Volviste al listado EM', 'info');
+      });
+    };
+
+    window.jumpToEmSection = function(secId) {
+      const el = document.getElementById(secId);
+      if (!el) return;
+      const y = el.getBoundingClientRect().top + window.scrollY - 210;
+      window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+    };
+
+    function syncEmDomInputs() {
+      const em = state.activeEm;
+      if (!em) return;
+      document.querySelectorAll('[data-em-obs-idx]').forEach(inp => {
+        const idx = Number(inp.getAttribute('data-em-obs-idx'));
+        if (em.items[idx]) em.items[idx].obs = inp.value.trim();
+      });
+      const genEl = document.getElementById('em-general-obs');
+      if (genEl) em.generalObs = genEl.value.trim();
+    }
+
+    function renderEmEditorItems() {
+      const em = state.activeEm;
+      const container = document.getElementById('em-items-container');
+      if (!em || !container) return;
+
+      let shownConceptos = false, shownGerencia = false, shownKaizen = false, shownOtros = false;
+
+      container.innerHTML = em.items.map((it, idx) => {
+        let banner = '';
+        if (!shownConceptos && it.area === 'Conceptos del Servicio de Mantenimiento Express') {
+          shownConceptos = true;
+          banner = `
+            <div id="em-sec-conceptos" class="flex items-center justify-between px-4 py-3 rounded-xl bg-red-50 border border-red-200 text-[#000000]">
+              <div class="flex items-center gap-2.5">
+                <span class="w-7 h-7 rounded-lg bg-[#EB0A1E] text-white text-xs font-extrabold flex items-center justify-center">1</span>
+                <div>
+                  <div class="text-xs font-extrabold uppercase tracking-wider">Conceptos del Servicio de Mantenimiento Express (Ítems 1 al 11)</div>
+                  <div class="text-[11px] text-[#58595B]">Puntaje del bloque: <b>22 pts</b> (2 pts por ítem)</div>
+                </div>
+              </div>
+            </div>`;
+        } else if (!shownGerencia && it.area === 'Gerencia del negocio') {
+          shownGerencia = true;
+          banner = `
+            <div id="em-sec-gerencia" class="mt-6 flex items-center justify-between px-4 py-3 rounded-xl bg-blue-50 border border-blue-200 text-blue-900">
+              <div class="flex items-center gap-2.5">
+                <span class="w-7 h-7 rounded-lg bg-blue-600 text-white text-xs font-extrabold flex items-center justify-center">2</span>
+                <div>
+                  <div class="text-xs font-extrabold uppercase tracking-wider">Gerencia del Negocio (Ítem 12)</div>
+                  <div class="text-[11px] text-blue-700">Puntaje del bloque: <b>2 pts</b></div>
+                </div>
+              </div>
+            </div>`;
+        } else if (!shownKaizen && it.area === 'Conceptos Kaizen y TPS') {
+          shownKaizen = true;
+          banner = `
+            <div id="em-sec-kaizen" class="mt-6 flex items-center justify-between px-4 py-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-900">
+              <div class="flex items-center gap-2.5">
+                <span class="w-7 h-7 rounded-lg bg-amber-500 text-white text-xs font-extrabold flex items-center justify-center">3</span>
+                <div>
+                  <div class="text-xs font-extrabold uppercase tracking-wider">Conceptos Kaizen y TPS (Ítems 13 al 49)</div>
+                  <div class="text-[11px] text-amber-800">Puntaje del bloque: <b>74 pts</b> (2 pts por ítem)</div>
+                </div>
+              </div>
+            </div>`;
+        } else if (!shownOtros && it.area === 'Otros') {
+          shownOtros = true;
+          banner = `
+            <div id="em-sec-otros" class="mt-6 flex items-center justify-between px-4 py-3 rounded-xl bg-slate-100 border border-[#D9DADB] text-[#000000]">
+              <div class="flex items-center gap-2.5">
+                <span class="w-7 h-7 rounded-lg bg-[#000000] text-white text-xs font-extrabold flex items-center justify-center">4</span>
+                <div>
+                  <div class="text-xs font-extrabold uppercase tracking-wider">Otros — 4S (Ítem 50)</div>
+                  <div class="text-[11px] text-[#58595B]">Puntaje del bloque: <b>2 pts</b></div>
+                </div>
+              </div>
+            </div>`;
+        }
+
+        const guideParts = [];
+        if (it.metodo) guideParts.push(`<div><b>Método de Evaluación:</b><br>${escapeHtml(it.metodo).replace(/\n/g, '<br>')}</div>`);
+        if (it.criterio) guideParts.push(`<div><b>Criterio:</b><br>${escapeHtml(it.criterio).replace(/\n/g, '<br>')}</div>`);
+        if (it.ayuda) guideParts.push(`<div><b>Ayuda:</b><br>${escapeHtml(it.ayuda).replace(/\n/g, '<br>')}</div>`);
+        const guideContent = guideParts.join('<div class="pt-1"></div>');
+
+        let subChecksHtml = '';
+        if (it.subChecks && it.subChecks.length) {
+          const okCnt = it.subChecks.filter(sc => it.subResults?.[sc.id] === 'OK').length;
+          const ngCnt = it.subChecks.filter(sc => it.subResults?.[sc.id] === 'NG').length;
+          subChecksHtml = `
+            <div class="rounded-xl border border-[#D9DADB] bg-slate-50/70 p-3 space-y-2">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-[#000000]">
+                  <i class="fa-solid fa-list-check text-[#EB0A1E] mr-1"></i>Sub-controles de verificación (${it.subChecks.length} puntos · OK / NG)
+                </span>
+                <span id="em-sub-summary-${idx}" class="text-[11px] font-bold text-[#58595B] tabular-nums">
+                  <span class="text-emerald-700">${okCnt} OK</span> · <span class="text-[#EB0A1E]">${ngCnt} NG</span> / ${it.subChecks.length}
+                </span>
+              </div>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
+                ${it.subChecks.map(sc => {
+                  const res = it.subResults?.[sc.id] || '';
+                  return `
+                    <div class="px-2.5 py-2 rounded-lg border border-[#D9DADB] bg-white flex items-center justify-between gap-2">
+                      <span class="text-[11px] font-semibold text-[#000000] leading-snug">${escapeHtml(sc.label)}</span>
+                      <div class="flex items-center gap-1 shrink-0">
+                        <button type="button" id="em-sub-${idx}-${sc.id}-OK" onclick="setEmSubCheck(${idx}, ${sc.id}, 'OK')"
+                          class="px-2.5 py-1 rounded-md border border-[#D9DADB] bg-white hover:bg-emerald-50 text-[10px] font-extrabold text-emerald-700 transition ${res==='OK'?'twso-ok-active':''}">OK</button>
+                        <button type="button" id="em-sub-${idx}-${sc.id}-NG" onclick="setEmSubCheck(${idx}, ${sc.id}, 'NG')"
+                          class="px-2.5 py-1 rounded-md border border-[#D9DADB] bg-white hover:bg-red-50 text-[10px] font-extrabold text-[#EB0A1E] transition ${res==='NG'?'twso-ng-active':''}">NG</button>
+                      </div>
+                    </div>`;
+                }).join('')}
+              </div>
+            </div>`;
+        }
+
+        return `${banner}
+          <div class="bg-white rounded-2xl border border-[#D9DADB] p-4 sm:p-5 shadow-sm space-y-3">
+            <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-2">
+              <div class="space-y-1 flex-1">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="px-2 py-0.5 rounded-md bg-[#000000] text-white text-[11px] font-bold">Ítem ${it.no}</span>
+                  <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 text-[11px] font-bold">2 pts</span>
+                  <span class="px-2 py-0.5 rounded-md bg-red-50 text-[#EB0A1E] border border-red-200 text-[10px] font-bold">Sector: ${escapeHtml(it.sector)}</span>
+                  ${it.subarea ? `<span class="px-2 py-0.5 rounded-md bg-slate-50 text-[#58595B] border border-[#D9DADB] text-[10px] font-semibold">${escapeHtml(it.subarea)}</span>` : ''}
+                </div>
+                <p class="text-sm font-semibold text-[#000000] pt-1">${escapeHtml(it.item)}</p>
+              </div>
+              <div class="self-start shrink-0 flex items-center gap-1.5">
+                <button type="button" onclick="triggerEmItemPhoto('Ítem ${it.no}', 'camera')" title="Abrir cámara directamente" class="px-2.5 py-1.5 rounded-xl bg-red-50 hover:bg-red-100 text-[#EB0A1E] border border-red-200 text-xs font-semibold flex items-center gap-1 transition">
+                  <i class="fa-solid fa-camera"></i> Cámara
+                </button>
+                <button type="button" onclick="triggerEmItemPhoto('Ítem ${it.no}', 'gallery')" title="Seleccionar desde galería" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 text-xs font-semibold flex items-center gap-1 transition">
+                  <i class="fa-solid fa-images text-blue-600"></i> Galería
+                  <span id="em-photo-badge-${it.no}" class="hidden ml-0.5 px-1.5 py-0.5 rounded-full bg-[#EB0A1E] text-white text-[10px] font-bold">0</span>
+                </button>
+              </div>
+            </div>
+
+            ${guideContent ? `
+              <div>
+                <button type="button" onclick="document.getElementById('em-guide-${idx}').classList.toggle('hidden')" class="text-[11px] font-semibold text-blue-600 hover:underline flex items-center gap-1">
+                  <i class="fa-solid fa-circle-info"></i> Ver método, criterio y ayuda
+                </button>
+                <div id="em-guide-${idx}" class="hidden mt-2 p-3 rounded-xl bg-blue-50/70 border border-blue-100 text-xs text-slate-700 space-y-1">
+                  ${guideContent}
+                </div>
+              </div>` : ''}
+
+            ${subChecksHtml}
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1">
+              <button type="button" id="em-btn-${idx}-O" onclick="setEmItemEval(${idx},'O')"
+                class="py-2.5 px-2 rounded-xl border border-[#D9DADB] bg-white hover:bg-emerald-50 text-xs font-bold text-slate-700 transition flex items-center justify-center gap-1.5 ${it.eval==='O'?'twso-btn-O':''}">
+                <span class="inline-block w-3.5 h-3.5 rounded-full border-2 ${it.eval==='O'?'border-white bg-white/25':'border-emerald-600 bg-emerald-500'}"></span>
+                <span>Cumple (O · 2)</span>
+              </button>
+              <button type="button" id="em-btn-${idx}-tri" onclick="setEmItemEval(${idx},'Δ')"
+                class="py-2.5 px-2 rounded-xl border border-[#D9DADB] bg-white hover:bg-amber-50 text-xs font-bold text-slate-700 transition flex items-center justify-center gap-1.5 ${it.eval==='Δ'?'twso-btn-tri':''}">
+                <span class="${it.eval==='Δ'?'text-white':'text-amber-500'} text-sm leading-none">▲</span>
+                <span>Parcial (Δ · 1)</span>
+              </button>
+              <button type="button" id="em-btn-${idx}-X" onclick="setEmItemEval(${idx},'X')"
+                class="py-2.5 px-2 rounded-xl border border-[#D9DADB] bg-white hover:bg-red-50 text-xs font-bold text-slate-700 transition flex items-center justify-center gap-1.5 ${it.eval==='X'?'twso-btn-X':''}">
+                <i class="fa-solid fa-xmark text-sm ${it.eval==='X'?'text-white':'text-[#EB0A1E]'}"></i>
+                <span>No Cumple (X · 0)</span>
+              </button>
+              <button type="button" id="em-btn-${idx}-NA" onclick="setEmItemEval(${idx},'N/A')"
+                class="py-2.5 px-2 rounded-xl border border-[#D9DADB] bg-white hover:bg-slate-100 text-xs font-bold text-slate-600 transition flex items-center justify-center gap-1.5 ${it.eval==='N/A'?'twso-btn-NA':''}">
+                <i class="fa-solid fa-minus"></i>
+                <span>N/A</span>
+              </button>
+            </div>
+
+            <input type="text" data-em-obs-idx="${idx}" value="${escapeHtml(it.obs || '')}" oninput="setEmItemObs(${idx}, this.value)"
+              placeholder="Observación / Plan de acción..."
+              class="w-full px-3 py-2 text-xs border border-[#D9DADB] rounded-xl bg-slate-50 focus:bg-white focus:border-[#EB0A1E] focus:outline-none" />
+          </div>`;
+      }).join('');
+      updateEmPhotoBadges();
+    }
+
+    window.setEmItemEval = function(idx, val) {
+      if (!canEditEm() || !state.activeEm?.items?.[idx]) return;
+      state.activeEm.items[idx].eval = val;
+      const keyMap = { 'O': 'O', 'Δ': 'tri', 'X': 'X', 'N/A': 'NA' };
+      Object.entries(keyMap).forEach(([sym, suf]) => {
+        const b = document.getElementById(`em-btn-${idx}-${suf}`);
+        if (!b) return;
+        b.classList.remove('twso-btn-O', 'twso-btn-tri', 'twso-btn-X', 'twso-btn-NA');
+        if (sym === val) b.classList.add(`twso-btn-${suf}`);
+      });
+      const oSpan = document.querySelector(`#em-btn-${idx}-O span`);
+      if (oSpan) oSpan.className = `inline-block w-3.5 h-3.5 rounded-full border-2 ${val==='O'?'border-white bg-white/25':'border-emerald-600 bg-emerald-500'}`;
+      const tSpan = document.querySelector(`#em-btn-${idx}-tri span`);
+      if (tSpan) tSpan.className = `${val==='Δ'?'text-white':'text-amber-500'} text-sm leading-none`;
+      const xIcon = document.querySelector(`#em-btn-${idx}-X i`);
+      if (xIcon) xIcon.className = `fa-solid fa-xmark text-sm ${val==='X'?'text-white':'text-[#EB0A1E]'}`;
+      updateEmLiveMetrics();
+    };
+
+    window.setEmItemObs = function(idx, val) {
+      if (state.activeEm?.items?.[idx]) state.activeEm.items[idx].obs = val;
+    };
+
+    window.setEmSubCheck = function(idx, subId, val) {
+      if (!canEditEm() || !state.activeEm?.items?.[idx]) return;
+      const it = state.activeEm.items[idx];
+      if (!it.subResults || typeof it.subResults !== 'object') it.subResults = {};
+      it.subResults[subId] = (it.subResults[subId] === val) ? '' : val;
+      const cur = it.subResults[subId];
+      ['OK', 'NG'].forEach(v => {
+        const b = document.getElementById(`em-sub-${idx}-${subId}-${v}`);
+        if (!b) return;
+        b.classList.remove('twso-ok-active', 'twso-ng-active');
+        if (v === cur) b.classList.add(v === 'OK' ? 'twso-ok-active' : 'twso-ng-active');
+      });
+      const okCnt = (it.subChecks || []).filter(sc => it.subResults[sc.id] === 'OK').length;
+      const ngCnt = (it.subChecks || []).filter(sc => it.subResults[sc.id] === 'NG').length;
+      const sumEl = document.getElementById(`em-sub-summary-${idx}`);
+      if (sumEl) sumEl.innerHTML = `<span class="text-emerald-700">${okCnt} OK</span> · <span class="text-[#EB0A1E]">${ngCnt} NG</span> / ${it.subChecks.length}`;
+    };
+
+    function updateEmLiveMetrics() {
+      const em = state.activeEm;
+      if (!em) return;
+      const m = calculateEmMetrics(em);
+      document.getElementById('em-live-progress').textContent = `${m.answered}/${m.totalItems}`;
+      document.getElementById('em-live-o').textContent = m.countO;
+      document.getElementById('em-live-tri').textContent = m.countTri;
+      document.getElementById('em-live-x').textContent = m.countX;
+      document.getElementById('em-live-bahia').textContent = `${m.sectors['Bahía EM'].pct.toFixed(0)}%`;
+      document.getElementById('em-live-tablero').textContent = `${m.sectors['Tablero digital'].pct.toFixed(0)}%`;
+      document.getElementById('em-live-citas').textContent = `${m.sectors['Citas'].pct.toFixed(0)}%`;
+      document.getElementById('em-live-layout').textContent = `${m.sectors['Lay-out'].pct.toFixed(0)}%`;
+      document.getElementById('em-live-repuestos').textContent = `${m.sectors['Repuestos'].pct.toFixed(0)}%`;
+      document.getElementById('em-live-otros').textContent = `${m.sectors['Otros'].pct.toFixed(0)}%`;
+
+      const box = document.getElementById('em-live-total-box');
+      const info = getScoreInfo(m.totalPct);
+      box.textContent = `${m.totalPct.toFixed(1)}%`;
+      box.className = `px-3.5 py-1.5 rounded-xl font-extrabold text-base min-w-[92px] text-center border tabular-nums ${info.badge}`;
+    }
+
+    // ==================== FOTOS EM ====================
+    window.triggerEmItemPhoto = function(tag, mode = 'gallery') {
+      state.pendingEmPhotoTag = tag;
+      const inputId = mode === 'camera' ? 'em-item-camera-input' : 'em-item-photo-input';
+      document.getElementById(inputId)?.click();
+    };
+    window.handleEmItemPhotoUpload = function(e) { handleEmPhotoUpload(e, state.pendingEmPhotoTag || 'General'); };
+    window.handleEmPhotoUpload = async function(e, tag = 'General') {
+      if (!state.activeEm) return;
+      const files = Array.from(e.target.files || []);
+      for (const file of files) {
+        try {
+          const dataUrl = await compressImage(file, 960, 0.75);
+          state.activeEm.photos.push({ id: 'ph_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6), dataUrl, tag, caption: '' });
+        } catch { showToast('Error al procesar imagen', 'error'); }
+      }
+      e.target.value = '';
+      renderEmPhotosGallery();
+      if (files.length) showToast(`${files.length} foto(s) agregada(s) a ${tag}`, 'success');
+    };
+
+    window.updateEmPhotoBadges = function() {
+      const photos = state.activeEm?.photos || [];
+      EM_ITEMS.forEach(it => {
+        const badge = document.getElementById(`em-photo-badge-${it.no}`);
+        if (!badge) return;
+        const count = photos.filter(ph => String(ph.tag || '').trim().toUpperCase() === `ÍTEM ${it.no}`).length;
+        badge.textContent = count;
+        badge.classList.toggle('hidden', count === 0);
+      });
+    };
+
+    window.renderEmPhotosGallery = function() {
+      const photos = state.activeEm?.photos || [];
+      document.getElementById('em-photos-empty-msg').classList.toggle('hidden', photos.length > 0);
+      const opts = ['General', ...EM_ITEMS.map(it => `Ítem ${it.no}`)];
+      document.getElementById('em-photos-gallery').innerHTML = photos.map((ph, idx) => `
+        <div class="border border-[#D9DADB] rounded-xl overflow-hidden bg-slate-50 flex flex-col">
+          <div class="relative h-40 bg-slate-200 cursor-pointer" onclick="openLightbox('${ph.id}', null, 'em')">
+            <img src="${ph.dataUrl}" class="w-full h-full object-cover" />
+            <button type="button" onclick="event.stopPropagation(); state.activeEm.photos.splice(${idx},1); renderEmPhotosGallery();"
+              class="absolute top-2 right-2 w-7 h-7 rounded-full bg-[#EB0A1E] text-white text-xs flex items-center justify-center shadow">
+              <i class="fa-solid fa-trash"></i>
+            </button>
+          </div>
+          <div class="p-2.5 space-y-2">
+            <select onchange="state.activeEm.photos[${idx}].tag=this.value; updateEmPhotoBadges();" class="w-full px-2 py-1 text-[11px] font-semibold bg-white border rounded-lg">
+              ${opts.map(o => `<option value="${o}" ${ph.tag === o ? 'selected' : ''}>${o}</option>`).join('')}
+            </select>
+            <input type="text" value="${escapeHtml(ph.caption || '')}" oninput="state.activeEm.photos[${idx}].caption=this.value" placeholder="Epígrafe..."
+              class="w-full px-2 py-1 text-[11px] bg-white border rounded-lg" />
+          </div>
+        </div>`).join('');
+      updateEmPhotoBadges();
+    };
+
+    // ==================== GUARDAR Y ELIMINAR AUDITORÍA EM ====================
+    window.saveCurrentEmAudit = async function() {
+      if (!canEditEm()) return showToast('Solo usuarios con "Calidad" en su cargo pueden guardar auditorías EM.', 'error');
+      const em = state.activeEm;
+      if (!em) return;
+      syncEmDomInputs();
+
+      em.branch = document.getElementById('em-branch').value;
+      em.dealerCode = document.getElementById('em-dealer-code').value.trim() || EM_BRANCH_CODES[em.branch] || '';
+      em.date = document.getElementById('em-date').value;
+      em.auditor = document.getElementById('em-auditor').value.trim();
+
+      if (!em.branch || !em.date || !em.auditor) return showToast('Completá Sucursal, Fecha y Auditor', 'error');
+      const m = calculateEmMetrics(em);
+      if (m.answered === 0) return showToast('Evaluá al menos un ítem antes de guardar', 'error');
+
+      em.metrics = m;
+      em.updatedAt = getTodayISO();
+
+      const btn = document.getElementById('btn-save-em');
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Guardando EM...';
+
+      em.savedAt = new Date().toISOString();
+      const idx = state.emAudits.findIndex(x => x.id === em.id);
+      const savedCopy = JSON.parse(JSON.stringify(em));
+      if (idx !== -1) state.emAudits[idx] = savedCopy;
+      else state.emAudits.unshift(savedCopy);
+      state.emAudits.sort(compareRecordsNewestFirst);
+
+      savedCopy.photoCount = (savedCopy.photos || []).filter(p => p && p.dataUrl).length;
+      await idbPutPhotos(savedCopy.id, savedCopy.photos || []);
+      saveEmToLS();
+      await fbSaveDoc('em_records', savedCopy.id, savedCopy);
+
+      if (state.sheetsCfg.scriptUrl) {
+        try {
+          const payloadEm = { ...savedCopy, photos: [] };
+          const res = await postToAppsScript({
+            action: 'saveEmAudit',
+            userEmail: state.currentUser?.email || '',
+            userPasswordHash: state.authHash || '',
+            em: payloadEm
+          });
+          if (res.ok) {
+            const pRes = await uploadPhotosToDrive(savedCopy.id, 'em', savedCopy.photos || []);
+            if (pRes && pRes.ok) saveEmToLS();
+            const warn = (pRes && !pRes.ok && !pRes.skipped && savedCopy.photoCount > 0)
+              ? ' (fotos guardadas en este equipo; actualizá Code.gs v11 para Drive)'
+              : '';
+            showToast(`Auditoría EM guardada y sincronizada (${m.totalPct.toFixed(1)}%)${warn}`, warn ? 'warning' : 'success');
+          } else showToast('Guardado local; Sheets respondió: ' + (res.error || 'Actualizá Code.gs v11'), 'warning');
+        } catch {
+          showToast('Auditoría EM guardada localmente (error al conectar con Sheets)', 'warning');
+        }
+      } else {
+        showToast(`Auditoría EM guardada (${m.totalPct.toFixed(1)}%)`, 'success');
+      }
+
+      btn.disabled = false;
+      btn.innerHTML = '<i class="fa-solid fa-floppy-disk"></i> Guardar Auditoría EM';
+      state.activeEm = null;
+      document.getElementById('em-editor-view').classList.add('hidden');
+      document.getElementById('em-list-view').classList.remove('hidden');
+      populateEmFilterOptions();
+      renderEmList();
+      openEmDetailModal(savedCopy.id);
+    };
+
+    window.deleteEmAudit = async function(emId) {
+      if (!canEditEm()) return showToast('Solo usuarios con "Calidad" en su cargo pueden eliminar auditorías EM.', 'error');
+      const em = state.emAudits.find(x => x.id === emId);
+      if (!em) return;
+      if (!confirm(`¿Eliminar la auditoría EM de ${em.branch} (${formatDateDDMMYYYY(em.date)})?`)) return;
+
+      state.emAudits = state.emAudits.filter(x => x.id !== emId);
+      saveEmToLS();
+      await idbDeletePhotos(emId);
+      await fbDeleteDoc('em_records', emId);
+
+      if (state.sheetsCfg.scriptUrl) {
+        try {
+          await postToAppsScript({
+            action: 'deleteEmAudit',
+            userEmail: state.currentUser?.email || '',
+            userPasswordHash: state.authHash || '',
+            emId
+          });
+        } catch {}
+      }
+      populateEmFilterOptions();
+      renderEmList();
+      showToast('Auditoría EM eliminada', 'info');
+    };
+
+    function formatEmSubCheckText(it) {
+      if (!it.subChecks || !it.subChecks.length) return '';
+      const ng = it.subChecks.filter(sc => it.subResults?.[sc.id] === 'NG').map(sc => sc.label);
+      const ok = it.subChecks.filter(sc => it.subResults?.[sc.id] === 'OK').length;
+      if (ok === 0 && ng.length === 0) return '';
+      const base = `Sub-controles: ${ok}/${it.subChecks.length} OK`;
+      return ng.length ? `${base} · NG: ${ng.join(', ')}` : base;
+    }
+
+    // ==================== DETALLE EM (SOLO LECTURA PARA TODOS) ====================
+    window.openEmDetailModal = async function(emId) {
+      const em = state.emAudits.find(x => x.id === emId);
+      if (!em) return;
+      await ensurePhotosLoadedForRecord(em, 'em');
+      const m = calculateEmMetrics(em);
+      const editable = canEditEm();
+      const info = getScoreInfo(m.totalPct);
+
+      document.getElementById('em-detail-title').textContent = `Auditoría EM — ${em.branch}${em.dealerCode ? ' (' + em.dealerCode + ')' : ''} — ${m.totalPct.toFixed(1)}% (${m.totalPts}/100 pts)`;
+      document.getElementById('em-detail-subtitle').textContent = `Fecha: ${formatDateDDMMYYYY(em.date)} · Auditor: ${em.auditor || '—'} · ${info.label}`;
+
+      const itemsRows = normalizeEmItems(em.items).map(it => {
+        const pts = getEmItemPoints(it.eval);
+        const subTxt = formatEmSubCheckText(it);
+        const fullObs = [it.obs || '', subTxt].filter(Boolean).join(' · ');
+        return `
+          <tr class="border-t border-slate-100">
+            <td class="px-2.5 py-2 text-center font-bold text-slate-600">${it.no}</td>
+            <td class="px-2.5 py-2 text-[10px] whitespace-nowrap">
+              <div class="font-bold text-[#000000]">${escapeHtml(it.sector)}</div>
+              ${it.subarea ? `<div class="text-slate-400">${escapeHtml(it.subarea)}</div>` : ''}
+            </td>
+            <td class="px-2.5 py-2 font-medium text-[#000000]">${escapeHtml(it.item)}</td>
+            <td class="px-2 py-2 text-center">${renderTwsoSymbolBadge(it.eval)}</td>
+            <td class="px-2 py-2 text-center font-bold tabular-nums">${pts}/2</td>
+            <td class="px-2.5 py-2 text-slate-600">${fullObs ? escapeHtml(fullObs) : '<span class="text-slate-300">—</span>'}</td>
+          </tr>`;
+      }).join('');
+
+      const validEmPhotos = (em.photos || []).filter(ph => ph && ph.dataUrl);
+      const photosHtml = validEmPhotos.length
+        ? `<div><h4 class="font-bold text-sm mb-2">Evidencia Fotográfica (${validEmPhotos.length})</h4><div class="grid grid-cols-2 sm:grid-cols-3 gap-3">${validEmPhotos.map(ph => `<div class="border rounded-xl overflow-hidden cursor-pointer" onclick="openLightbox('${ph.id}','${escapeHtml(em.id)}','em')"><img src="${ph.dataUrl}" class="h-28 w-full object-cover"/><div class="p-1.5 text-[11px] flex items-center justify-between gap-1"><span class="truncate"><b>${escapeHtml(ph.tag)}</b> ${escapeHtml(ph.caption||'')}</span>${ph.driveUrl ? `<a href="${escapeHtml(ph.driveUrl)}" target="_blank" onclick="event.stopPropagation()" title="Abrir en Google Drive" class="text-blue-600 hover:text-blue-800 shrink-0"><i class="fa-brands fa-google-drive"></i></a>` : ''}</div></div>`).join('')}</div></div>`
+        : '';
+
+      const sectorCardsHtml = EM_SECTORS.map(s => {
+        const st = m.sectors[s.name];
+        const sInfo = getScoreInfo(st.pct);
+        return `<div class="bg-white rounded-lg border border-[#D9DADB] p-2.5">
+          <span class="text-[10px] uppercase font-bold text-slate-400 block">${escapeHtml(s.name)}</span>
+          <b class="text-sm tabular-nums" style="color:${sInfo.hex}">${st.pct.toFixed(1)}%</b>
+          <span class="text-[10px] text-slate-500 block tabular-nums">${st.pts}/${st.maxPts} pts</span>
+        </div>`;
+      }).join('');
+
+      document.getElementById('em-detail-body').innerHTML = `
+        <div class="bg-slate-50 p-3.5 rounded-xl border border-[#D9DADB] space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-200">
+            <div>
+              <span class="text-[10px] uppercase font-bold text-slate-400 block">Resultado Final EM</span>
+              <b class="text-xl tabular-nums" style="color:${info.hex}">${m.totalPct.toFixed(1)}%</b>
+              <span class="text-xs font-bold text-slate-500 ml-1 tabular-nums">(${m.totalPts}/100 pts)</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 text-xs font-bold tabular-nums">
+              <span class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200">O: ${m.countO}</span>
+              <span class="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-800 border border-amber-200">Δ: ${m.countTri}</span>
+              <span class="px-2.5 py-1 rounded-lg bg-red-50 text-[#EB0A1E] border border-red-200">X: ${m.countX}</span>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">${sectorCardsHtml}</div>
+        </div>
+        ${em.generalObs ? `<div class="p-3 bg-amber-50 border border-amber-200 rounded-xl"><b>Obs. General:</b> ${escapeHtml(em.generalObs)}</div>` : ''}
+        <div class="rounded-xl border border-[#D9DADB] overflow-hidden">
+          <div class="bg-[#000000] text-white px-3.5 py-2 font-bold text-[11px]">Evaluación Express Maintenance — 50 Ítems (O = 2 pts · Δ = 1 pt · X = 0 pts)</div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-[11px]">
+              <thead><tr class="bg-slate-50 border-b text-[10px] font-bold uppercase text-slate-500">
+                <th class="px-2.5 py-2 text-center">Ítem</th><th class="px-2.5 py-2">Sector / Subárea</th><th class="px-2.5 py-2">Pregunta</th>
+                <th class="px-2 py-2 text-center">Eval</th><th class="px-2 py-2 text-center">Pts</th><th class="px-2.5 py-2">Observación / Sub-controles</th>
+              </tr></thead>
+              <tbody>${itemsRows}</tbody>
+            </table>
+          </div>
+        </div>
+        ${photosHtml}
+      `;
+
+      document.getElementById('em-detail-footer').innerHTML = `
+        <button onclick="closeModal('modal-em-detail')" class="px-4 py-2 text-xs font-semibold bg-slate-200 rounded-xl">Cerrar</button>
+        ${editable ? `<button onclick="closeModal('modal-em-detail'); editEmAudit('${escapeHtml(em.id)}')" class="px-4 py-2 text-xs font-bold bg-amber-500 hover:bg-amber-600 text-white rounded-xl"><i class="fa-solid fa-pen mr-1"></i>Editar</button>` : ''}
+        ${editable ? `<button onclick="closeModal('modal-em-detail'); openEmMailModal('${escapeHtml(em.id)}')" class="px-4 py-2 text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white rounded-xl"><i class="fa-solid fa-paper-plane mr-1"></i>Enviar por Mail</button>` : ''}
+        <button onclick="exportEmExcel('${escapeHtml(em.id)}')" class="px-4 py-2 text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl"><i class="fa-solid fa-file-excel mr-1"></i>Exportar Excel</button>
+        <button onclick="exportEmPDF('${escapeHtml(em.id)}')" class="px-4 py-2 text-xs font-bold bg-[#EB0A1E] hover:bg-[#C20818] text-white rounded-xl"><i class="fa-solid fa-file-pdf mr-1"></i>Descargar PDF</button>
+      `;
+      document.getElementById('modal-em-detail').classList.remove('hidden');
+    };
+
+    // ==================== PDF, EXCEL Y MAIL EM ====================
+    function getEmPdfFileName(em) {
+      return `EM_${slugFilePart(em.dealerCode || em.branch)}_${em.date || getTodayISO()}.pdf`;
+    }
+
+    function buildEmPDF(em) {
+      const m = calculateEmMetrics(em);
+      const { jsPDF } = window.jspdf;
+      const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+
+      pdf.setFillColor(0, 0, 0);
+      pdf.rect(0, 0, 210, 27, 'F');
+      pdf.setFillColor(235, 10, 30);
+      pdf.rect(0, 27, 210, 2.5, 'F');
+
+      const hasEmLogo = drawPdfBrandLogo(pdf, 210, 27);
+      const emHdrMaxW = hasEmLogo ? 132 : 182;
+      pdf.setTextColor(255, 255, 255);
+      pdf.setFont('helvetica', 'bold');
+      pdf.setFontSize(hasEmLogo ? 12.2 : 15);
+      pdf.text(pdf.splitTextToSize('Autolux - Reporte de Auditoría Express Maintenance (EM)', emHdrMaxW)[0], 14, 12.5);
+      pdf.setTextColor(217, 218, 219);
+      pdf.setFont('helvetica', 'normal');
+      pdf.setFontSize(9);
+      pdf.text(pdf.splitTextToSize(`${em.branch || 'Autolux'}${em.dealerCode ? ' (' + em.dealerCode + ')' : ''}  |  Evaluación EM 2026 (50 ítems)`, emHdrMaxW)[0], 14, 20.5);
+
+      pdf.setFontSize(9.2);
+      pdf.setTextColor(0, 0, 0);
+      pdf.setFont('helvetica', 'bold'); pdf.text('Sucursal:', 14, 36.5);
+      pdf.setFont('helvetica', 'normal'); pdf.text(`${em.branch || '—'}${em.dealerCode ? ' (' + em.dealerCode + ')' : ''}`, 33, 36.5);
+      pdf.setFont('helvetica', 'bold'); pdf.text('Fecha:', 115, 36.5);
+      pdf.setFont('helvetica', 'normal'); pdf.text(formatDateDDMMYYYY(em.date), 130, 36.5);
+
+      pdf.setFont('helvetica', 'bold'); pdf.text('Auditor:', 14, 42.5);
+      pdf.setFont('helvetica', 'normal'); pdf.text(String(em.auditor || '—'), 33, 42.5);
+      pdf.setFont('helvetica', 'bold'); pdf.text('Escala:', 115, 42.5);
+      pdf.setFont('helvetica', 'normal'); pdf.setFontSize(7.8); pdf.text('O=2 pts | Parcial=1 pt | X=0 pts (Base 100)', 130, 42.5);
+
+      // Tarjeta Resumen EM (3 columnas con divisores)
+      const cardY = 47.5;
+      const cardH = 36;
+      pdf.setFillColor(245, 245, 245);
+      pdf.setDrawColor(217, 218, 219);
+      pdf.setLineWidth(0.35);
+      pdf.roundedRect(14, cardY, 182, cardH, 3, 3, 'FD');
+
+      pdf.setDrawColor(217, 218, 219);
+      pdf.setLineWidth(0.3);
+      pdf.line(68, cardY + 4, 68, cardY + cardH - 4);
+      pdf.line(144, cardY + 4, 144, cardY + cardH - 4);
+
+      // Col 1: Resultado Total EM + Pill estado
+      pdf.setTextColor(88, 89, 91); pdf.setFont('helvetica', 'bold'); pdf.setFontSize(7.6);
+      pdf.text('RESULTADO TOTAL EM', 19, cardY + 8);
+      const stInfo = getScoreInfo(m.totalPct);
+      const stRgb = m.totalPct >= 90 ? [5, 150, 105] : m.totalPct >= 75 ? [217, 119, 6] : [235, 10, 30];
+      const stBgRgb = m.totalPct >= 90 ? [209, 250, 229] : m.totalPct >= 75 ? [254, 243, 199] : [254, 226, 226];
+      pdf.setTextColor(...stRgb); pdf.setFont('helvetica', 'bold'); pdf.setFontSize(19);
+      pdf.text(`${m.totalPct.toFixed(1)}%`, 19, cardY + 18.5);
+      pdf.setTextColor(88, 89, 91); pdf.setFont('helvetica', 'normal'); pdf.setFontSize(7.8);
+      pdf.text(`${m.totalPts} / 100 puntos`, 19, cardY + 23.8);
+
+      pdf.setFillColor(...stBgRgb);
+      pdf.setDrawColor(...stRgb);
+      pdf.setLineWidth(0.25);
+      pdf.roundedRect(19, cardY + 26.8, 24, 5.2, 1.5, 1.5, 'FD');
+      pdf.setTextColor(...stRgb); pdf.setFont('helvetica', 'bold'); pdf.setFontSize(7.5);
+      pdf.text(stInfo.label, 31, cardY + 30.3, { align: 'center' });
+
+      // Col 2: Desglose de los 6 sectores
+      EM_SECTORS.forEach((s, i) => {
+        const st = m.sectors[s.name];
+        const ry = cardY + 6.5 + i * 5.0;
+        pdf.setFont('helvetica', 'normal'); pdf.setFontSize(7.4); pdf.setTextColor(88, 89, 91);
+        pdf.text(`${s.name} (${s.maxPts} pts):`, 73, ry);
+        const sColor = st.pct >= 90 ? [5, 150, 105] : st.pct >= 75 ? [217, 119, 6] : [235, 10, 30];
+        pdf.setFont('helvetica', 'bold'); pdf.setFontSize(7.5); pdf.setTextColor(...sColor);
+        pdf.text(`${st.pct.toFixed(1)}% (${st.pts})`, 140, ry, { align: 'right' });
+      });
+
+      // Col 3: Conteos O / Parcial / X / N/A
+      const countRows = [
+        { label: 'Cumple (O):', val: String(m.countO), color: [5, 150, 105] },
+        { label: 'Parcial (1 pt):', val: String(m.countTri), color: [217, 119, 6] },
+        { label: 'No Cumple (X):', val: String(m.countX), color: [235, 10, 30] },
+        { label: 'No Aplica (N/A):', val: String(m.countNA), color: [88, 89, 91] }
+      ];
+      countRows.forEach((row, i) => {
+        const ry = cardY + 8.5 + i * 6.8;
+        pdf.setFont('helvetica', 'normal'); pdf.setFontSize(7.8); pdf.setTextColor(88, 89, 91);
+        pdf.text(row.label, 148, ry);
+        pdf.setFont('helvetica', 'bold'); pdf.setFontSize(8.1); pdf.setTextColor(...row.color);
+        pdf.text(row.val, 191.5, ry, { align: 'right' });
+      });
+
+      let curY = cardY + cardH + 5.5;
+      if (em.generalObs && em.generalObs.trim()) {
+        pdf.setTextColor(0, 0, 0); pdf.setFont('helvetica', 'bold'); pdf.setFontSize(8.5);
+        pdf.text('Observación General:', 14, curY);
+        pdf.setFont('helvetica', 'normal'); pdf.setTextColor(88, 89, 91);
+        const lines = pdf.splitTextToSize(em.generalObs.trim(), 182);
+        pdf.text(lines, 14, curY + 4.2);
+        curY += 4.2 + lines.length * 3.8 + 3;
+      }
+
+      const itemsBody = normalizeEmItems(em.items).map(it => {
+        const evTxt = it.eval === 'O' ? 'O (Cumple)' : it.eval === 'Δ' ? 'Parcial' : it.eval === 'X' ? 'X (No)' : (it.eval || '—');
+        const pts = `${getEmItemPoints(it.eval)}/2`;
+        const subTxt = formatEmSubCheckText(it);
+        const fullObs = [it.obs || '', subTxt].filter(Boolean).join('\n');
+        return [String(it.no), `${it.sector}${it.subarea ? '\n' + it.subarea : ''}`, it.item, evTxt, pts, fullObs || '—'];
+      });
+
+      pdf.autoTable({
+        startY: curY,
+        head: [['Ítem', 'Sector / Subárea', 'Pregunta Evaluada', 'Eval', 'Pts', 'Observación / Plan de acción']],
+        body: itemsBody,
+        theme: 'grid',
+        showHead: 'everyPage',
+        margin: { left: 14, right: 14, top: 14, bottom: 14 },
+        styles: { font: 'helvetica', fontSize: 7.2, cellPadding: 1.9, overflow: 'linebreak', valign: 'middle', lineColor: [217, 218, 219], lineWidth: 0.2 },
+        headStyles: { fillColor: [0, 0, 0], textColor: [255, 255, 255], fontStyle: 'bold', fontSize: 7.4 },
+        columnStyles: {
+          0: { cellWidth: 9, halign: 'center', fontStyle: 'bold' },
+          1: { cellWidth: 27 },
+          2: { cellWidth: 64 },
+          3: { cellWidth: 19, halign: 'center', fontStyle: 'bold' },
+          4: { cellWidth: 11, halign: 'center', fontStyle: 'bold' },
+          5: { cellWidth: 52 }
+        },
+        didParseCell: function(data) {
+          if (data.section === 'body' && data.column.index === 3) {
+            const raw = String(data.cell.raw);
+            if (raw.startsWith('O')) { data.cell.styles.fillColor = [209, 250, 229]; data.cell.styles.textColor = [4, 120, 87]; }
+            else if (raw.startsWith('Parcial')) { data.cell.styles.fillColor = [254, 243, 199]; data.cell.styles.textColor = [180, 83, 9]; }
+            else if (raw.startsWith('X')) { data.cell.styles.fillColor = [254, 226, 226]; data.cell.styles.textColor = [185, 28, 28]; }
+            else if (raw === 'N/A') { data.cell.styles.fillColor = [226, 232, 240]; data.cell.styles.textColor = [88, 89, 91]; }
+          }
+        }
+      });
+
+      // Resumen por Sector al cierre
+      let ySec = pdf.lastAutoTable.finalY + 7;
+      if (ySec > 235) { pdf.addPage(); ySec = 16; }
+      pdf.setTextColor(0, 0, 0); pdf.setFont('helvetica', 'bold'); pdf.setFontSize(9.2);
+      pdf.text('Resumen por Sector — Express Maintenance (EM)', 14, ySec);
+
+      const secBody = EM_SECTORS.map(s => {
+        const st = m.sectors[s.name];
+        return [s.name, s.items.join(', '), `${st.pts} / ${st.maxPts}`, `${st.pct.toFixed(1)}%`];
+      });
+      secBody.push(['TOTAL EM', '50 ítems (1 al 50)', `${m.totalPts} / 100`, `${m.totalPct.toFixed(1)}%`]);
+
+      pdf.autoTable({
+        startY: ySec + 2.5,
+        head: [['Sector', 'Ítems Incluidos', 'Puntaje', '% Cumplimiento']],
+        body: secBody,
+        theme: 'grid',
+        margin: { left: 14, right: 14, top: 14, bottom: 14 },
+        styles: { font: 'helvetica', fontSize: 7.8, cellPadding: 2.1, valign: 'middle', lineColor: [217, 218, 219], lineWidth: 0.2 },
+        headStyles: { fillColor: [235, 10, 30], textColor: [255, 255, 255], fontStyle: 'bold' },
+        columnStyles: {
+          0: { cellWidth: 38, fontStyle: 'bold' },
+          1: { cellWidth: 88 },
+          2: { cellWidth: 26, halign: 'center', fontStyle: 'bold' },
+          3: { cellWidth: 30, halign: 'center', fontStyle: 'bold' }
+        },
+        didParseCell: function(data) {
+          if (data.section === 'body' && data.row.index === secBody.length - 1) {
+            data.cell.styles.fillColor = [245, 245, 245];
+            data.cell.styles.fontStyle = 'bold';
+          }
+        }
+      });
+
+      const photos = (em.photos || []).filter(ph => ph && ph.dataUrl);
+      if (photos.length > 0) {
+        const drawPhotoHeader = () => {
+          pdf.addPage();
+          pdf.setFillColor(0, 0, 0);
+          pdf.rect(0, 0, 210, 16, 'F');
+          pdf.setTextColor(255, 255, 255);
+          pdf.setFont('helvetica', 'bold');
+          pdf.setFontSize(12);
+          pdf.text('Anexo: Evidencia Fotográfica EM (Express Maintenance)', 14, 10.5);
+        };
+        drawPhotoHeader();
+        let py = 24;
+        const cardHPh = 74;
+        photos.forEach(ph => {
+          if (py + cardHPh > 284) { drawPhotoHeader(); py = 24; }
+          pdf.setFillColor(245, 245, 245);
+          pdf.setDrawColor(217, 218, 219);
+          pdf.roundedRect(14, py, 182, cardHPh, 3, 3, 'FD');
+          pdf.setTextColor(0, 0, 0); pdf.setFont('helvetica', 'bold'); pdf.setFontSize(9.5);
+          pdf.text(`Evidencia EM — ${ph.tag || 'General'}`, 19, py + 10);
+          pdf.setTextColor(88, 89, 91); pdf.setFont('helvetica', 'normal'); pdf.setFontSize(8.5);
+          const capLines = pdf.splitTextToSize(ph.caption || 'Sin descripción registrada.', 100).slice(0, 5);
+          pdf.text(capLines, 19, py + 17);
+          const imgX = 125, imgY = py + 5, maxW = 66, maxH = cardHPh - 10;
+          try {
+            const fmt = ph.dataUrl.startsWith('data:image/png') ? 'PNG' : 'JPEG';
+            const props = pdf.getImageProperties(ph.dataUrl);
+            const ratio = Math.min(maxW / props.width, maxH / props.height);
+            const dw = props.width * ratio, dh = props.height * ratio;
+            pdf.addImage(ph.dataUrl, fmt, imgX + (maxW - dw) / 2, imgY + (maxH - dh) / 2, dw, dh);
+          } catch {}
+          py += cardHPh + 8;
+        });
+      }
+      return pdf;
+    }
+
+    window.exportEmPDF = async function(emId) {
+      const em = state.emAudits.find(x => x.id === emId);
+      if (!em) return;
+      const expected = Math.max(Number(em.photoCount || 0), (em.photos || []).length);
+      const loaded = (em.photos || []).filter(p => p && p.dataUrl).length;
+      if (expected > loaded) showToast('Descargando fotos EM desde Google Drive...', 'info');
+      await ensurePhotosLoadedForRecord(em, 'em');
+      buildEmPDF(em).save(getEmPdfFileName(em));
+      showToast('Informe EM PDF descargado', 'success');
+    };
+
+    window.exportEmExcel = function(emId) {
+      const em = state.emAudits.find(x => x.id === emId);
+      if (!em) return;
+      const m = calculateEmMetrics(em);
+      const rows = [
+        ['', '', '', '', '', '', 'Evaluación de Auditoría - programa EM'],
+        ['', '', '', '', 'Resultado', `${m.totalPts} (${m.totalPct.toFixed(1)}%)`, 'Fecha', formatDateDDMMYYYY(em.date)],
+        ['', '', '', '', 'Auditor', em.auditor || '', 'Concesionario:', `${em.branch}${em.dealerCode ? ' (' + em.dealerCode + ')' : ''}`],
+        ['Área', 'Subárea', 'Ítem', 'Sector', 'Pregunta', 'Método de Evaluación', 'Eval', 'Criterio', 'Ayuda', 'Observación / Sub-control', 'OK / NG', 'Score']
+      ];
+
+      normalizeEmItems(em.items).forEach(it => {
+        const pts = getEmItemPoints(it.eval);
+        if (it.subChecks && it.subChecks.length) {
+          it.subChecks.forEach((sc, i) => {
+            rows.push([
+              i === 0 ? it.area : '',
+              i === 0 ? it.subarea : '',
+              i === 0 ? it.no : '',
+              i === 0 ? it.sector : '',
+              i === 0 ? it.item : '',
+              i === 0 ? it.metodo : '',
+              i === 0 ? (it.eval || '') : '',
+              i === 0 ? it.criterio : '',
+              i === 0 ? it.ayuda : '',
+              sc.label + (i === 0 && it.obs ? ` — Obs: ${it.obs}` : ''),
+              it.subResults?.[sc.id] || '',
+              i === 0 ? pts : ''
+            ]);
+          });
+        } else {
+          rows.push([it.area, it.subarea, it.no, it.sector, it.item, it.metodo, it.eval || '', it.criterio, it.ayuda, it.obs || '', '', pts]);
+        }
+      });
+
+      const secRows = [
+        ['Resumen por Sector — Programa EM 2026'],
+        ['Sucursal:', `${em.branch}${em.dealerCode ? ' (' + em.dealerCode + ')' : ''}`, 'Fecha:', formatDateDDMMYYYY(em.date), 'Resultado:', `${m.totalPct.toFixed(1)}%`],
+        [],
+        ['Sector', 'Ítems', 'Puntos Obtenidos', 'Puntos Máximos', '% Cumplimiento']
+      ];
+      EM_SECTORS.forEach(s => {
+        const st = m.sectors[s.name];
+        secRows.push([s.name, s.items.join(', '), st.pts, st.maxPts, `${st.pct.toFixed(1)}%`]);
+      });
+      secRows.push(['TOTAL EM', '1 al 50', m.totalPts, 100, `${m.totalPct.toFixed(1)}%`]);
+
+      const wb = XLSX.utils.book_new();
+      const ws1 = XLSX.utils.aoa_to_sheet(rows);
+      ws1['!cols'] = [
+        { wch: 28 }, { wch: 22 }, { wch: 6 }, { wch: 16 }, { wch: 48 }, { wch: 30 },
+        { wch: 7 }, { wch: 36 }, { wch: 32 }, { wch: 40 }, { wch: 9 }, { wch: 8 }
+      ];
+      const ws2 = XLSX.utils.aoa_to_sheet(secRows);
+      ws2['!cols'] = [{ wch: 22 }, { wch: 42 }, { wch: 18 }, { wch: 18 }, { wch: 16 }];
+      XLSX.utils.book_append_sheet(wb, ws1, 'Evaluacion EM 2026');
+      XLSX.utils.book_append_sheet(wb, ws2, 'Resumen x sector');
+      XLSX.writeFile(wb, `EM_${slugFilePart(em.dealerCode || em.branch)}_${em.date || getTodayISO()}.xlsx`);
+      showToast('Archivo Excel EM descargado', 'success');
+    };
+
+    window.openEmMailModal = function(emId) {
+      if (!canEditEm()) return showToast('Solo usuarios con "Calidad" en su cargo pueden enviar reportes EM.', 'error');
+      const em = state.emAudits.find(x => x.id === emId);
+      if (!em) return;
+      const m = calculateEmMetrics(em);
+      const rTaller = getRespFor(em.branch, 'Taller');
+      const rServ = getRespFor(em.branch, 'Servicio');
+      const toEmails = splitUniqueCsv([rTaller.email, rServ.email].filter(Boolean).join(',')).join(', ');
+      const ccEmails = splitUniqueCsv([rTaller.cc, rServ.cc].filter(Boolean).join(',')).join(', ');
+
+      state.mailContext = { type: 'em', emId };
+      state.mailAuditId = null;
+
+      document.getElementById('mail-modal-title').innerHTML = `<i class="fa-solid fa-paper-plane text-[#EB0A1E]"></i> Enviar Reporte EM por Mail`;
+      document.getElementById('mail-modal-subtitle').textContent = `EM · ${em.branch}${em.dealerCode ? ' (' + em.dealerCode + ')' : ''} · ${formatDateDDMMYYYY(em.date)} (PDF adjunto)`;
+
+      document.getElementById('mail-to').value = toEmails;
+      document.getElementById('mail-cc').value = ccEmails;
+      document.getElementById('mail-subject').value = `Auditoría Express Maintenance (EM) - ${em.branch}${em.dealerCode ? ' (' + em.dealerCode + ')' : ''} - ${formatDateDDMMYYYY(em.date)} (${m.totalPct.toFixed(1)}%)`;
+
+      const normItems = normalizeEmItems(em.items);
+      const desvItems = normItems.filter(i => i.eval === 'X' || i.eval === 'Δ').map(i => {
+        const subTxt = formatEmSubCheckText(i);
+        const extra = [i.obs || '', subTxt].filter(Boolean).join(' · ');
+        return `- Ítem ${i.no} [${i.eval === 'X' ? 'No Cumple' : 'Parcial'} · ${i.sector}]: ${i.item}${extra ? ' — ' + extra : ''}`;
+      });
+      const ngSubLines = [];
+      normItems.forEach(i => {
+        (i.subChecks || []).forEach(sc => {
+          if (i.subResults?.[sc.id] === 'NG') ngSubLines.push(`- Ítem ${i.no}: ${sc.label}`);
+        });
+      });
+
+      const sectorLines = EM_SECTORS.map(s => {
+        const st = m.sectors[s.name];
+        return `  - ${s.name} (${st.maxPts} pts): ${st.pct.toFixed(1)}% (${st.pts}/${st.maxPts} pts)`;
+      });
+
+      const dlEl = document.getElementById('mail-plan-deadline');
+      if (dlEl) dlEl.value = '';
+      document.getElementById('mail-body').value = [
+        `Estimado/a,`, ``,
+        `Se adjunta el informe de Auditoría Express Maintenance (EM):`,
+        `• Sucursal: ${em.branch}${em.dealerCode ? ' (' + em.dealerCode + ')' : ''} | Fecha: ${formatDateDDMMYYYY(em.date)} | Auditor: ${em.auditor}`,
+        `• Resultado Final EM: ${m.totalPct.toFixed(1)}% (${m.totalPts}/100 pts · ${getScoreInfo(m.totalPct).label})`,
+        ...sectorLines, ``,
+        desvItems.length ? `PUNTOS CON DESVÍO O CUMPLIMIENTO PARCIAL:\n${desvItems.join('\n')}` : `Sin desvíos ni cumplimientos parciales en los 50 ítems.`, ``,
+        ...(ngSubLines.length ? [`SUB-CONTROLES MARCADOS COMO NG:\n${ngSubLines.join('\n')}`, ``] : []),
         buildActionPlanRequestText(''), ``,
         `Saludos,\nAutolux Calidad`
       ].join('\n');
