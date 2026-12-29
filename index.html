@@ -234,41 +234,41 @@
     <!-- Header -->
     <header class="bg-[#0F172A] text-white sticky top-0 z-40 shadow-md border-b-2 border-[#DC2626]">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="flex items-center justify-between h-16 gap-3">
-          <div class="flex items-center gap-3 min-w-0">
+        <div class="flex items-center justify-between h-16 gap-2.5">
+          <div class="flex items-center gap-2.5 shrink-0">
             <div class="w-9 h-9 rounded-xl bg-[#DC2626] flex items-center justify-center text-white shrink-0 shadow">
               <i class="fa-solid fa-clipboard-check text-lg"></i>
             </div>
-            <div class="truncate">
-              <h1 class="text-sm sm:text-base font-extrabold tracking-tight leading-tight truncate">AUTOLUX CALIDAD</h1>
-              <p class="text-[11px] text-slate-300 hidden sm:block">Auditorías Internas y Planes de Acción</p>
+            <div>
+              <h1 class="text-sm sm:text-[15px] font-extrabold tracking-tight leading-tight whitespace-nowrap">AUTOLUX CALIDAD</h1>
+              <p class="text-[10px] text-slate-300 hidden xl:block whitespace-nowrap">Auditorías Internas y Planes de Acción</p>
             </div>
           </div>
 
-          <!-- Nav Desktop (6 Pestañas, Usuarios solo Admin) -->
-          <nav class="hidden lg:flex items-center gap-1 bg-slate-800/80 p-1 rounded-xl">
-            <button onclick="switchMainTab('dashboard')" id="nav-btn-dashboard" class="nav-tab-btn px-3 py-2 rounded-lg text-xs font-semibold transition flex items-center gap-1.5">
+          <!-- Nav Desktop (Permisos por Cargo y Admin) -->
+          <nav class="hidden lg:flex items-center gap-1 bg-slate-800/80 p-1 rounded-xl overflow-x-auto">
+            <button onclick="switchMainTab('dashboard')" id="nav-btn-dashboard" class="nav-tab-btn px-2.5 py-2 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 whitespace-nowrap">
               <i class="fa-solid fa-chart-line"></i> Dashboard
             </button>
-            <button onclick="switchMainTab('nueva')" id="nav-btn-nueva" class="nav-tab-btn px-3 py-2 rounded-lg text-xs font-semibold transition flex items-center gap-1.5">
+            <button onclick="switchMainTab('nueva')" id="nav-btn-nueva" class="nav-tab-btn hidden px-2.5 py-2 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 whitespace-nowrap">
               <i class="fa-solid fa-plus-circle"></i> Nueva Auditoría
               <span id="nav-drafts-badge" title="Auditorías pausadas" class="ml-0.5 px-1.5 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-500 text-white hidden">0</span>
             </button>
-            <button onclick="switchMainTab('planes')" id="nav-btn-planes" class="nav-tab-btn px-3 py-2 rounded-lg text-xs font-semibold transition flex items-center gap-1.5">
+            <button onclick="switchMainTab('planes')" id="nav-btn-planes" class="nav-tab-btn px-2.5 py-2 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 whitespace-nowrap">
               <i class="fa-solid fa-list-check"></i> Planes de Acción
               <span id="nav-plans-badge" class="ml-0.5 px-1.5 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-500 text-white hidden">0</span>
             </button>
             <button onclick="switchMainTab('twso')" id="nav-btn-twso" class="nav-tab-btn px-2.5 py-2 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 whitespace-nowrap">
               <i class="fa-solid fa-droplet"></i> TWSO
             </button>
-            <button onclick="switchMainTab('responsables')" id="nav-btn-responsables" class="nav-tab-btn px-3 py-2 rounded-lg text-xs font-semibold transition flex items-center gap-1.5">
+            <button onclick="switchMainTab('responsables')" id="nav-btn-responsables" class="nav-tab-btn px-2.5 py-2 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 whitespace-nowrap">
               <i class="fa-solid fa-envelope-open-text"></i> Responsables y Mails
             </button>
-            <button onclick="switchMainTab('sheets')" id="nav-btn-sheets" class="nav-tab-btn px-3 py-2 rounded-lg text-xs font-semibold transition flex items-center gap-1.5">
+            <button onclick="switchMainTab('sheets')" id="nav-btn-sheets" class="nav-tab-btn hidden px-2.5 py-2 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 whitespace-nowrap">
               <i class="fa-solid fa-table"></i> Sheets &amp; Mail
               <span id="nav-sheets-dot" class="w-2 h-2 rounded-full bg-slate-400"></span>
             </button>
-            <button onclick="switchMainTab('usuarios')" id="nav-btn-usuarios" class="nav-tab-btn hidden px-3 py-2 rounded-lg text-xs font-semibold transition flex items-center gap-1.5">
+            <button onclick="switchMainTab('usuarios')" id="nav-btn-usuarios" class="nav-tab-btn hidden px-2.5 py-2 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 whitespace-nowrap">
               <i class="fa-solid fa-users-gear"></i> Usuarios
               <span id="nav-users-badge" class="ml-0.5 px-1.5 py-0.5 rounded-full text-[10px] font-extrabold bg-[#DC2626] text-white hidden">0</span>
             </button>
@@ -292,7 +292,7 @@
           <button onclick="switchMainTab('dashboard')" id="mob-nav-dashboard" class="mob-tab-btn px-3 py-2 rounded-lg text-xs font-semibold whitespace-nowrap">
             <i class="fa-solid fa-chart-line mr-1"></i>Dashboard
           </button>
-          <button onclick="switchMainTab('nueva')" id="mob-nav-nueva" class="mob-tab-btn px-3 py-2 rounded-lg text-xs font-semibold whitespace-nowrap">
+          <button onclick="switchMainTab('nueva')" id="mob-nav-nueva" class="mob-tab-btn hidden px-3 py-2 rounded-lg text-xs font-semibold whitespace-nowrap">
             <i class="fa-solid fa-plus-circle mr-1"></i>Auditar <span id="mob-drafts-badge" class="ml-1 px-1.5 py-0.2 rounded-full text-[10px] bg-amber-500 text-white hidden">0</span>
           </button>
           <button onclick="switchMainTab('planes')" id="mob-nav-planes" class="mob-tab-btn px-3 py-2 rounded-lg text-xs font-semibold whitespace-nowrap">
@@ -304,7 +304,7 @@
           <button onclick="switchMainTab('responsables')" id="mob-nav-responsables" class="mob-tab-btn px-3 py-2 rounded-lg text-xs font-semibold whitespace-nowrap">
             <i class="fa-solid fa-envelope mr-1"></i>Mails
           </button>
-          <button onclick="switchMainTab('sheets')" id="mob-nav-sheets" class="mob-tab-btn px-3 py-2 rounded-lg text-xs font-semibold whitespace-nowrap">
+          <button onclick="switchMainTab('sheets')" id="mob-nav-sheets" class="mob-tab-btn hidden px-3 py-2 rounded-lg text-xs font-semibold whitespace-nowrap">
             <i class="fa-solid fa-table mr-1"></i>Sheets
           </button>
           <button onclick="switchMainTab('usuarios')" id="mob-nav-usuarios" class="mob-tab-btn hidden px-3 py-2 rounded-lg text-xs font-semibold whitespace-nowrap">
@@ -324,17 +324,11 @@
             <p class="text-sm text-slate-500">Seguimiento de cumplimiento por área, sucursal, fecha, auditado y planes de acción (Meta: 90%).</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
-            <button onclick="syncFromGoogleSheets()" class="px-3.5 py-2 bg-white hover:bg-blue-50 text-blue-700 border border-blue-200 rounded-xl text-xs font-semibold shadow-sm transition flex items-center gap-1.5">
+            <button id="btn-dash-sync-sheets" onclick="syncFromGoogleSheets()" class="hidden px-3.5 py-2 bg-white hover:bg-blue-50 text-blue-700 border border-blue-200 rounded-xl text-xs font-semibold shadow-sm transition flex items-center gap-1.5">
               <i class="fa-solid fa-arrows-rotate"></i> Sincronizar Sheets
             </button>
-            <button onclick="syncLinkedOrScoresRetroactively({ fromButton: true })" title="Actualiza automáticamente los ítems de Control OR en auditorías ya guardadas de Taller (ID 12), Servicio (ID 20) y Citas Presencial (ID 22)" class="px-3.5 py-2 bg-white hover:bg-amber-50 text-amber-800 border border-amber-300 rounded-xl text-xs font-semibold shadow-sm transition flex items-center gap-1.5">
+            <button id="btn-dash-update-or" onclick="syncLinkedOrScoresRetroactively({ fromButton: true })" title="Actualiza automáticamente los ítems de Control OR en auditorías ya guardadas de Taller (ID 12), Servicio (ID 20) y Citas Presencial (ID 22)" class="hidden px-3.5 py-2 bg-white hover:bg-amber-50 text-amber-800 border border-amber-300 rounded-xl text-xs font-semibold shadow-sm transition flex items-center gap-1.5">
               <i class="fa-solid fa-link text-amber-600"></i> Actualizar Puntajes OR
-            </button>
-            <button onclick="loadSampleApril2026()" class="px-3.5 py-2 bg-white hover:bg-slate-50 text-slate-700 border border-[#E2E8F0] rounded-xl text-xs font-semibold shadow-sm transition flex items-center gap-1.5">
-              <i class="fa-solid fa-database text-[#DC2626]"></i> Cargar Datos Ejemplo (Abril 2026)
-            </button>
-            <button onclick="clearSampleData()" class="px-3 py-2 bg-white hover:bg-red-50 text-slate-600 hover:text-[#DC2626] border border-[#E2E8F0] rounded-xl text-xs font-semibold shadow-sm transition flex items-center gap-1.5">
-              <i class="fa-solid fa-broom"></i> Limpiar Ejemplos
             </button>
             <button onclick="openAreaPeriodReportModal('dashboard')" class="px-3.5 py-2 bg-[#0F172A] hover:bg-slate-800 text-white rounded-xl text-xs font-semibold shadow-sm transition flex items-center gap-1.5">
               <i class="fa-solid fa-file-invoice text-[#DC2626]"></i> Reporte por Área / Período
@@ -782,11 +776,8 @@
             <p class="text-sm text-slate-500">Los mismos criterios incumplidos (0 pts) del mismo mes, sucursal y área se consolidan en una sola fila con todos los auditados y observaciones agrupados.</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
-            <button onclick="syncFromGoogleSheets()" class="px-3.5 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-semibold shadow-sm transition flex items-center gap-1.5">
+            <button id="btn-plans-sync-sheets" onclick="syncFromGoogleSheets()" class="hidden px-3.5 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-semibold shadow-sm transition flex items-center gap-1.5">
               <i class="fa-solid fa-arrows-rotate"></i> Sincronizar Sheets
-            </button>
-            <button onclick="consolidatePlansInSheets()" title="Agrupa en Google Sheets las filas repetidas del mismo criterio y mes en una sola fila" class="px-3.5 py-2 bg-[#0F172A] hover:bg-slate-800 text-white rounded-xl text-xs font-semibold shadow-sm transition flex items-center gap-1.5">
-              <i class="fa-solid fa-layer-group text-amber-400"></i> Agrupar en Sheets
             </button>
             <button onclick="openGoogleSheetUrl()" class="px-3.5 py-2 bg-white hover:bg-slate-50 text-slate-700 border border-[#E2E8F0] rounded-xl text-xs font-semibold shadow-sm transition flex items-center gap-1.5">
               <i class="fa-solid fa-up-right-from-square text-emerald-600"></i> Abrir Hoja
@@ -1055,7 +1046,7 @@
             <p class="text-sm text-slate-500 mt-0.5">Evaluación ponderada TSWO: Puesto de Lavado (15%), Equipamiento / Indumentaria (35%) y Operación / Calidad de Lavado (50%).</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
-            <button onclick="syncFromGoogleSheets()" class="px-3.5 py-2 bg-white hover:bg-blue-50 text-blue-700 border border-blue-200 rounded-xl text-xs font-semibold shadow-sm transition flex items-center gap-1.5">
+            <button id="btn-twso-sync-sheets" onclick="syncFromGoogleSheets()" class="hidden px-3.5 py-2 bg-white hover:bg-blue-50 text-blue-700 border border-blue-200 rounded-xl text-xs font-semibold shadow-sm transition flex items-center gap-1.5">
               <i class="fa-solid fa-arrows-rotate"></i> Sincronizar Sheets
             </button>
             <button id="btn-twso-new" onclick="startNewTwsoAudit()" class="hidden px-4 py-2.5 bg-[#DC2626] hover:bg-[#B91C1C] text-white rounded-xl text-xs font-bold shadow transition flex items-center gap-1.5">
@@ -3784,9 +3775,33 @@ function doPost(e) {
 
     function normEmail(e) { return String(e || '').trim().toLowerCase(); }
     function isAdminUser() { return normEmail(state.currentUser?.email) === ADMIN_EMAIL; }
-    function canEditTwso() {
+    function isQualityUser() {
       const cargo = normalizeRoleText(state.currentUser?.roleTitle || state.currentUser?.role || state.currentUser?.cargo || '');
       return cargo.includes('calidad');
+    }
+    function canEditTwso() { return isQualityUser(); }
+
+    function applyRoleBasedUI() {
+      const admin = isAdminUser();
+      const quality = isQualityUser();
+
+      // Pestañas restringidas por rol
+      document.getElementById('nav-btn-nueva')?.classList.toggle('hidden', !quality);
+      document.getElementById('mob-nav-nueva')?.classList.toggle('hidden', !quality);
+      document.getElementById('nav-btn-sheets')?.classList.toggle('hidden', !admin);
+      document.getElementById('mob-nav-sheets')?.classList.toggle('hidden', !admin);
+      document.getElementById('nav-btn-usuarios')?.classList.toggle('hidden', !admin);
+      document.getElementById('mob-nav-usuarios')?.classList.toggle('hidden', !admin);
+
+      // Botones Sincronizar Sheets solo para Admin
+      document.getElementById('btn-dash-sync-sheets')?.classList.toggle('hidden', !admin);
+      document.getElementById('btn-plans-sync-sheets')?.classList.toggle('hidden', !admin);
+      document.getElementById('btn-twso-sync-sheets')?.classList.toggle('hidden', !admin);
+
+      // Botón Actualizar Puntajes OR solo para usuarios con cargo Calidad
+      document.getElementById('btn-dash-update-or')?.classList.toggle('hidden', !quality);
+
+      if (typeof updateTwsoAccessUI === 'function') updateTwsoAccessUI();
     }
 
     function showAuthBanner(msg, type = 'info') {
@@ -4202,7 +4217,11 @@ function doPost(e) {
               const admin = isAdminUser();
               document.getElementById('header-user-name').textContent = res.user.name || res.user.email;
               document.getElementById('header-user-role').textContent = `${res.user.roleTitle || res.user.role || 'Auditor'}${res.user.branch ? ' · ' + res.user.branch : ''}${admin ? ' (Admin)' : ''}`;
-              if (typeof updateTwsoAccessUI === 'function') updateTwsoAccessUI();
+              applyRoleBasedUI();
+              const curTabBg = sessionStorage.getItem('autolux_active_tab') || 'dashboard';
+              if ((curTabBg === 'nueva' && !isQualityUser()) || ((curTabBg === 'sheets' || curTabBg === 'usuarios') && !isAdminUser())) {
+                switchMainTab('dashboard');
+              }
             }
           }).catch(() => {});
         }
@@ -4342,7 +4361,7 @@ function doPost(e) {
       showAuthBanner('');
       const email = normEmail(document.getElementById('reg-email').value);
       const name = document.getElementById('reg-name').value.trim();
-      const roleTitle = document.getElementById('reg-role').value.trim() || 'Auditor de Calidad';
+      const roleTitle = document.getElementById('reg-role').value.trim() || 'Usuario';
       const branch = document.getElementById('reg-branch').value || 'Autolux Jujuy';
       const pass = document.getElementById('reg-password').value;
       const confirm = document.getElementById('reg-password-confirm').value;
@@ -4445,9 +4464,7 @@ function doPost(e) {
         state.selectedRespBranch = user.branch;
       }
 
-      // Mostrar pestaña Usuarios solo al administrador
-      document.getElementById('nav-btn-usuarios').classList.toggle('hidden', !admin);
-      document.getElementById('mob-nav-usuarios').classList.toggle('hidden', !admin);
+      applyRoleBasedUI();
 
       document.getElementById('auth-screen').classList.add('hidden');
       document.getElementById('main-app').classList.remove('hidden');
@@ -4544,7 +4561,7 @@ function doPost(e) {
       document.getElementById('mu-email').value = '';
       document.getElementById('mu-email').disabled = false;
       document.getElementById('mu-name').value = '';
-      document.getElementById('mu-role').value = 'Auditor de Calidad';
+      document.getElementById('mu-role').value = '';
       document.getElementById('mu-branch').value = state.branches.includes('Autolux Jujuy') ? 'Autolux Jujuy' : state.branches[0];
       document.getElementById('mu-pass-label').textContent = 'Clave Inicial *';
       document.getElementById('mu-password').value = '';
@@ -4622,21 +4639,26 @@ function doPost(e) {
     // ==================== NAVEGACIÓN ====================
     window.switchMainTab = function(tab) {
       const tabs = ['dashboard', 'nueva', 'planes', 'twso', 'responsables', 'sheets', 'usuarios'];
-      if (tab === 'usuarios' && !isAdminUser()) tab = 'dashboard';
+      const admin = isAdminUser();
+      const quality = isQualityUser();
+      if ((tab === 'usuarios' || tab === 'sheets') && !admin) tab = 'dashboard';
+      if (tab === 'nueva' && !quality) tab = 'dashboard';
       try { sessionStorage.setItem('autolux_active_tab', tab); } catch {}
       tabs.forEach(t => {
         const viewEl = document.getElementById('view-' + t);
         if (viewEl) viewEl.classList.toggle('hidden', t !== tab);
         const dBtn = document.getElementById('nav-btn-' + t);
         const mBtn = document.getElementById('mob-nav-' + t);
-        const hiddenAdmin = (t === 'usuarios' && !isAdminUser()) ? ' hidden' : '';
+        const isHiddenTab = ((t === 'usuarios' || t === 'sheets') && !admin) || (t === 'nueva' && !quality);
+        const hiddenCls = isHiddenTab ? ' hidden' : '';
         if (dBtn) dBtn.className = (t === tab
           ? 'nav-tab-btn px-2.5 py-2 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 whitespace-nowrap bg-[#DC2626] text-white shadow'
-          : 'nav-tab-btn px-2.5 py-2 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 whitespace-nowrap text-slate-300 hover:text-white hover:bg-slate-700') + hiddenAdmin;
+          : 'nav-tab-btn px-2.5 py-2 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 whitespace-nowrap text-slate-300 hover:text-white hover:bg-slate-700') + hiddenCls;
         if (mBtn) mBtn.className = (t === tab
           ? 'mob-tab-btn px-3 py-2 rounded-lg text-xs font-semibold whitespace-nowrap bg-[#DC2626] text-white'
-          : 'mob-tab-btn px-3 py-2 rounded-lg text-xs font-semibold whitespace-nowrap bg-slate-800 text-slate-300') + hiddenAdmin;
+          : 'mob-tab-btn px-3 py-2 rounded-lg text-xs font-semibold whitespace-nowrap bg-slate-800 text-slate-300') + hiddenCls;
       });
+      applyRoleBasedUI();
       if (tab === 'dashboard') { populateDashboardFilterOptions(); renderDashboard(); }
       else if (tab === 'planes') { populatePlansFilterOptions(); renderPlansView(); }
       else if (tab === 'twso') { initTwsoTabView(); }
@@ -4824,6 +4846,7 @@ function doPost(e) {
     };
 
     window.startAuditChecklist = function() {
+      if (!isQualityUser()) return showToast('Solo los usuarios con "Calidad" en su cargo pueden realizar auditorías.', 'error');
       const branch = document.getElementById('audit-branch').value;
       const auditor = document.getElementById('audit-auditor').value.trim();
       const date = document.getElementById('audit-date').value;
@@ -5546,6 +5569,7 @@ function doPost(e) {
 
     // ==================== GUARDAR AUDITORÍA ====================
     window.saveCurrentAudit = async function() {
+      if (!isQualityUser()) return showToast('Solo los usuarios con "Calidad" en su cargo pueden guardar auditorías.', 'error');
       const a = state.activeAudit;
       // Leer explícitamente todos los inputs de observación del DOM para no perder ninguno
       if (a.isStockAudit) {
@@ -5995,6 +6019,7 @@ function doPost(e) {
     }
 
     window.saveSheetsConfig = async function() {
+      if (!isAdminUser()) return showToast('Solo el administrador puede modificar la configuración de Sheets & Mail.', 'error');
       state.sheetsCfg = {
         sheetUrl: document.getElementById('cfg-sheet-url').value.trim(),
         scriptUrl: document.getElementById('cfg-script-url').value.trim(),
@@ -6013,6 +6038,7 @@ function doPost(e) {
     };
 
     window.copyAppsScriptCode = function() {
+      if (!isAdminUser()) return showToast('Acción restringida al administrador.', 'error');
       copyTextToClipboard(APPS_SCRIPT_CODE);
       showToast('Código Code.gs copiado al portapapeles', 'success');
     };
@@ -6029,6 +6055,7 @@ function doPost(e) {
     }
 
     window.testSheetsConnection = async function() {
+      if (!isAdminUser()) return showToast('Acción restringida al administrador.', 'error');
       const url = document.getElementById('cfg-script-url').value.trim() || state.sheetsCfg.scriptUrl;
       if (!url) return showToast('Pegá primero la URL del Web App (/exec)', 'error');
       const box = document.getElementById('sheets-ping-result');
@@ -6620,26 +6647,6 @@ function doPost(e) {
     };
 
     // ==================== PLANES DE ACCIÓN (VISTA AGRUPADA MENSUAL Y EDICIÓN) ====================
-    window.consolidatePlansInSheets = async function() {
-      if (!state.sheetsCfg.scriptUrl) {
-        state.plans = consolidatePlansMonthly(state.plans);
-        safeLSSet(LS_KEYS.PLANS, state.plans);
-        renderPlansView();
-        return showToast('Planes agrupados localmente (configurá Apps Script para agrupar también en Sheets)', 'info');
-      }
-      showToast('Agrupando filas repetidas por criterio y mes en Google Sheets...', 'info');
-      try {
-        const res = await postToAppsScript({ action: 'consolidateMonthlyPlans', criteriaCatalog: buildCriteriaCatalogPayload() });
-        if (!res.ok) {
-          return showToast('Actualizá Code.gs (v5) en Apps Script para agrupar y limpiar columnas en Sheets: ' + (res.error || ''), 'warning');
-        }
-        await syncFromGoogleSheets(true);
-        showToast(`¡Listo! Google Sheets consolidado en ${res.count} fila(s) mensuales`, 'success');
-      } catch (err) {
-        showToast('Error al consolidar en Sheets: ' + err.message, 'error');
-      }
-    };
-
     function populatePlansFilterOptions() {
       const pSel = document.getElementById('pl-filter-period');
       const bSel = document.getElementById('pl-filter-branch');
@@ -7140,7 +7147,7 @@ function doPost(e) {
         ${a.generalObs ? `<div class="p-3 bg-amber-50 border border-amber-200 rounded-xl"><b>Obs. General:</b> ${escapeHtml(a.generalObs)}</div>` : ''}
         ${itemsHtml}${photosHtml}`;
 
-      const hasOrLink = !a.isSample && Boolean(getOrLinkedItemIdForArea(a.area));
+      const hasOrLink = isQualityUser() && !a.isSample && Boolean(getOrLinkedItemIdForArea(a.area));
       const orRefreshBtn = hasOrLink
         ? `<button onclick="syncLinkedOrScoresRetroactively({ targetAuditId: '${a.id}', fromButton: true })" title="Recalcula el ítem de Control OR de esta auditoría con el acumulado del mes" class="px-3.5 py-2 bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs rounded-xl"><i class="fa-solid fa-link mr-1"></i>Actualizar Ítem OR</button>`
         : '';
@@ -7179,64 +7186,6 @@ function doPost(e) {
       XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(rows), "Dashboard");
       XLSX.writeFile(wb, `Dashboard_Autolux_${getTodayISO()}.xlsx`);
       showToast('Dashboard exportado a Excel', 'success');
-    };
-
-    window.loadSampleApril2026 = function() {
-      const samples = [
-        { id: 'sample_1', date: '2026-04-06', branch: 'Autolux Salta', area: 'Citas Presencial', auditee: 'Oscar Tolaba', pass: 11, fail: 0, na: 0, percent: 100.0 },
-        { id: 'sample_2', date: '2026-04-07', branch: 'Autolux Salta', area: 'Citas Call', auditee: 'Luciana', pass: 14, fail: 0, na: 0, percent: 100.0 },
-        { id: 'sample_3', date: '2026-04-08', branch: 'Autolux Salta', area: 'Citas Call', auditee: 'Dana', pass: 9, fail: 1, na: 4, percent: 90.0 },
-        { id: 'sample_4', date: '2026-04-10', branch: 'Autolux Salta', area: 'Servicio', auditee: 'Nahuel López', pass: 17, fail: 4, na: 4, percent: 81.0 },
-        { id: 'sample_5', date: '2026-04-11', branch: 'Autolux Salta', area: 'Servicio', auditee: 'Tamara Padilla', pass: 18, fail: 3, na: 4, percent: 85.7 },
-        { id: 'sample_6', date: '2026-04-13', branch: 'Autolux Salta', area: 'Servicio', auditee: 'Maximiliano Ontiveros', pass: 20, fail: 1, na: 4, percent: 95.2 },
-        { id: 'sample_7', date: '2026-04-17', branch: 'Autolux Salta', area: 'Repuestos', auditee: 'Gaetano Choqui', pass: 13, fail: 3, na: 0, percent: 81.3 },
-        { id: 'sample_8', date: '2026-04-20', branch: 'Autolux Jujuy', area: 'Gestión PVT', auditee: 'Jefe de Servicios', pass: 10, fail: 1, na: 0, percent: 90.9 }
-      ];
-      let added = 0;
-      const newPlans = [];
-      samples.forEach(s => {
-        if (!state.audits.some(a => a.id === s.id)) {
-          let pL = s.pass, fL = s.fail;
-          const responses = (AREAS_DATA[s.area].criteria || []).map(c => {
-            let sc = 'NA';
-            if (pL > 0) { sc = '1'; pL--; } else if (fL > 0) { sc = '0'; fL--; }
-            return { ...c, score: sc, obs: sc === '0' ? 'Desvío detectado en Abril 2026' : '' };
-          });
-          const obj = {
-            id: s.id, isSample: true, branch: s.branch, auditor: state.currentUser?.name || 'Nelson Calidad',
-            date: s.date, area: s.area, auditee: s.auditee, ref: 'Abril 2026', respEmail: '', respCC: '',
-            isStockAudit: false, responses, stockParts: [], photos: [],
-            generalObs: 'Auditoría de ejemplo precargada.',
-            metrics: { total: responses.length, answered: responses.length, pass: s.pass, fail: s.fail, na: s.na, evaluated: s.pass + s.fail, percent: s.percent }
-          };
-          state.audits.push(obj);
-          const pls = buildPlansForAudit(obj);
-          pls.forEach((p, idx) => {
-            if (idx % 3 === 0) { p.estado = 'Cerrado'; p.causaRaiz = 'Falta de estandarización'; p.accionCorrectiva = 'Capacitación y control diario'; p.fechaCierre = '2026-04-25'; }
-            else if (idx % 3 === 1) { p.estado = 'En Proceso'; p.causaRaiz = 'Demora en carga'; p.accionCorrectiva = 'Seguimiento semanal'; p.fechaCompromiso = '2026-12-30'; }
-          });
-          newPlans.push(...pls);
-          added++;
-        }
-      });
-      if (newPlans.length) { state.plans = consolidatePlansMonthly([...state.plans, ...newPlans]); safeLSSet(LS_KEYS.PLANS, state.plans); }
-      safeLSSet(LS_KEYS.AUDITS, state.audits);
-      updateNavBadges(); populateDashboardFilterOptions(); renderDashboard();
-      showToast(added ? `${added} auditorías de ejemplo y ${newPlans.length} planes cargados` : 'Los ejemplos ya estaban cargados', 'success');
-    };
-
-    window.clearSampleData = function() {
-      const ids = new Set(state.audits.filter(a => a.isSample).map(a => a.id));
-      if (!ids.size) return showToast('No hay datos de ejemplo', 'info');
-      state.audits = state.audits.filter(a => !a.isSample);
-      state.plans = state.plans.map(p => {
-        const remaining = getPlanAuditIds(p).filter(id => !ids.has(id));
-        return { ...p, auditId: remaining.join(', '), cantidad: Math.max(1, remaining.length) };
-      }).filter(p => getPlanAuditIds(p).length > 0);
-      safeLSSet(LS_KEYS.AUDITS, state.audits);
-      safeLSSet(LS_KEYS.PLANS, state.plans);
-      updateNavBadges(); populateDashboardFilterOptions(); renderDashboard();
-      showToast('Datos de ejemplo eliminados', 'info');
     };
 
         // ==================== REPORTE COMPLETO POR ÁREA Y PERÍODO (PDF + EXCEL) ====================
