@@ -12249,8 +12249,7 @@ function doPost(e) {
           const line1 = `${it.counter.labelA}: ${cRes.a}  |  ${it.counter.labelB}: ${cRes.b}`;
           if (cRes.total > 0) {
             const extraDiff = it.counter.rule === 'pct100_gt80' ? ` (dif: ${cRes.diffPct.toFixed(1)}%)` : '';
-            sections.push(`${line1}
-Total: ${cRes.total} | ${cRes.pct.toFixed(1)}%${extraDiff}`);
+            sections.push(`${line1}\nTotal: ${cRes.total} | ${cRes.pct.toFixed(1)}%${extraDiff}`);
           } else {
             sections.push(line1);
           }
@@ -12271,12 +12270,10 @@ Total: ${cRes.total} | ${cRes.pct.toFixed(1)}%${extraDiff}`);
           const res = it.subResults?.[sc.id] || '—';
           return `- ${sc.label}: ${res}`;
         });
-        sections.push([hdr, ...lines].join('
-'));
+        sections.push([hdr, ...lines].join('\n'));
       }
 
-      return sections.length ? sections.join('
-') : '—';
+      return sections.length ? sections.join('\n') : '—';
     }
 
     // ==================== DETALLE EM (SOLO LECTURA PARA TODOS) ====================
