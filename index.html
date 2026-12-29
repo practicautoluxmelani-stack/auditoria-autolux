@@ -7665,11 +7665,10 @@ function doPost(e) {
         return `• ${formatDateDDMMYYYY(a.date)} — ${areaPrefix}${a.auditee}${brSuffix}: ${m.percent.toFixed(1)}% (1 pt: ${m.pass} | Desvíos: ${m.fail} | N/A: ${m.na})`;
       });
 
-      const recLines = recurring.slice(0, 15).map(r => {
+      const recLines = recurring.map(r => {
         const areaPrefix = areaSel === '__ALL__' ? `[${r.area}] ` : '';
         return `- ${areaPrefix}Ítem ${r.itemId} (${r.count} ${r.count === 1 ? 'caso' : 'casos'}): ${r.criterio} — Auditado(s): ${r.auditees}`;
       });
-      if (recurring.length > 15) recLines.push(`... y ${recurring.length - 15} desvío(s) adicional(es) detallados en el PDF adjunto.`);
 
       const orAudsInMail = audits.filter(isControlDocOr);
       let orPersonSummaryLines = [];
@@ -7839,32 +7838,66 @@ function doPost(e) {
       btn.innerHTML = '<i class="fa-solid fa-paper-plane"></i> Enviar Mail Automático (con PDF adjunto)';
     };
 
+    function copyMailBodySilently(rawBody) {
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          navigator.clipboard.writeText(rawBody).catch(() => copyTextToClipboard(rawBody));
+        } else {
+          copyTextToClipboard(rawBody);
+        }
+      } catch {
+        try { copyTextToClipboard(rawBody); } catch {}
+      }
+    }
     window.mailDownloadAndOutlookWeb = function() {
       triggerDownloadCurrentMailPdf();
       const to = encodeURIComponent(document.getElementById('mail-to').value.trim());
       const cc = encodeURIComponent(document.getElementById('mail-cc').value.trim());
       const sub = encodeURIComponent(document.getElementById('mail-subject').value.trim());
-      const body = encodeURIComponent(document.getElementById('mail-body').value);
-      window.open(`https://outlook.office.com/mail/deeplink/compose?to=${to}&cc=${cc}&subject=${sub}&body=${body}`, '_blank');
+      const rawBody = document.getElementById('mail-body').value;
+      copyMailBodySilently(rawBody);
+      const body = encodeURIComponent(rawBody);
+      const params = [`to=${to}`];
+      if (cc) params.push(`cc=${cc}`);
+      params.push(`subject=${sub}`, `body=${body}`);
+      window.open(`https://outlook.office.com/mail/deeplink/compose?${params.join('&')}`, '_blank');
+      showToast('Outlook Web abierto y texto completo copiado al portapapeles (por si necesitás pegarlo con Ctrl+V)', 'info');
     };
     window.mailDownloadAndGmailWeb = function() {
       triggerDownloadCurrentMailPdf();
       const to = encodeURIComponent(document.getElementById('mail-to').value.trim());
       const cc = encodeURIComponent(document.getElementById('mail-cc').value.trim());
       const sub = encodeURIComponent(document.getElementById('mail-subject').value.trim());
-      const body = encodeURIComponent(document.getElementById('mail-body').value);
-      window.open(`https://mail.google.com/mail/?view=cm&fs=1&to=${to}&cc=${cc}&su=${sub}&body=${body}`, '_blank');
+      const rawBody = document.getElementById('mail-body').value;
+      copyMailBodySilently(rawBody);
+      const body = encodeURIComponent(rawBody);
+      const params = ['view=cm', 'fs=1', `to=${to}`];
+      if (cc) params.push(`cc=${cc}`);
+      params.push(`su=${sub}`, `body=${body}`);
+      window.open(`https://mail.google.com/mail/?${params.join('&')}`, '_blank');
+      showToast('Gmail Web abierto y texto completo copiado al portapapeles (por si necesitás pegarlo con Ctrl+V)', 'info');
     };
     window.mailOpenMailtoCompact = function() {
       triggerDownloadCurrentMailPdf();
-      const to = encodeURIComponent(document.getElementById('mail-to').value.trim());
-      const sub = encodeURIComponent(document.getElementById('mail-subject').value.trim());
-      const shortBody = encodeURIComponent(document.getElementById('mail-body').value.slice(0, 900));
-      window.location.href = `mailto:${to}?subject=${sub}&body=${shortBody}`;
+      const rawTo = document.getElementById('mail-to').value.trim();
+      const rawCc = document.getElementById('mail-cc').value.trim();
+      const rawSub = document.getElementById('mail-subject').value.trim();
+      const rawBody = document.getElementById('mail-body').value;
+      copyMailBodySilently(rawBody);
+      const to = encodeURIComponent(rawTo);
+      const cc = encodeURIComponent(rawCc);
+      const sub = encodeURIComponent(rawSub);
+      const body = encodeURIComponent(rawBody);
+      const params = [];
+      if (cc) params.push(`cc=${cc}`);
+      params.push(`subject=${sub}`, `body=${body}`);
+      window.location.href = `mailto:${to}?${params.join('&')}`;
+      showToast('App de Correo abierta con el texto completo (también copiado al portapapeles por respaldo)', 'info');
     };
     window.mailCopySummary = function() {
-      copyTextToClipboard(`Asunto: ${document.getElementById('mail-subject').value}\n\n${document.getElementById('mail-body').value}`);
-      showToast('Resumen copiado al portapapeles', 'success');
+      const rawBody = document.getElementById('mail-body').value;
+      copyMailBodySilently(rawBody);
+      showToast('Texto completo del mail copiado al portapapeles (pegá con Ctrl+V)', 'success');
     };
 
     // ==================== PLANES DE ACCIÓN (VISTA AGRUPADA MENSUAL Y EDICIÓN) ====================
