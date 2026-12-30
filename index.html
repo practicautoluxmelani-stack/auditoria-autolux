@@ -1860,8 +1860,8 @@
 
   <!-- Modal: Envío de Reporte por Mail -->
   <div id="modal-mail" class="fixed inset-0 z-50 hidden bg-slate-900/60 flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-xl w-full max-h-[92vh] flex flex-col shadow-2xl border border-[#D9DADB] overflow-hidden">
-      <div class="bg-[#000000] px-6 py-4 flex items-center justify-between text-white shrink-0">
+    <div class="bg-white rounded-2xl max-w-3xl w-full max-h-[94vh] flex flex-col shadow-2xl border border-[#D9DADB] overflow-hidden">
+      <div class="bg-[#000000] px-6 py-4 flex items-center justify-between text-white shrink-0 border-b-2 border-[#EB0A1E]">
         <div>
           <h3 id="mail-modal-title" class="text-base font-bold flex items-center gap-2"><i class="fa-solid fa-paper-plane text-[#EB0A1E]"></i> Enviar Reporte por Mail</h3>
           <p id="mail-modal-subtitle" class="text-[11px] text-slate-300 mt-0.5"></p>
@@ -1890,8 +1890,26 @@
           </div>
         </div>
         <div>
-          <label class="block text-[11px] font-bold text-slate-600 uppercase mb-1">Resumen del Cuerpo</label>
-          <textarea id="mail-body" rows="8" class="w-full px-3 py-2 text-xs border border-[#D9DADB] rounded-xl font-mono bg-slate-50"></textarea>
+          <label class="block text-[11px] font-bold text-amber-800 uppercase mb-1"><i class="fa-solid fa-highlighter text-amber-500 mr-1"></i>Foco / Nota destacada (Opcional — se resalta en amarillo en el correo)</label>
+          <input id="mail-focus-note" type="text" oninput="updateMailBodyFocusNote()" placeholder="Ej: Por favor hacer foco en el uso correcto del tablero digital y control de 5S."
+            class="w-full px-3 py-2 text-xs border border-amber-300 rounded-xl bg-yellow-50/60 focus:bg-yellow-50 focus:border-amber-500 focus:outline-none" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold text-slate-600 uppercase mb-1">Texto del Correo</label>
+          <textarea id="mail-body" rows="8" class="w-full px-3 py-2 text-xs border border-[#D9DADB] rounded-xl bg-slate-50 leading-relaxed"></textarea>
+        </div>
+
+        <!-- Vista Previa del Resumen + Gráfico que se incluye en el Mail -->
+        <div id="mail-summary-preview-wrap" class="hidden rounded-2xl border border-[#D9DADB] bg-white overflow-hidden shadow-sm">
+          <div class="px-3.5 py-2 bg-slate-50 border-b border-[#D9DADB] flex flex-wrap items-center justify-between gap-2">
+            <span class="text-[11px] font-bold text-[#000000] flex items-center gap-1.5">
+              <i class="fa-solid fa-chart-column text-[#EB0A1E]"></i> Vista previa: Tabla Resumen + Gráfico (se embebe en el mail)
+            </span>
+            <button type="button" onclick="downloadMailSummaryChartPng()" class="px-2.5 py-1 rounded-lg bg-white hover:bg-slate-100 border border-[#D9DADB] text-[10px] font-bold text-slate-700 transition flex items-center gap-1">
+              <i class="fa-solid fa-download text-blue-600"></i> Descargar Gráfico PNG
+            </button>
+          </div>
+          <div id="mail-summary-preview-body" class="p-3.5 overflow-x-auto"></div>
         </div>
 
         <div class="space-y-2 pt-1">
@@ -1992,12 +2010,17 @@
   <!-- Modal: Ver Detalle TWSO (Todos pueden ver y descargar) -->
   <div id="modal-twso-detail" class="fixed inset-0 z-50 hidden bg-slate-900/60 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-5xl w-full max-h-[92vh] flex flex-col shadow-2xl border border-[#D9DADB] overflow-hidden">
-      <div class="bg-[#000000] px-6 py-4 flex items-center justify-between text-white border-b-2 border-[#EB0A1E]">
-        <div>
-          <h3 id="twso-detail-title" class="text-base font-bold">Detalle Auditoría TWSO</h3>
-          <p id="twso-detail-subtitle" class="text-xs text-slate-300"></p>
+      <div class="bg-[#000000] px-6 py-4 flex items-center justify-between gap-3 text-white border-b-2 border-[#EB0A1E]">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="shrink-0 bg-[#EE2E2C] rounded-lg p-1 border border-white/25 shadow">
+            <img id="twso-modal-logo" src="" alt="TWSO" class="h-8 w-auto object-contain rounded-sm" />
+          </div>
+          <div class="min-w-0">
+            <h3 id="twso-detail-title" class="text-base font-bold truncate">Detalle Auditoría TWSO</h3>
+            <p id="twso-detail-subtitle" class="text-xs text-slate-300 truncate"></p>
+          </div>
         </div>
-        <button onclick="closeModal('modal-twso-detail')" class="text-slate-300 hover:text-white text-lg"><i class="fa-solid fa-xmark"></i></button>
+        <button onclick="closeModal('modal-twso-detail')" class="text-slate-300 hover:text-white text-lg shrink-0"><i class="fa-solid fa-xmark"></i></button>
       </div>
       <div id="twso-detail-body" class="p-6 overflow-y-auto space-y-5 text-xs"></div>
       <div id="twso-detail-footer" class="px-6 py-3.5 bg-slate-50 border-t border-[#D9DADB] flex flex-wrap justify-end gap-2"></div>
@@ -2007,12 +2030,17 @@
   <!-- Modal: Ver Detalle EM (Todos pueden ver y descargar) -->
   <div id="modal-em-detail" class="fixed inset-0 z-50 hidden bg-slate-900/60 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-5xl w-full max-h-[92vh] flex flex-col shadow-2xl border border-[#D9DADB] overflow-hidden">
-      <div class="bg-[#000000] px-6 py-4 flex items-center justify-between text-white border-b-2 border-[#EB0A1E]">
-        <div>
-          <h3 id="em-detail-title" class="text-base font-bold">Detalle Auditoría EM</h3>
-          <p id="em-detail-subtitle" class="text-xs text-slate-300"></p>
+      <div class="bg-[#000000] px-6 py-4 flex items-center justify-between gap-3 text-white border-b-2 border-[#0284C7]">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="shrink-0 bg-white rounded-lg px-2 py-1 border border-sky-200 shadow">
+            <img id="em-modal-logo" src="" alt="Express Maintenance" class="h-8 w-auto object-contain" />
+          </div>
+          <div class="min-w-0">
+            <h3 id="em-detail-title" class="text-base font-bold truncate">Detalle Auditoría EM</h3>
+            <p id="em-detail-subtitle" class="text-xs text-slate-300 truncate"></p>
+          </div>
         </div>
-        <button onclick="closeModal('modal-em-detail')" class="text-slate-300 hover:text-white text-lg"><i class="fa-solid fa-xmark"></i></button>
+        <button onclick="closeModal('modal-em-detail')" class="text-slate-300 hover:text-white text-lg shrink-0"><i class="fa-solid fa-xmark"></i></button>
       </div>
       <div id="em-detail-body" class="p-6 overflow-y-auto space-y-5 text-xs"></div>
       <div id="em-detail-footer" class="px-6 py-3.5 bg-slate-50 border-t border-[#D9DADB] flex flex-wrap justify-end gap-2"></div>
@@ -3256,7 +3284,8 @@
 
     // ==================== CÓDIGO GOOGLE APPS SCRIPT EMBEBIDO ====================
     const APPS_SCRIPT_CODE = `// =========================================================================
-// AUTOLUX CALIDAD v11 — GOOGLE APPS SCRIPT (Code.gs)
+// AUTOLUX CALIDAD v12 — GOOGLE APPS SCRIPT (Code.gs)
+// + Mail corporativo con Tabla Resumen + Gráfico embebido (inlineImages) + Link a App
 // + Auditorías Express Maintenance (EM) sincronizadas + Google Drive Fotos
 // Google Drive automático para Evidencia Fotográfica + Sin columnas duplicadas
 // + Planes Mensuales + Usuarios con aprobación Admin + Sitio Compartido + Mail con PDF
@@ -3815,6 +3844,17 @@ function decodePdfBlob_(pdfBase64, fileName) {
   return Utilities.newBlob(bytes, 'application/pdf', fileName || 'Reporte_Auditoria.pdf');
 }
 
+function decodeImageBlob_(imgBase64, fileName) {
+  var raw = String(imgBase64 || '');
+  var mime = 'image/png';
+  var m = raw.match(/^data:(image\\/[a-zA-Z0-9.+-]+);base64,/);
+  if (m) mime = m[1];
+  var idx = raw.indexOf(',');
+  var clean = (idx !== -1 ? raw.substring(idx + 1) : raw).replace(/\\s+/g, '');
+  var bytes = Utilities.base64Decode(clean);
+  return Utilities.newBlob(bytes, mime, fileName || 'resumen_grafico.png');
+}
+
 function findUserRow_(shUsers, email) {
   var target = normEmail_(email);
   var map = getHeaderMap_(shUsers);
@@ -4305,18 +4345,31 @@ function doPost(e) {
       if (!toAddr) return jsonOut_({ ok: false, error: 'Falta destinatario' });
       var attachmentsDirect = [];
       if (data.pdfBase64) attachmentsDirect.push(decodePdfBlob_(data.pdfBase64, data.pdfFileName || 'Reporte_Auditoria.pdf'));
+      var inlineImgs = {};
+      var hasInlineChart = false;
+      if (data.summaryChartBase64) {
+        try {
+          inlineImgs.summaryChart = decodeImageBlob_(data.summaryChartBase64, 'resumen_cumplimiento.png');
+          hasInlineChart = true;
+        } catch (imgErr) {}
+      }
       var mDirect = data.metrics || {};
-      var htmlDirect = '<div style="font-family:Arial,sans-serif;max-width:640px;margin:auto;border:1px solid #E2E8F0;border-radius:12px;overflow:hidden">' +
-        '<div style="background:#0F172A;color:#FFF;padding:18px 22px;border-bottom:4px solid #DC2626">' +
-        '<h2 style="margin:0;font-size:18px">Autolux — Reporte de Auditoría Interna</h2>' +
-        '<p style="margin:4px 0 0;font-size:12px;color:#CBD5E1">' + (data.branch || '') + ' | Área: ' + (data.area || '') + '</p></div>' +
-        '<div style="padding:20px;font-size:13px;color:#0F172A">' +
-        '<p><b>Fecha:</b> ' + (data.date || '') + ' &nbsp;|&nbsp; <b>Auditado:</b> ' + (data.auditee || '') + ' &nbsp;|&nbsp; <b>Auditor:</b> ' + (data.auditor || '') + '</p>' +
-        '<p style="font-size:16px"><b>Cumplimiento Final:</b> <span style="color:#DC2626">' + (mDirect.percent || 0) + '%</span> (Cumple: ' + (mDirect.pass || 0) + ' | Desvíos: ' + (mDirect.fail || 0) + ' | N/A: ' + (mDirect.na || 0) + ')</p>' +
-        (data.body ? '<pre style="white-space:pre-wrap;font-family:Arial,sans-serif;background:#F8FAFC;padding:12px;border-radius:8px;border:1px solid #E2E8F0;font-size:12px">' + String(data.body) + '</pre>' : '') +
-        '<div style="margin-top:18px"><a href="https://practicautoluxmelani-stack.github.io/auditoria-autolux/" style="display:inline-block;background:#EB0A1E;color:#FFF;text-decoration:none;padding:10px 18px;border-radius:8px;font-weight:bold">Cargar Plan de Acción en la App</a></div>' +
-        '<p style="font-size:11px;color:#64748B;margin-top:18px">Se adjunta el reporte completo en formato PDF.</p></div></div>';
-      var optsDirect = { to: toAddr, subject: data.subject || ('Auditoría Interna - ' + (data.area || '') + ' - ' + (data.auditee || '')), htmlBody: htmlDirect, attachments: attachmentsDirect };
+      var htmlDirect = '';
+      if (data.htmlBodyCustom) {
+        htmlDirect = String(data.htmlBodyCustom);
+      } else {
+        htmlDirect = '<div style="font-family:Arial,sans-serif;max-width:720px;margin:auto;color:#111827;font-size:13px;line-height:1.55">' +
+          (data.body ? '<div style="white-space:pre-wrap;font-family:Arial,sans-serif">' + String(data.body) + '</div>' : '') +
+          '<div style="margin-top:16px"><a href="https://practicautoluxmelani-stack.github.io/auditoria-autolux/" style="display:inline-block;background:#EB0A1E;color:#FFF;text-decoration:none;padding:10px 18px;border-radius:8px;font-weight:bold">Cargar Plan de Acción en la App</a></div>' +
+          '</div>';
+      }
+      var optsDirect = {
+        to: toAddr,
+        subject: data.subject || ('CALIDAD | Auditoría ' + (data.area || '') + ' | ' + (data.date || '')),
+        htmlBody: htmlDirect,
+        attachments: attachmentsDirect
+      };
+      if (hasInlineChart) optsDirect.inlineImages = inlineImgs;
       if (data.cc) optsDirect.cc = String(data.cc).trim();
       MailApp.sendEmail(optsDirect);
       var qSend = MailApp.getRemainingDailyQuota();
@@ -4429,7 +4482,7 @@ function doPost(e) {
             '<h4 style="margin-bottom:6px">Desvíos Detectados (0 pts):</h4>' + desviosHtml +
             (a.generalObs ? '<p><b>Observación General:</b> ' + a.generalObs + '</p>' : '') +
             '<div style="margin-top:18px"><a href="https://practicautoluxmelani-stack.github.io/auditoria-autolux/" style="display:inline-block;background:#EB0A1E;color:#FFF;text-decoration:none;padding:10px 18px;border-radius:8px;font-weight:bold">Cargar Plan de Acción en la App</a></div>' +
-            '<p style="font-size:11px;color:#64748B;margin-top:18px">Se adjunta el reporte completo en formato PDF.</p></div></div>';
+            '<p style="font-size:12px;color:#334155;margin-top:14px">Pueden consultar los resultados completos en el archivo PDF adjunto.</p><p style="font-size:12px;color:#334155;margin-top:12px">Muchas gracias.<br>Saludos.</p></div></div>';
           MailApp.sendEmail({ to: data.mailTo, cc: data.mailCc || '', subject: data.mailSubject || ('Auditoría Interna - ' + a.area + ' - ' + a.auditee), htmlBody: htmlBody, attachments: attachments });
           emailSent = true;
         } catch (mErr) { emailError = String(mErr); }
@@ -4964,10 +5017,14 @@ function doPost(e) {
     }
 
     async function initBrandLogo() {
-      const twsoLogoEl = document.getElementById('twso-tab-logo');
-      if (twsoLogoEl && EMBEDDED_TWSO_LOGO_URL) twsoLogoEl.src = EMBEDDED_TWSO_LOGO_URL;
-      const emLogoEl = document.getElementById('em-tab-logo');
-      if (emLogoEl && EMBEDDED_EM_LOGO_URL) emLogoEl.src = EMBEDDED_EM_LOGO_URL;
+      ['twso-tab-logo', 'twso-modal-logo'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el && EMBEDDED_TWSO_LOGO_URL) el.src = EMBEDDED_TWSO_LOGO_URL;
+      });
+      ['em-tab-logo', 'em-modal-logo'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el && EMBEDDED_EM_LOGO_URL) el.src = EMBEDDED_EM_LOGO_URL;
+      });
       if (EMBEDDED_LOGO_DATA_URL) {
         state.brandLogo = {
           dataUrl: EMBEDDED_LOGO_DATA_URL,
@@ -5006,6 +5063,38 @@ function doPost(e) {
         const dh = logo.height * ratio;
         const fmt = logo.dataUrl.startsWith('data:image/png') ? 'PNG' : 'JPEG';
         pdf.addImage(logo.dataUrl, fmt, boxX + (boxW - dw) / 2, boxY + (boxH - dh) / 2, dw, dh);
+        return true;
+      } catch {
+        return false;
+      }
+    }
+
+    function drawPdfProgramLogo(pdf, dataUrl, imgW, imgH, opts = {}) {
+      if (!dataUrl) return false;
+      try {
+        const boxX = opts.x ?? 12;
+        const boxW = opts.w ?? 43;
+        const boxH = opts.h ?? 13.5;
+        const bannerH = opts.bannerH ?? 27;
+        const boxY = (bannerH - boxH) / 2;
+        const bgRgb = opts.bgRgb || [255, 255, 255];
+        pdf.setFillColor(...bgRgb);
+        if (opts.borderRgb) {
+          pdf.setDrawColor(...opts.borderRgb);
+          pdf.setLineWidth(0.3);
+          pdf.roundedRect(boxX, boxY, boxW, boxH, 2, 2, 'FD');
+        } else {
+          pdf.roundedRect(boxX, boxY, boxW, boxH, 2, 2, 'F');
+        }
+        const padX = opts.padX ?? 1.5;
+        const padY = opts.padY ?? 1.2;
+        const maxW = boxW - padX * 2;
+        const maxH = boxH - padY * 2;
+        const ratio = Math.min(maxW / imgW, maxH / imgH);
+        const dw = imgW * ratio;
+        const dh = imgH * ratio;
+        const fmt = dataUrl.startsWith('data:image/png') ? 'PNG' : 'JPEG';
+        pdf.addImage(dataUrl, fmt, boxX + (boxW - dw) / 2, boxY + (boxH - dh) / 2, dw, dh);
         return true;
       } catch {
         return false;
@@ -8050,66 +8139,437 @@ function doPost(e) {
       }
     };
 
-    // ==================== ENVÍO DE MAIL (MODAL) ====================
+    // ==================== ENVÍO DE MAIL CORPORATIVO + TABLA RESUMEN Y GRÁFICO ====================
+    const FULL_MONTH_NAMES_ES = ['ENERO', 'FEBRERO', 'MARZO', 'ABRIL', 'MAYO', 'JUNIO', 'JULIO', 'AGOSTO', 'SEPTIEMBRE', 'OCTUBRE', 'NOVIEMBRE', 'DICIEMBRE'];
+    const WEEKDAY_NAMES_ES = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
+
+    function getFullMonthNameUpper(dateOrPeriod) {
+      const ym = extractMonthPeriod(dateOrPeriod || '');
+      const m = ym.match(/^(\d{4})-(\d{2})$/);
+      if (m) {
+        const idx = parseInt(m[2], 10) - 1;
+        if (idx >= 0 && idx < 12) return FULL_MONTH_NAMES_ES[idx];
+      }
+      return FULL_MONTH_NAMES_ES[new Date().getMonth()];
+    }
+
+    function getMailBranchCode(branch) {
+      const b = String(branch || '').trim();
+      if (!b || /todas/i.test(b)) return 'AUTOLUX';
+      const clean = b.replace(/^Autolux\s+/i, '').trim().toUpperCase();
+      return `LUX - ${clean}`;
+    }
+
+    function getMailBranchCity(branch) {
+      const b = String(branch || '').trim();
+      if (!b || /todas/i.test(b)) return 'Todas las sucursales';
+      return b.replace(/^Autolux\s+/i, '').trim();
+    }
+
+    function formatDeadlineWithWeekday(deadlineIso = '') {
+      if (!deadlineIso) return 'DD/MM/AAAA';
+      const m = String(deadlineIso).match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      if (!m) return formatDateDDMMYYYY(deadlineIso);
+      const dt = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+      const wd = WEEKDAY_NAMES_ES[dt.getDay()] || '';
+      return `${wd} ${m[3]}/${m[2]}/${m[1]}`;
+    }
+
+    function formatPctComma(val) {
+      const n = Number(val);
+      if (isNaN(n)) return '—';
+      return n.toFixed(2).replace('.', ',') + '%';
+    }
+
+    function getMailGreeting() {
+      const h = new Date().getHours();
+      return h < 13 ? 'Estimados buenos días:' : 'Estimados buenas tardes:';
+    }
+
     function buildActionPlanRequestText(deadlineIso = '') {
-      const dateLabel = deadlineIso ? formatDateDDMMYYYY(deadlineIso) : 'DD/MM/AAAA';
-      return `Solicitamos cargar el Plan de Acción correspondiente ingresando al siguiente enlace de la app: ${APP_PUBLIC_URL} hasta el día ${dateLabel}.`;
+      const dateLabel = formatDeadlineWithWeekday(deadlineIso);
+      return [
+        `En caso de detectar desvíos, les solicito que completen el Plan de Acción a más tardar el día ${dateLabel}.`,
+        ``,
+        `Pueden acceder al plan en el siguiente enlace:`,
+        APP_PUBLIC_URL
+      ].join('\n');
+    }
+
+    function buildCorporateMailBody({ auditLabel, monthUpper, focusNote = '', deadlineIso = '', extraLines = [] }) {
+      const focusTxt = String(focusNote || '').trim();
+      const introLine = `Les comparto los resultados de la ${auditLabel} correspondiente al mes de ${monthUpper}. Recuerden que el objetivo establecido es alcanzar un cumplimiento del 90%.${focusTxt ? ' ' + focusTxt : ''}`;
+      const parts = [
+        getMailGreeting(),
+        ``,
+        introLine,
+        `Pueden consultar los resultados en el siguiente archivo adjunto.`,
+        ``,
+        buildActionPlanRequestText(deadlineIso)
+      ];
+      if (extraLines && extraLines.length) {
+        parts.push(``, ...extraLines);
+      }
+      parts.push(``, `Muchas gracias`, ``, `Saludos`);
+      return parts.join('\n');
     }
 
     window.updateMailBodyPlanDeadline = function() {
       const dateIso = document.getElementById('mail-plan-deadline')?.value || '';
-      const newLine = buildActionPlanRequestText(dateIso);
+      const dateLabel = formatDeadlineWithWeekday(dateIso);
       const bodyEl = document.getElementById('mail-body');
       if (!bodyEl) return;
       const current = bodyEl.value;
-      const regex = /Solicitamos cargar el Plan de Acción correspondiente ingresando al siguiente enlace de la app:[^\n]*/;
-      if (regex.test(current)) {
-        bodyEl.value = current.replace(regex, newLine);
+      const newReqLine = `En caso de detectar desvíos, les solicito que completen el Plan de Acción a más tardar el día ${dateLabel}.`;
+      const regexNew = /En caso de detectar desvíos, les solicito que completen el Plan de Acción a más tardar el día[^\n]*/;
+      const regexOld = /Solicitamos cargar el Plan de Acción correspondiente ingresando al siguiente enlace de la app:[^\n]*/;
+      if (regexNew.test(current)) {
+        bodyEl.value = current.replace(regexNew, newReqLine);
+      } else if (regexOld.test(current)) {
+        bodyEl.value = current.replace(regexOld, buildActionPlanRequestText(dateIso));
       } else {
-        const salIdx = current.lastIndexOf('\nSaludos,');
+        const salIdx = current.lastIndexOf('\nMuchas gracias');
         if (salIdx !== -1) {
-          bodyEl.value = current.slice(0, salIdx) + `\n\n${newLine}` + current.slice(salIdx);
+          bodyEl.value = current.slice(0, salIdx) + `\n\n${buildActionPlanRequestText(dateIso)}` + current.slice(salIdx);
         } else {
-          bodyEl.value = current.trimEnd() + `\n\n${newLine}`;
+          bodyEl.value = current.trimEnd() + `\n\n${buildActionPlanRequestText(dateIso)}`;
         }
       }
     };
+
+    window.updateMailBodyFocusNote = function() {
+      const ctx = state.mailContext;
+      const focusNote = (document.getElementById('mail-focus-note')?.value || '').trim();
+      const bodyEl = document.getElementById('mail-body');
+      if (!bodyEl || !ctx || !ctx.baseIntroPrefix) return;
+      const lines = bodyEl.value.split('\n');
+      const idx = lines.findIndex(l => l.startsWith('Les comparto los resultados de la '));
+      if (idx !== -1) {
+        lines[idx] = `${ctx.baseIntroPrefix}${focusNote ? ' ' + focusNote : ''}`;
+        bodyEl.value = lines.join('\n');
+      }
+    };
+
+    function generateMailSummaryChartBase64(summary) {
+      if (!summary || !summary.bars || !summary.bars.length) return '';
+      try {
+        const bars = summary.bars;
+        const W = 540, H = 300;
+        const canvas = document.createElement('canvas');
+        canvas.width = W;
+        canvas.height = H;
+        const ctx = canvas.getContext('2d');
+
+        // Fondo blanco + borde sutil gris (estilo gráfico de resumen corporativo)
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(0, 0, W, H);
+        ctx.strokeStyle = '#D9DADB';
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(0.75, 0.75, W - 1.5, H - 1.5);
+
+        // Título "Resultado general"
+        ctx.fillStyle = '#58595B';
+        ctx.font = '600 18px Arial, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText(summary.chartTitle || 'Resultado general', 22, 32);
+
+        const padL = 62, padR = 22, padT = 50, padB = 64;
+        const plotW = W - padL - padR;
+        const plotH = H - padT - padB;
+
+        // Grilla Y: 0%, 25%, 50%, 75%, 100%
+        [0, 25, 50, 75, 100].forEach(val => {
+          const y = padT + plotH * (1 - val / 100);
+          ctx.strokeStyle = val === 0 ? '#B8BEC5' : '#E5E7EB';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(padL, y);
+          ctx.lineTo(padL + plotW, y);
+          ctx.stroke();
+
+          ctx.fillStyle = '#58595B';
+          ctx.font = '11px Arial, sans-serif';
+          ctx.textAlign = 'right';
+          ctx.fillText(`${val},00%`, padL - 8, y + 4);
+        });
+
+        // Línea punteada Meta 90%
+        const yMeta = padT + plotH * (1 - 0.9);
+        ctx.save();
+        ctx.strokeStyle = '#EB0A1E';
+        ctx.lineWidth = 1.2;
+        ctx.setLineDash([5, 4]);
+        ctx.beginPath();
+        ctx.moveTo(padL, yMeta);
+        ctx.lineTo(padL + plotW, yMeta);
+        ctx.stroke();
+        ctx.restore();
+        ctx.fillStyle = '#EB0A1E';
+        ctx.font = 'bold 9.5px Arial, sans-serif';
+        ctx.textAlign = 'right';
+        ctx.fillText('Meta 90%', padL + plotW - 2, yMeta - 4);
+
+        // Barras
+        const count = bars.length;
+        const slotW = plotW / count;
+        const barW = Math.min(82, Math.max(24, slotW * 0.56));
+
+        bars.forEach((b, i) => {
+          const pct = Math.max(0, Math.min(100, Number(b.pct) || 0));
+          const bh = plotH * (pct / 100);
+          const cx = padL + slotW * i + slotW / 2;
+          const bx = cx - barW / 2;
+          const by = padT + plotH - bh;
+
+          // Color barra: azul corporativo clásico (#4472C4) o rojo/verde si se solicita
+          ctx.fillStyle = b.color || '#4472C4';
+          ctx.fillRect(bx, by, barW, bh);
+
+          // Etiqueta de porcentaje
+          const pctLabel = formatPctComma(pct);
+          ctx.font = 'bold 11px Arial, sans-serif';
+          ctx.textAlign = 'center';
+          if (bh >= 24) {
+            ctx.fillStyle = '#FFFFFF';
+            ctx.fillText(pctLabel, cx, by + 16);
+          } else {
+            ctx.fillStyle = '#111827';
+            ctx.fillText(pctLabel, cx, by - 5);
+          }
+
+          // Etiqueta X (con salto en 2 líneas si es larga)
+          ctx.fillStyle = '#334155';
+          ctx.font = count > 5 ? '10px Arial, sans-serif' : '11px Arial, sans-serif';
+          const lbl = String(b.shortLabel || b.label || '');
+          const maxChars = count > 5 ? 11 : (count > 3 ? 14 : 20);
+          if (lbl.length > maxChars && lbl.includes(' ')) {
+            const words = lbl.split(' ');
+            const mid = Math.ceil(words.length / 2);
+            const l1 = words.slice(0, mid).join(' ');
+            const l2 = words.slice(mid).join(' ');
+            ctx.fillText(l1.slice(0, maxChars + 2), cx, padT + plotH + 16);
+            ctx.fillText(l2.slice(0, maxChars + 2), cx, padT + plotH + 29);
+          } else {
+            ctx.fillText(lbl.slice(0, maxChars + 2), cx, padT + plotH + 18);
+          }
+        });
+
+        // Pie de eje X
+        ctx.fillStyle = '#475569';
+        ctx.font = 'bold 11px Arial, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(summary.chartFooter || 'Total General', padL + plotW / 2, H - 10);
+
+        return canvas.toDataURL('image/png');
+      } catch {
+        return '';
+      }
+    }
+
+    function buildMailSummaryTableHtml(summary) {
+      if (!summary || !summary.rows || !summary.rows.length) return '';
+      const pctCellBg = pct => (Number(pct) >= 90 ? '#70AD47' : '#E06666');
+      const rowsHtml = summary.rows.map(r => {
+        const isTotal = !!r.isTotal;
+        const pctStr = r.pct === null || r.pct === undefined ? 'N/A' : formatPctComma(r.pct);
+        const bg = (r.pct === null || r.pct === undefined) ? '#E2E8F0' : pctCellBg(r.pct);
+        const txtCol = (r.pct === null || r.pct === undefined) ? '#475569' : '#111827';
+        return `
+          <tr>
+            <td style="border:1px solid #808080;padding:5px 9px;background:${isTotal ? '#FFE699' : '#FFF2CC'};font-weight:${isTotal ? 'bold' : 'normal'};color:#000000;font-size:12px;">${escapeHtml(r.label)}</td>
+            <td style="border:1px solid #808080;padding:5px 9px;background:${bg};color:${txtCol};font-weight:bold;text-align:center;font-size:12px;white-space:nowrap;">${pctStr}</td>
+          </tr>`;
+      }).join('');
+
+      return `
+        <table cellpadding="0" cellspacing="0" style="border-collapse:collapse;width:100%;max-width:290px;font-family:Arial,sans-serif;">
+          <thead>
+            <tr>
+              <th style="border:1px solid #2F5597;padding:6px 9px;background:#4472C4;color:#FFFFFF;font-size:12px;text-align:left;">${escapeHtml(summary.colHeader || 'Concepto')}</th>
+              <th style="border:1px solid #2F5597;padding:6px 9px;background:#4472C4;color:#FFFFFF;font-size:12px;text-align:center;white-space:nowrap;">Resultado ${escapeHtml(summary.monthTitle || '')}</th>
+            </tr>
+          </thead>
+          <tbody>${rowsHtml}</tbody>
+        </table>`;
+    }
+
+    function buildMailExecutiveBlockHtml(summary, chartImgSrc) {
+      if (!summary) return '';
+      const tblHtml = buildMailSummaryTableHtml(summary);
+      const headerBg = summary.accentBg || '#C00000';
+      const chartCell = chartImgSrc
+        ? `<td style="vertical-align:top;padding:10px 0 0 14px;"><img src="${chartImgSrc}" alt="Gráfico Resultado General" style="display:block;width:100%;max-width:410px;height:auto;border:1px solid #D9DADB;" /></td>`
+        : '';
+      return `
+        <table cellpadding="0" cellspacing="0" style="border-collapse:collapse;width:100%;max-width:740px;font-family:Arial,sans-serif;margin:14px 0 16px 0;border:1px solid #D9DADB;background:#FFFFFF;">
+          <tr>
+            <td colspan="2" style="background:${headerBg};color:#FFFFFF;font-weight:bold;font-size:14px;padding:9px 14px;text-align:center;">
+              ${escapeHtml(summary.bannerTitle || 'Resumen Auditoría - Porcentaje de Cumplimiento')}
+            </td>
+          </tr>
+          <tr>
+            <td colspan="2" style="padding:8px 14px;border-bottom:1px solid #E5E7EB;background:#F8FAFC;font-size:12px;color:#000000;">
+              <table cellpadding="0" cellspacing="0" style="width:100%;border-collapse:collapse;font-size:12px;">
+                <tr>
+                  <td style="font-weight:bold;width:28%;">CALIDAD</td>
+                  <td style="font-weight:bold;text-align:center;">Autolux &nbsp;|&nbsp; ${escapeHtml(summary.branchCity || '')}</td>
+                  <td style="text-align:right;"><b>Mes:</b> ${escapeHtml(summary.monthUpper || '')}</td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+          <tr>
+            <td style="vertical-align:top;padding:12px 10px 12px 14px;width:40%;">
+              ${tblHtml}
+            </td>
+            ${chartCell}
+          </tr>
+        </table>`;
+    }
+
+    function renderMailSummaryPreview(summary) {
+      const wrap = document.getElementById('mail-summary-preview-wrap');
+      const bodyEl = document.getElementById('mail-summary-preview-body');
+      if (!wrap || !bodyEl) return;
+      if (!summary || !summary.rows || !summary.rows.length) {
+        wrap.classList.add('hidden');
+        bodyEl.innerHTML = '';
+        if (state.mailContext) {
+          state.mailContext.summary = null;
+          state.mailContext.summaryChartDataUrl = '';
+        }
+        return;
+      }
+      const chartDataUrl = generateMailSummaryChartBase64(summary);
+      if (state.mailContext) {
+        state.mailContext.summary = summary;
+        state.mailContext.summaryChartDataUrl = chartDataUrl;
+      }
+      bodyEl.innerHTML = buildMailExecutiveBlockHtml(summary, chartDataUrl);
+      wrap.classList.remove('hidden');
+    }
+
+    window.downloadMailSummaryChartPng = function() {
+      const dataUrl = state.mailContext?.summaryChartDataUrl;
+      if (!dataUrl) return showToast('No hay gráfico disponible para descargar', 'warning');
+      const a = document.createElement('a');
+      a.href = dataUrl;
+      a.download = `Resumen_Auditoria_${getTodayISO()}.png`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      showToast('Gráfico de resumen descargado', 'success');
+    };
+
+    function buildFinalCorporateEmailHtml(rawBody, focusNote, summary, hasInlineChart) {
+      const lines = String(rawBody || '').split('\n');
+      const focusClean = String(focusNote || '').trim();
+      const formatLine = ln => {
+        const trimmed = ln.trim();
+        if (!trimmed) return '<div style="height:8px;"></div>';
+        if (trimmed === APP_PUBLIC_URL || trimmed.startsWith('http://') || trimmed.startsWith('https://')) {
+          return `<div style="margin:3px 0;"><a href="${escapeHtml(trimmed)}" style="color:#1155CC;text-decoration:underline;font-weight:bold;">${escapeHtml(trimmed)}</a></div>`;
+        }
+        let htmlLine = escapeHtml(ln);
+        // Resaltar negritas clave
+        htmlLine = htmlLine.replace(/(Plan de Acción)/g, '<b>$1</b>');
+        htmlLine = htmlLine.replace(/(90%)/g, '<b>$1</b>');
+        htmlLine = htmlLine.replace(/(Auditoría[^.,]*)/g, '<b>$1</b>');
+        // Si hay nota de foco, resaltarla en amarillo igual al modelo
+        if (focusClean) {
+          const escFocus = escapeHtml(focusClean);
+          if (htmlLine.includes(escFocus)) {
+            htmlLine = htmlLine.replace(escFocus, `<span style="background:#FFFF00;font-weight:bold;padding:1px 3px;">${escFocus}</span>`);
+          }
+        }
+        return `<div style="margin:2px 0;">${htmlLine}</div>`;
+      };
+
+      // Insertar el bloque visual Resumen + Gráfico justo antes de "Muchas gracias" (o al final si no está)
+      const thanksIdx = lines.findIndex(l => /^muchas gracias/i.test(l.trim()));
+      const beforeLines = thanksIdx !== -1 ? lines.slice(0, thanksIdx) : lines;
+      const afterLines = thanksIdx !== -1 ? lines.slice(thanksIdx) : [];
+
+      const execBlock = summary
+        ? buildMailExecutiveBlockHtml(summary, hasInlineChart ? 'cid:summaryChart' : '')
+        : '';
+
+      return `
+        <div style="font-family:Arial,Helvetica,sans-serif;font-size:13px;color:#111827;line-height:1.5;max-width:760px;">
+          ${beforeLines.map(formatLine).join('')}
+          ${execBlock}
+          ${afterLines.map(formatLine).join('')}
+          <div style="margin-top:14px;">
+            <a href="${APP_PUBLIC_URL}" style="display:inline-block;background:#EB0A1E;color:#FFFFFF;text-decoration:none;padding:9px 16px;border-radius:6px;font-weight:bold;font-size:12px;">Cargar Plan de Acción en la App</a>
+          </div>
+        </div>`;
+    }
 
     window.openMailModal = function(auditId) {
       const a = state.audits.find(x => x.id === auditId);
       if (!a) return;
       state.mailAuditId = auditId;
-      state.mailContext = { type: 'audit', auditId };
       const m = a.metrics || calculateAuditMetrics(a);
       const resp = getRespFor(a.branch, a.area);
       const orChiefs = isControlDocOr(a) ? getOrAllChiefEmails(a.branch) : { email: '', cc: '' };
+      const monthUpper = getFullMonthNameUpper(a.date);
+      const monthTitle = monthUpper.charAt(0) + monthUpper.slice(1).toLowerCase();
+      const auditLabel = `Auditoría de ${a.area}`;
+      const baseIntroPrefix = `Les comparto los resultados de la ${auditLabel} correspondiente al mes de ${monthUpper}. Recuerden que el objetivo establecido es alcanzar un cumplimiento del 90%.`;
+
+      state.mailContext = { type: 'audit', auditId, baseIntroPrefix };
 
       document.getElementById('mail-modal-title').innerHTML = `<i class="fa-solid fa-paper-plane text-[#EB0A1E]"></i> Enviar Reporte por Mail`;
       document.getElementById('mail-modal-subtitle').textContent = `${a.area} · ${a.auditee} · ${formatDateDDMMYYYY(a.date)} (PDF adjunto)`;
 
       document.getElementById('mail-to').value = a.respEmail || orChiefs.email || resp.email || '';
       document.getElementById('mail-cc').value = a.respCC || orChiefs.cc || resp.cc || '';
-      document.getElementById('mail-subject').value = `Auditoría Interna - ${a.area} - ${a.branch} - ${a.auditee} (${m.percent.toFixed(1)}%)`;
-
-      const orBrMail = calculateOrRoleBreakdown(a);
-      const orBrText = orBrMail.length
-        ? `CUMPLIMIENTO POR RESPONSABLE:\n` + orBrMail.map(b => `• ${b.roleLabel} — ${b.name} (${b.chiefRole}): ${b.percent === null ? 'N/A' : b.percent.toFixed(1) + '%'} (Cumple: ${b.pass} | Desvíos: ${b.fail} | N/A: ${b.na})`).join('\n')
-        : '';
+      document.getElementById('mail-subject').value = `CALIDAD | ${getMailBranchCode(a.branch)} | Resultados ${a.area} (${a.auditee}) | ${monthUpper}`;
 
       const dlEl = document.getElementById('mail-plan-deadline');
       if (dlEl) dlEl.value = '';
+      const focEl = document.getElementById('mail-focus-note');
+      if (focEl) focEl.value = '';
+
+      const orBrMail = calculateOrRoleBreakdown(a);
       const desvios = buildPlansForAudit(a).map(p => `- Ítem ${p.itemId} [${p.auditado} · ${p.responsable}]: ${p.criterio} (${p.observacion})`);
-      document.getElementById('mail-body').value = [
-        `Estimado/a,`, ``,
-        `Resultado de Auditoría Interna de Calidad:`,
-        `• Sucursal: ${a.branch} | Área: ${a.area}`,
-        `• Fecha: ${formatDateDDMMYYYY(a.date)} | Auditado: ${a.auditee} | Auditor: ${a.auditor}`,
-        `• Cumplimiento Global: ${m.percent.toFixed(1)}% (Cumple: ${m.pass} | Desvíos: ${m.fail} | N/A: ${m.na})`, ``,
-        ...(orBrText ? [orBrText, ``] : []),
-        desvios.length ? `DESVÍOS DETECTADOS (0 PTS):\n${desvios.join('\n')}` : `Sin desvíos detectados.`, ``,
-        buildActionPlanRequestText(''), ``,
-        `Saludos,\nAutolux Calidad`
-      ].filter(line => line !== null && line !== undefined && line !== false).join('\n');
+      const extraLines = [
+        `Resumen de auditoría: ${a.branch} | ${a.area} | Auditado: ${a.auditee} | Fecha: ${formatDateDDMMYYYY(a.date)} | Cumplimiento: ${formatPctComma(m.percent)}`,
+        ...(desvios.length ? [``, `Desvíos detectados (0 pts):`, ...desvios] : [])
+      ];
+
+      document.getElementById('mail-body').value = buildCorporateMailBody({
+        auditLabel,
+        monthUpper,
+        focusNote: '',
+        deadlineIso: '',
+        extraLines
+      });
+
+      const summaryRows = orBrMail.length
+        ? [
+            ...orBrMail.map(b => ({ label: `${b.shortRef} (${b.name})`, shortLabel: b.shortRef, pct: b.percent })),
+            { label: 'Total General OR', shortLabel: 'Total OR', pct: m.percent, isTotal: true }
+          ]
+        : [
+            { label: `${a.auditee || a.area}`, shortLabel: a.auditee || a.area, pct: m.percent, isTotal: true }
+          ];
+      const summaryBars = orBrMail.length
+        ? orBrMail.filter(b => b.percent !== null).map(b => ({ label: b.shortRef, shortLabel: b.shortRef, pct: b.percent }))
+        : [{ label: a.auditee || a.area, shortLabel: a.auditee || a.area, pct: m.percent }];
+
+      renderMailSummaryPreview({
+        bannerTitle: `Resumen Auditoría ${a.area} - Porcentaje de Cumplimiento`,
+        branchCity: getMailBranchCity(a.branch),
+        monthUpper,
+        monthTitle,
+        colHeader: orBrMail.length ? 'Responsable OR' : a.area,
+        rows: summaryRows,
+        bars: summaryBars,
+        chartTitle: 'Resultado general',
+        chartFooter: `Total General (${formatPctComma(m.percent)})`,
+        accentBg: '#C00000'
+      });
 
       const hasScript = !!state.sheetsCfg.scriptUrl;
       document.getElementById('btn-send-auto-mail').classList.toggle('hidden', !hasScript);
@@ -8175,80 +8635,84 @@ function doPost(e) {
         incPhotos: !!document.getElementById('ar-inc-photos')?.checked
       };
 
-      state.mailContext = { type: 'areaPeriod', period, branch, areaSel, opts };
-      state.mailAuditId = null;
-
       const agg = computeGroupAggregate(audits);
-      const periodLabel = period ? `${formatMonthPeriod(period)} (${period})` : 'Histórico completo';
       const periodShort = period ? formatMonthPeriod(period) : 'Histórico';
+      const monthUpper = period ? getFullMonthNameUpper(period) : getFullMonthNameUpper(audits[0]?.date || '');
+      const monthTitle = monthUpper.charAt(0) + monthUpper.slice(1).toLowerCase();
       const branchLabel = branch || 'Todas las sucursales';
-      const areaLabel = areaSel === '__ALL__' ? 'Todas las áreas' : areaSel;
+      const areaLabel = areaSel === '__ALL__' ? 'Procesos Internos' : areaSel;
       const recipients = getAreaPeriodRecipients(audits, branch, areaSel);
       const recurring = buildRecurringDeviations(audits);
+      const auditLabel = `Auditoría de ${areaLabel}`;
+      const baseIntroPrefix = `Les comparto los resultados de la ${auditLabel} correspondiente al mes de ${monthUpper}. Recuerden que el objetivo establecido es alcanzar un cumplimiento del 90%.`;
+
+      state.mailContext = { type: 'areaPeriod', period, branch, areaSel, opts, baseIntroPrefix };
+      state.mailAuditId = null;
 
       document.getElementById('mail-modal-title').innerHTML = `<i class="fa-solid fa-paper-plane text-[#EB0A1E]"></i> Enviar Reporte por Área y Período`;
       document.getElementById('mail-modal-subtitle').textContent = `${areaLabel} · ${branchLabel} · ${periodShort} · ${agg.count} auditoría(s) (PDF adjunto)`;
 
       document.getElementById('mail-to').value = recipients.to;
       document.getElementById('mail-cc').value = recipients.cc;
-      document.getElementById('mail-subject').value = `Reporte de Auditorías - ${areaLabel} - ${branchLabel} - ${periodShort} (${agg.avgPct.toFixed(1)}%)`;
-
-      const audListLines = audits.map(a => {
-        const m = a.metrics || calculateAuditMetrics(a);
-        const areaPrefix = areaSel === '__ALL__' ? `[${a.area}] ` : '';
-        const brSuffix = !branch ? ` (${a.branch})` : '';
-        return `• ${formatDateDDMMYYYY(a.date)} — ${areaPrefix}${a.auditee}${brSuffix}: ${m.percent.toFixed(1)}% (1 pt: ${m.pass} | Desvíos: ${m.fail} | N/A: ${m.na})`;
-      });
-
-      const recLines = recurring.map(r => {
-        const areaPrefix = areaSel === '__ALL__' ? `[${r.area}] ` : '';
-        return `- ${areaPrefix}Ítem ${r.itemId} (${r.count} ${r.count === 1 ? 'caso' : 'casos'}): ${r.criterio} — Auditado(s): ${r.auditees}`;
-      });
-
-      const orAudsInMail = audits.filter(isControlDocOr);
-      let orPersonSummaryLines = [];
-      if (orAudsInMail.length > 0) {
-        const pMap = {};
-        orAudsInMail.forEach(a => {
-          calculateOrRoleBreakdown(a).forEach(b => {
-            if (b.evaluated === 0) return;
-            const k = `${b.roleKey}|${b.name}`;
-            if (!pMap[k]) pMap[k] = { name: b.name, roleLabel: b.roleLabel, chiefRole: b.chiefRole, count: 0, pass: 0, fail: 0, evaluated: 0 };
-            pMap[k].count++;
-            pMap[k].pass += b.pass;
-            pMap[k].fail += b.fail;
-            pMap[k].evaluated += b.evaluated;
-          });
-        });
-        orPersonSummaryLines = Object.values(pMap)
-          .sort((a, b) => (b.pass / Math.max(1, b.evaluated)) - (a.pass / Math.max(1, a.evaluated)))
-          .map(st => {
-            const pct = st.evaluated > 0 ? ((st.pass / st.evaluated) * 100).toFixed(1) : '0.0';
-            return `• ${st.name} (${st.roleLabel} · ${st.chiefRole}): ${pct}% en ${st.count} OR (Cumple: ${st.pass} | Desvíos: ${st.fail})`;
-          });
-      }
+      document.getElementById('mail-subject').value = `CALIDAD | ${getMailBranchCode(branch)} | Resultados ${areaLabel} | ${monthUpper}`;
 
       const dlEl = document.getElementById('mail-plan-deadline');
       if (dlEl) dlEl.value = '';
-      document.getElementById('mail-body').value = [
-        `Estimado/a,`, ``,
-        `Se adjunta el reporte consolidado de auditorías internas correspondiente al siguiente período:`,
-        `• Sucursal: ${branchLabel} | Área: ${areaLabel}`,
-        `• Período: ${periodLabel}`,
-        `• Total auditorías: ${agg.count} (${agg.uniqueAuditees} auditado/s)`,
-        `• Promedio de cumplimiento: ${agg.avgPct.toFixed(1)}% (En meta 90% o más: ${agg.inMeta}/${agg.count} | Cumple: ${agg.pass} | Desvíos: ${agg.fail} | N/A: ${agg.na})`, ``,
-        ...(orPersonSummaryLines.length ? [`CUMPLIMIENTO POR RESPONSABLE (CONTROL DOCUMENTAL OR):`, ...orPersonSummaryLines, ``] : []),
-        `AUDITORÍAS REALIZADAS:`,
-        ...audListLines, ``,
-        recLines.length ? `DESVÍOS DETECTADOS (0 PTS):\n${recLines.join('\n')}` : `Sin desvíos detectados en el período.`, ``,
-        buildActionPlanRequestText(''), ``,
-        `Saludos,\nAutolux Calidad`
-      ].filter(line => line !== null && line !== undefined && line !== false).join('\n');
+      const focEl = document.getElementById('mail-focus-note');
+      if (focEl) focEl.value = '';
+
+      const recLines = recurring.slice(0, 10).map(r => {
+        const areaPrefix = areaSel === '__ALL__' ? `[${r.area}] ` : '';
+        return `- ${areaPrefix}Ítem ${r.itemId} (${r.count} ${r.count === 1 ? 'caso' : 'casos'}): ${r.criterio}`;
+      });
+      const extraLines = recLines.length ? [`Principales desvíos detectados:`, ...recLines] : [];
+
+      document.getElementById('mail-body').value = buildCorporateMailBody({
+        auditLabel,
+        monthUpper,
+        focusNote: '',
+        deadlineIso: '',
+        extraLines
+      });
+
+      // Agrupar filas para tabla + gráfico: por Área si es '__ALL__', o por Auditado si es un área puntual
+      const groupMap = new Map();
+      audits.forEach(a => {
+        const m = a.metrics || calculateAuditMetrics(a);
+        const key = areaSel === '__ALL__' ? a.area : (a.auditee || a.area);
+        if (!groupMap.has(key)) groupMap.set(key, { sum: 0, count: 0 });
+        const entry = groupMap.get(key);
+        entry.sum += Number(m.percent || 0);
+        entry.count += 1;
+      });
+      const summaryRows = Array.from(groupMap.entries()).map(([k, v]) => ({
+        label: k,
+        shortLabel: k,
+        pct: Number((v.sum / v.count).toFixed(2))
+      }));
+      summaryRows.push({ label: 'Total General', shortLabel: 'Total', pct: agg.avgPct, isTotal: true });
+
+      const barsList = summaryRows.slice(0, -1).slice(0, 8);
+      if (summaryRows.length - 1 > 8) {
+        barsList.push({ label: 'Total General', shortLabel: 'Total', pct: agg.avgPct });
+      }
+
+      renderMailSummaryPreview({
+        bannerTitle: `Resumen Auditoría ${areaLabel} - Porcentaje de Cumplimiento`,
+        branchCity: getMailBranchCity(branch),
+        monthUpper,
+        monthTitle,
+        colHeader: areaSel === '__ALL__' ? 'Área' : 'Auditado',
+        rows: summaryRows,
+        bars: barsList.length ? barsList : [{ label: areaLabel, shortLabel: areaLabel, pct: agg.avgPct }],
+        chartTitle: 'Resultado general',
+        chartFooter: `Promedio General (${formatPctComma(agg.avgPct)})`,
+        accentBg: '#C00000'
+      });
 
       const hasScript = !!state.sheetsCfg.scriptUrl;
       document.getElementById('btn-send-auto-mail').classList.toggle('hidden', !hasScript);
       document.getElementById('mail-no-script-hint').classList.toggle('hidden', hasScript);
-
       closeModal('modal-area-report');
       document.getElementById('modal-mail').classList.remove('hidden');
     };
@@ -8382,6 +8846,14 @@ function doPost(e) {
             pdfBase64: pureBase64,
             pdfFileName: getPdfFileName(a)
           };
+        }
+
+        const focusNote = (document.getElementById('mail-focus-note')?.value || '').trim();
+        const chartDataUrl = ctx?.summaryChartDataUrl || '';
+        const hasChart = !!chartDataUrl;
+        payload.htmlBodyCustom = buildFinalCorporateEmailHtml(body, focusNote, ctx?.summary || null, hasChart);
+        if (hasChart) {
+          payload.summaryChartBase64 = chartDataUrl;
         }
 
         const res = await postToAppsScript(payload);
@@ -10964,16 +11436,21 @@ function doPost(e) {
       pdf.setFillColor(235, 10, 30);
       pdf.rect(0, 27, 210, 2.5, 'F');
 
+      const hasTwsoProgLogo = drawPdfProgramLogo(pdf, EMBEDDED_TWSO_LOGO_URL, 380, 121, {
+        x: 12, w: 42, h: 13.5, bannerH: 27, bgRgb: [238, 46, 44], borderRgb: [255, 255, 255], padX: 0.8, padY: 0.6
+      });
       const hasTwsoLogo = drawPdfBrandLogo(pdf, 210, 27);
-      const twsoHdrMaxW = hasTwsoLogo ? 132 : 182;
+      const twsoTextX = hasTwsoProgLogo ? 58 : 14;
+      const twsoRightLimit = hasTwsoLogo ? 148 : 196;
+      const twsoHdrMaxW = Math.max(60, twsoRightLimit - twsoTextX);
       pdf.setTextColor(255, 255, 255);
       pdf.setFont('helvetica', 'bold');
-      pdf.setFontSize(hasTwsoLogo ? 13 : 15.5);
-      pdf.text(pdf.splitTextToSize('Autolux - Reporte de Auditoría TWSO (Lavadero)', twsoHdrMaxW)[0], 14, 12.5);
+      pdf.setFontSize(12.2);
+      pdf.text(pdf.splitTextToSize('Reporte de Auditoría TWSO', twsoHdrMaxW)[0], twsoTextX, 12.5);
       pdf.setTextColor(217, 218, 219);
       pdf.setFont('helvetica', 'normal');
-      pdf.setFontSize(9);
-      pdf.text(pdf.splitTextToSize(`${t.branch || 'Autolux'}${t.dealerCode ? ' (' + t.dealerCode + ')' : ''}  |  Evaluación TWSO 2026`, twsoHdrMaxW)[0], 14, 20.5);
+      pdf.setFontSize(8.4);
+      pdf.text(pdf.splitTextToSize(`${t.branch || 'Autolux'}${t.dealerCode ? ' (' + t.dealerCode + ')' : ''}  |  Evaluación TWSO 2026`, twsoHdrMaxW)[0], twsoTextX, 20.2);
 
       pdf.setFontSize(9.2);
       pdf.setTextColor(0, 0, 0);
@@ -11258,8 +11735,12 @@ function doPost(e) {
       if (!t) return;
       const m = calculateTwsoMetrics(t);
       const resp = getRespFor(t.branch, 'Lavadero');
+      const monthUpper = getFullMonthNameUpper(t.date);
+      const monthTitle = monthUpper.charAt(0) + monthUpper.slice(1).toLowerCase();
+      const auditLabel = `Auditoría TWSO (Programa de Lavado)`;
+      const baseIntroPrefix = `Les comparto los resultados de la ${auditLabel} correspondiente al mes de ${monthUpper}. Recuerden que el objetivo establecido es alcanzar un cumplimiento del 90%.`;
 
-      state.mailContext = { type: 'twso', twsoId };
+      state.mailContext = { type: 'twso', twsoId, baseIntroPrefix };
       state.mailAuditId = null;
 
       document.getElementById('mail-modal-title').innerHTML = `<i class="fa-solid fa-paper-plane text-[#EB0A1E]"></i> Enviar Reporte TWSO por Mail`;
@@ -11267,34 +11748,54 @@ function doPost(e) {
 
       document.getElementById('mail-to').value = resp.email || '';
       document.getElementById('mail-cc').value = resp.cc || '';
-      document.getElementById('mail-subject').value = `Auditoría TWSO Lavadero - ${t.branch}${t.dealerCode ? ' (' + t.dealerCode + ')' : ''} - ${formatDateDDMMYYYY(t.date)} (${m.totalPct.toFixed(1)}%)`;
+      document.getElementById('mail-subject').value = `CALIDAD | ${getMailBranchCode(t.branch)} | Resultados Auditoría TWSO | ${monthUpper}`;
+
+      const dlEl = document.getElementById('mail-plan-deadline');
+      if (dlEl) dlEl.value = '';
+      const focEl = document.getElementById('mail-focus-note');
+      if (focEl) focEl.value = '';
 
       const ngItems = normalizeTwsoQualityChecks(t.qualityChecks).filter(q => q.result === 'NG').map(q => `- ${q.label}${q.obs ? ': ' + q.obs : ''}`);
       const desvItems = normalizeTwsoItems(t.items).filter(i => !i.isQualityGroup && (i.eval === 'X' || i.eval === 'Δ'))
         .map(i => `- No. ${i.no} [${i.eval === 'X' ? 'No Cumple' : 'Parcial'}]: ${i.item}${i.obs ? ' — ' + i.obs : ''}`);
 
-      const dlEl = document.getElementById('mail-plan-deadline');
-      if (dlEl) dlEl.value = '';
-      document.getElementById('mail-body').value = [
-        `Estimado/a,`, ``,
-        `Se adjunta el informe de Auditoría TWSO (Programa de Lavado):`,
-        `• Sucursal: ${t.branch}${t.dealerCode ? ' (' + t.dealerCode + ')' : ''} | Fecha: ${formatDateDDMMYYYY(t.date)} | Auditor: ${t.auditor}`,
-        `• Resultado Final TWSO: ${m.totalPct.toFixed(1)}% (${getScoreInfo(m.totalPct).label})`,
-        `  - Puesto de Lavado (15%): ${m.puestoPct.toFixed(1)}%`,
-        `  - Equipamiento / Indumentaria (35%): ${m.equipPct.toFixed(1)}%`,
-        `  - Operación de Lavado (50%): ${m.operTotalPct.toFixed(1)}% (incluye Calidad de Lavado: ${m.okCount}/13 OK · ${m.qualityRatioPct.toFixed(1)}% · Eval: ${m.item39Eval || '—'})`, ``,
-        desvItems.length ? `PUNTOS CON DESVÍO O CUMPLIMIENTO PARCIAL:\n${desvItems.join('\n')}` : `Sin desvíos en ítems 1 al 38.`, ``,
-        ngItems.length ? `CALIDAD DE LAVADO — PUNTOS NG (NOT GOOD):\n${ngItems.join('\n')}` : `Calidad de Lavado: 13/13 puntos OK.`, ``,
-        buildActionPlanRequestText(''), ``,
-        `Saludos,\nAutolux Calidad`
-      ].join('\n');
+      const extraLines = [];
+      if (desvItems.length) extraLines.push(`Puntos con desvío o cumplimiento parcial:`, ...desvItems);
+      if (ngItems.length) extraLines.push(``, `Calidad de Lavado — Puntos NG:`, ...ngItems);
+
+      document.getElementById('mail-body').value = buildCorporateMailBody({
+        auditLabel,
+        monthUpper,
+        focusNote: '',
+        deadlineIso: '',
+        extraLines
+      });
+
+      const twsoRows = [
+        { label: 'Puesto de Lavado (15%)', shortLabel: 'Puesto (15%)', pct: m.puestoPct },
+        { label: 'Equipamiento / Indum. (35%)', shortLabel: 'Equip. (35%)', pct: m.equipPct },
+        { label: 'Operación de Lavado (50%)', shortLabel: 'Operación (50%)', pct: m.operTotalPct },
+        { label: 'Total General TWSO', shortLabel: 'Total TWSO', pct: m.totalPct, isTotal: true }
+      ];
+
+      renderMailSummaryPreview({
+        bannerTitle: `Resumen Auditoría TWSO | Lavadero - Porcentaje de Cumplimiento`,
+        branchCity: getMailBranchCity(t.branch),
+        monthUpper,
+        monthTitle,
+        colHeader: 'Sección TWSO',
+        rows: twsoRows,
+        bars: twsoRows.map(r => ({ label: r.label, shortLabel: r.shortLabel, pct: r.pct })),
+        chartTitle: 'Resultado general TWSO',
+        chartFooter: `Total General (${formatPctComma(m.totalPct)})`,
+        accentBg: '#C00000'
+      });
 
       const hasScript = !!state.sheetsCfg.scriptUrl;
       document.getElementById('btn-send-auto-mail').classList.toggle('hidden', !hasScript);
       document.getElementById('mail-no-script-hint').classList.toggle('hidden', hasScript);
       document.getElementById('modal-mail').classList.remove('hidden');
     };
-
 
     // ==================== MÓDULO COMPLETO DE AUDITORÍA EM (EXPRESS MAINTENANCE) ====================
     function normalizeEmItems(rawItems) {
@@ -12412,19 +12913,24 @@ function doPost(e) {
 
       pdf.setFillColor(0, 0, 0);
       pdf.rect(0, 0, 210, 27, 'F');
-      pdf.setFillColor(235, 10, 30);
+      pdf.setFillColor(2, 132, 199);
       pdf.rect(0, 27, 210, 2.5, 'F');
 
+      const hasEmProgLogo = drawPdfProgramLogo(pdf, EMBEDDED_EM_LOGO_URL, 380, 117, {
+        x: 12, w: 43, h: 13.5, bannerH: 27, bgRgb: [255, 255, 255], padX: 1.5, padY: 1.0
+      });
       const hasEmLogo = drawPdfBrandLogo(pdf, 210, 27);
-      const emHdrMaxW = hasEmLogo ? 132 : 182;
+      const emTextX = hasEmProgLogo ? 59 : 14;
+      const emRightLimit = hasEmLogo ? 148 : 196;
+      const emHdrMaxW = Math.max(60, emRightLimit - emTextX);
       pdf.setTextColor(255, 255, 255);
       pdf.setFont('helvetica', 'bold');
-      pdf.setFontSize(hasEmLogo ? 12.2 : 15);
-      pdf.text(pdf.splitTextToSize('Autolux - Reporte de Auditoría Express Maintenance (EM)', emHdrMaxW)[0], 14, 12.5);
+      pdf.setFontSize(12.2);
+      pdf.text(pdf.splitTextToSize('Reporte de Auditoría EM', emHdrMaxW)[0], emTextX, 12.5);
       pdf.setTextColor(217, 218, 219);
       pdf.setFont('helvetica', 'normal');
-      pdf.setFontSize(9);
-      pdf.text(pdf.splitTextToSize(`${em.branch || 'Autolux'}${em.dealerCode ? ' (' + em.dealerCode + ')' : ''}  |  Evaluación EM 2026 (50 ítems)`, emHdrMaxW)[0], 14, 20.5);
+      pdf.setFontSize(8.2);
+      pdf.text(pdf.splitTextToSize(`${em.branch || 'Autolux'}${em.dealerCode ? ' (' + em.dealerCode + ')' : ''}  |  Express Maintenance 2026`, emHdrMaxW)[0], emTextX, 20.2);
 
       pdf.setFontSize(9.2);
       pdf.setTextColor(0, 0, 0);
@@ -12715,16 +13221,25 @@ function doPost(e) {
       const rServ = getRespFor(em.branch, 'Servicio');
       const toEmails = splitUniqueCsv([rTaller.email, rServ.email].filter(Boolean).join(',')).join(', ');
       const ccEmails = splitUniqueCsv([rTaller.cc, rServ.cc].filter(Boolean).join(',')).join(', ');
+      const monthUpper = getFullMonthNameUpper(em.date);
+      const monthTitle = monthUpper.charAt(0) + monthUpper.slice(1).toLowerCase();
+      const auditLabel = `Auditoría Express Maintenance (EM)`;
+      const baseIntroPrefix = `Les comparto los resultados de la ${auditLabel} correspondiente al mes de ${monthUpper}. Recuerden que el objetivo establecido es alcanzar un cumplimiento del 90%.`;
 
-      state.mailContext = { type: 'em', emId };
+      state.mailContext = { type: 'em', emId, baseIntroPrefix };
       state.mailAuditId = null;
 
-      document.getElementById('mail-modal-title').innerHTML = `<i class="fa-solid fa-paper-plane text-[#EB0A1E]"></i> Enviar Reporte EM por Mail`;
+      document.getElementById('mail-modal-title').innerHTML = `<i class="fa-solid fa-paper-plane text-[#0284C7]"></i> Enviar Reporte EM por Mail`;
       document.getElementById('mail-modal-subtitle').textContent = `EM · ${em.branch}${em.dealerCode ? ' (' + em.dealerCode + ')' : ''} · ${formatDateDDMMYYYY(em.date)} (PDF adjunto)`;
 
       document.getElementById('mail-to').value = toEmails;
       document.getElementById('mail-cc').value = ccEmails;
-      document.getElementById('mail-subject').value = `Auditoría Express Maintenance (EM) - ${em.branch}${em.dealerCode ? ' (' + em.dealerCode + ')' : ''} - ${formatDateDDMMYYYY(em.date)} (${m.totalPct.toFixed(1)}%)`;
+      document.getElementById('mail-subject').value = `CALIDAD | ${getMailBranchCode(em.branch)} | Resultados Auditoría EM | ${monthUpper}`;
+
+      const dlEl = document.getElementById('mail-plan-deadline');
+      if (dlEl) dlEl.value = '';
+      const focEl = document.getElementById('mail-focus-note');
+      if (focEl) focEl.value = '';
 
       const normItems = normalizeEmItems(em.items);
       const desvItems = normItems.filter(i => i.eval === 'X' || i.eval === 'Δ').map(i => {
@@ -12739,24 +13254,36 @@ function doPost(e) {
         });
       });
 
-      const sectorLines = EM_SECTORS.map(s => {
-        const st = m.sectors[s.name];
-        return `  - ${s.name} (${st.maxPts} pts): ${st.pct.toFixed(1)}% (${st.pts}/${st.maxPts} pts)`;
+      const extraLines = [];
+      if (desvItems.length) extraLines.push(`Puntos con desvío o cumplimiento parcial:`, ...desvItems);
+      if (ngSubLines.length) extraLines.push(``, `Sub-controles marcados como NG:`, ...ngSubLines);
+
+      document.getElementById('mail-body').value = buildCorporateMailBody({
+        auditLabel,
+        monthUpper,
+        focusNote: '',
+        deadlineIso: '',
+        extraLines
       });
 
-      const dlEl = document.getElementById('mail-plan-deadline');
-      if (dlEl) dlEl.value = '';
-      document.getElementById('mail-body').value = [
-        `Estimado/a,`, ``,
-        `Se adjunta el informe de Auditoría Express Maintenance (EM):`,
-        `• Sucursal: ${em.branch}${em.dealerCode ? ' (' + em.dealerCode + ')' : ''} | Fecha: ${formatDateDDMMYYYY(em.date)} | Auditor: ${em.auditor}`,
-        `• Resultado Final EM: ${m.totalPct.toFixed(1)}% (${m.totalPts}/100 pts · ${getScoreInfo(m.totalPct).label})`,
-        ...sectorLines, ``,
-        desvItems.length ? `PUNTOS CON DESVÍO O CUMPLIMIENTO PARCIAL:\n${desvItems.join('\n')}` : `Sin desvíos ni cumplimientos parciales en los 50 ítems.`, ``,
-        ...(ngSubLines.length ? [`SUB-CONTROLES MARCADOS COMO NG:\n${ngSubLines.join('\n')}`, ``] : []),
-        buildActionPlanRequestText(''), ``,
-        `Saludos,\nAutolux Calidad`
-      ].join('\n');
+      const emRows = EM_SECTORS.map(s => {
+        const st = m.sectors[s.name];
+        return { label: `${s.name} (${st.pts}/${st.maxPts} pts)`, shortLabel: s.name, pct: st.pct };
+      });
+      emRows.push({ label: `Total General EM (${m.totalPts}/100)`, shortLabel: 'Total EM', pct: m.totalPct, isTotal: true });
+
+      renderMailSummaryPreview({
+        bannerTitle: `Resumen Auditoría Express Maintenance (EM) - Porcentaje de Cumplimiento`,
+        branchCity: getMailBranchCity(em.branch),
+        monthUpper,
+        monthTitle,
+        colHeader: 'Sector EM',
+        rows: emRows,
+        bars: emRows.map(r => ({ label: r.shortLabel, shortLabel: r.shortLabel, pct: r.pct })),
+        chartTitle: 'Resultado general EM',
+        chartFooter: `Total General (${formatPctComma(m.totalPct)})`,
+        accentBg: '#0284C7'
+      });
 
       const hasScript = !!state.sheetsCfg.scriptUrl;
       document.getElementById('btn-send-auto-mail').classList.toggle('hidden', !hasScript);
