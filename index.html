@@ -302,9 +302,11 @@
             </button>
             <button onclick="switchMainTab('twso')" id="nav-btn-twso" class="nav-tab-btn px-2.5 py-2 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 whitespace-nowrap">
               <i class="fa-solid fa-droplet"></i> TWSO
+              <span id="nav-twso-drafts-badge" title="Auditorías TWSO pausadas" class="ml-0.5 px-1.5 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-400 text-[#000000] hidden">0</span>
             </button>
             <button onclick="switchMainTab('em')" id="nav-btn-em" class="nav-tab-btn px-2.5 py-2 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 whitespace-nowrap">
               <i class="fa-solid fa-gauge-high"></i> EM
+              <span id="nav-em-drafts-badge" title="Auditorías EM pausadas" class="ml-0.5 px-1.5 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-400 text-[#000000] hidden">0</span>
             </button>
             <button onclick="switchMainTab('responsables')" id="nav-btn-responsables" class="nav-tab-btn px-2.5 py-2 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 whitespace-nowrap">
               <i class="fa-solid fa-envelope-open-text"></i> Responsables y Mails
@@ -344,10 +346,10 @@
             <i class="fa-solid fa-list-check mr-1"></i>Planes <span id="mob-plans-badge" class="ml-1 px-1.5 py-0.2 rounded-full text-[10px] bg-amber-500 text-white hidden">0</span>
           </button>
           <button onclick="switchMainTab('twso')" id="mob-nav-twso" class="mob-tab-btn px-3 py-2 rounded-lg text-xs font-semibold whitespace-nowrap">
-            <i class="fa-solid fa-droplet mr-1"></i>TWSO
+            <i class="fa-solid fa-droplet mr-1"></i>TWSO <span id="mob-twso-drafts-badge" class="ml-1 px-1.5 py-0.2 rounded-full text-[10px] bg-amber-400 text-[#000000] font-extrabold hidden">0</span>
           </button>
           <button onclick="switchMainTab('em')" id="mob-nav-em" class="mob-tab-btn px-3 py-2 rounded-lg text-xs font-semibold whitespace-nowrap">
-            <i class="fa-solid fa-gauge-high mr-1"></i>EM
+            <i class="fa-solid fa-gauge-high mr-1"></i>EM <span id="mob-em-drafts-badge" class="ml-1 px-1.5 py-0.2 rounded-full text-[10px] bg-amber-400 text-[#000000] font-extrabold hidden">0</span>
           </button>
           <button onclick="switchMainTab('responsables')" id="mob-nav-responsables" class="mob-tab-btn px-3 py-2 rounded-lg text-xs font-semibold whitespace-nowrap">
             <i class="fa-solid fa-envelope mr-1"></i>Mails
@@ -803,7 +805,7 @@
           <!-- Observación General y Guardado -->
           <div class="bg-white rounded-2xl border border-[#D9DADB] p-5 shadow-sm space-y-4">
             <label class="block text-sm font-bold text-[#000000]">Observación General</label>
-            <textarea id="audit-general-obs" rows="3" placeholder="Escribí conclusiones generales, hallazgos destacados o comentarios de cierre..."
+            <textarea id="audit-general-obs" rows="3" oninput="scheduleActiveWorkAutosave(false)" placeholder="Escribí conclusiones generales, hallazgos destacados o comentarios de cierre..."
               class="w-full px-3.5 py-2.5 text-sm border border-[#D9DADB] rounded-xl focus:border-[#EB0A1E] focus:outline-none"></textarea>
 
             <div class="flex flex-col sm:flex-row items-center justify-between gap-3 pt-2">
@@ -1164,6 +1166,21 @@
 
         <!-- Vista Listado / Resumen TWSO (Todos los usuarios pueden ver y descargar informes) -->
         <div id="twso-list-view" class="space-y-5">
+          <!-- Auditorías TWSO Pausadas (Solo del usuario logueado, sincronizadas entre dispositivos) -->
+          <div id="twso-paused-card" class="hidden bg-amber-50/90 rounded-2xl border-2 border-amber-300 shadow-sm overflow-hidden">
+            <div class="bg-amber-500 px-5 py-3 flex items-center justify-between text-white gap-2">
+              <div class="flex items-center gap-2.5">
+                <i class="fa-solid fa-pause-circle text-lg"></i>
+                <div>
+                  <h3 class="text-sm font-bold leading-tight">Mis Auditorías TWSO Pausadas (Pendientes de finalizar)</h3>
+                  <p class="text-[11px] text-amber-50">Solo vos podés ver y continuar tus auditorías pausadas, desde este dispositivo o desde otro con tu cuenta.</p>
+                </div>
+              </div>
+              <span id="twso-paused-count" class="px-2.5 py-0.5 rounded-full bg-white/25 text-xs font-extrabold">0</span>
+            </div>
+            <div id="twso-paused-list" class="p-4 grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+          </div>
+
           <!-- Filtros TWSO -->
           <div class="bg-white rounded-2xl border border-[#D9DADB] p-4 shadow-sm grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
             <div>
@@ -1285,17 +1302,17 @@
               </div>
               <div>
                 <label class="block text-xs font-semibold text-slate-600 mb-1">Código Concesionario</label>
-                <input id="twso-dealer-code" type="text" placeholder="Ej: LUX (J) / LUX (S)"
+                <input id="twso-dealer-code" type="text" oninput="scheduleActiveWorkAutosave(true)" placeholder="Ej: LUX (J) / LUX (S)"
                   class="w-full px-3 py-2 text-xs border border-[#D9DADB] rounded-xl focus:border-[#EB0A1E] focus:outline-none" />
               </div>
               <div>
                 <label class="block text-xs font-semibold text-slate-600 mb-1">Fecha *</label>
-                <input id="twso-date" type="date"
+                <input id="twso-date" type="date" onchange="scheduleActiveWorkAutosave(true)"
                   class="w-full px-3 py-2 text-xs border border-[#D9DADB] rounded-xl focus:border-[#EB0A1E] focus:outline-none" />
               </div>
               <div>
                 <label class="block text-xs font-semibold text-slate-600 mb-1">Auditor (Calidad) *</label>
-                <input id="twso-auditor" type="text" placeholder="Nombre del auditor"
+                <input id="twso-auditor" type="text" oninput="scheduleActiveWorkAutosave(true)" placeholder="Nombre del auditor"
                   class="w-full px-3 py-2 text-xs border border-[#D9DADB] rounded-xl focus:border-[#EB0A1E] focus:outline-none" />
               </div>
             </div>
@@ -1327,10 +1344,34 @@
                 <div id="twso-live-total-box" class="px-3.5 py-1.5 rounded-xl bg-slate-100 text-slate-700 font-extrabold text-base min-w-[84px] text-center border border-slate-200 tabular-nums">
                   0.0%
                 </div>
+                <button type="button" id="btn-pause-twso-top" onclick="pauseCurrentTwsoAudit()" class="px-3.5 py-2 bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold rounded-xl shadow transition flex items-center gap-1.5">
+                  <i class="fa-solid fa-pause"></i> Pausar
+                </button>
               </div>
             </div>
-            <!-- Accesos rápidos a las secciones -->
-            <div class="pt-2.5 border-t border-slate-100 flex flex-wrap items-center gap-2">
+            <!-- Orden inteligente (Completados arriba / Faltantes abajo) + Autoguardado -->
+            <div class="pt-2.5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="text-[10px] font-bold uppercase text-slate-400 mr-0.5">Vista:</span>
+                <button type="button" id="twso-mode-completed_top" onclick="setTwsoViewMode('completed_top')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold border transition bg-[#000000] text-white border-[#000000]">
+                  <i class="fa-solid fa-arrow-up-short-wide mr-1"></i>Completados arriba
+                </button>
+                <button type="button" id="twso-mode-pending_only" onclick="setTwsoViewMode('pending_only')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold border transition bg-white text-slate-700 border-[#D9DADB] hover:bg-slate-50">
+                  <i class="fa-solid fa-hourglass-half mr-1 text-amber-600"></i>Solo faltantes (<span id="twso-pending-count-pill">39</span>)
+                </button>
+                <button type="button" id="twso-mode-sections" onclick="setTwsoViewMode('sections')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold border transition bg-white text-slate-700 border-[#D9DADB] hover:bg-slate-50">
+                  <i class="fa-solid fa-layer-group mr-1"></i>Por secciones
+                </button>
+                <button type="button" onclick="jumpToTwsoPending()" class="px-2.5 py-1 rounded-lg bg-red-50 hover:bg-red-100 text-[#EB0A1E] border border-red-200 text-[11px] font-bold transition">
+                  <i class="fa-solid fa-arrow-down mr-1"></i>Ir a faltantes
+                </button>
+              </div>
+              <span id="twso-autosave-status" class="text-[11px] font-semibold text-emerald-700 flex items-center gap-1">
+                <i class="fa-solid fa-cloud-arrow-up"></i> Autoguardado activo
+              </span>
+            </div>
+            <!-- Accesos rápidos a las secciones (cuando está en vista Por secciones) -->
+            <div id="twso-section-jumps" class="hidden pt-2 border-t border-slate-100 flex flex-wrap items-center gap-2">
               <button type="button" onclick="jumpToTwsoSection('twso-sec-puesto')" class="px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-800 border border-blue-200 text-[11px] font-bold transition">1. Puesto de Lavado (1–11)</button>
               <button type="button" onclick="jumpToTwsoSection('twso-sec-equip')" class="px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-[11px] font-bold transition">2. Equipamiento / Indum. (12–34)</button>
               <button type="button" onclick="jumpToTwsoSection('twso-sec-oper')" class="px-2.5 py-1 rounded-lg bg-purple-50 hover:bg-purple-100 text-purple-800 border border-purple-200 text-[11px] font-bold transition">3. Operación de Lavado (35–39)</button>
@@ -1371,15 +1412,20 @@
           <!-- Observación General y Guardado TWSO -->
           <div class="bg-white rounded-2xl border border-[#D9DADB] p-5 shadow-sm space-y-4">
             <label class="block text-sm font-bold text-[#000000]">Observación General / Conclusiones TWSO</label>
-            <textarea id="twso-general-obs" rows="3" placeholder="Escribí observaciones generales, oportunidades de mejora o acuerdos con el equipo de lavadero..."
+            <textarea id="twso-general-obs" rows="3" oninput="scheduleActiveWorkAutosave(true)" placeholder="Escribí observaciones generales, oportunidades de mejora o acuerdos con el equipo de lavadero..."
               class="w-full px-3.5 py-2.5 text-sm border border-[#D9DADB] rounded-xl focus:border-[#EB0A1E] focus:outline-none"></textarea>
             <div class="flex flex-col sm:flex-row items-center justify-between gap-3 pt-2">
               <button type="button" onclick="cancelTwsoEditor()" class="w-full sm:w-auto px-5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm rounded-xl transition">
                 <i class="fa-solid fa-arrow-left mr-1.5"></i> Cancelar
               </button>
-              <button type="button" id="btn-save-twso" onclick="saveCurrentTwsoAudit()" class="w-full sm:w-auto px-7 py-3 bg-[#EB0A1E] hover:bg-[#C20818] text-white font-bold text-sm rounded-xl shadow-lg transition flex items-center justify-center gap-2">
-                <i class="fa-solid fa-floppy-disk"></i> Guardar Auditoría TWSO
-              </button>
+              <div class="flex flex-col sm:flex-row items-center gap-2.5 w-full sm:w-auto">
+                <button type="button" id="btn-pause-twso" onclick="pauseCurrentTwsoAudit()" class="w-full sm:w-auto px-5 py-3 bg-amber-500 hover:bg-amber-600 text-white font-bold text-sm rounded-xl shadow transition flex items-center justify-center gap-2">
+                  <i class="fa-solid fa-pause"></i> Pausar y continuar otro día
+                </button>
+                <button type="button" id="btn-save-twso" onclick="saveCurrentTwsoAudit()" class="w-full sm:w-auto px-7 py-3 bg-[#EB0A1E] hover:bg-[#C20818] text-white font-bold text-sm rounded-xl shadow-lg transition flex items-center justify-center gap-2">
+                  <i class="fa-solid fa-floppy-disk"></i> Guardar Auditoría TWSO
+                </button>
+              </div>
             </div>
           </div>
         </div>
@@ -1415,6 +1461,21 @@
 
         <!-- Vista Listado / Resumen EM (Todos los usuarios pueden ver y descargar informes) -->
         <div id="em-list-view" class="space-y-5">
+          <!-- Auditorías EM Pausadas (Solo del usuario logueado, sincronizadas entre dispositivos) -->
+          <div id="em-paused-card" class="hidden bg-amber-50/90 rounded-2xl border-2 border-amber-300 shadow-sm overflow-hidden">
+            <div class="bg-amber-500 px-5 py-3 flex items-center justify-between text-white gap-2">
+              <div class="flex items-center gap-2.5">
+                <i class="fa-solid fa-pause-circle text-lg"></i>
+                <div>
+                  <h3 class="text-sm font-bold leading-tight">Mis Auditorías EM Pausadas (Pendientes de finalizar)</h3>
+                  <p class="text-[11px] text-amber-50">Solo vos podés ver y continuar tus auditorías EM pausadas, desde este dispositivo o desde otro con tu cuenta.</p>
+                </div>
+              </div>
+              <span id="em-paused-count" class="px-2.5 py-0.5 rounded-full bg-white/25 text-xs font-extrabold">0</span>
+            </div>
+            <div id="em-paused-list" class="p-4 grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+          </div>
+
           <!-- Filtros EM -->
           <div class="bg-white rounded-2xl border border-[#D9DADB] p-4 shadow-sm grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
             <div>
@@ -1565,17 +1626,17 @@
               </div>
               <div>
                 <label class="block text-xs font-semibold text-slate-600 mb-1">Código Concesionario</label>
-                <input id="em-dealer-code" type="text" placeholder="Ej: LUX (J) / LUX (S)"
+                <input id="em-dealer-code" type="text" oninput="scheduleActiveWorkAutosave(true)" placeholder="Ej: LUX (J) / LUX (S)"
                   class="w-full px-3 py-2 text-xs border border-[#D9DADB] rounded-xl focus:border-[#EB0A1E] focus:outline-none" />
               </div>
               <div>
                 <label class="block text-xs font-semibold text-slate-600 mb-1">Fecha *</label>
-                <input id="em-date" type="date"
+                <input id="em-date" type="date" onchange="scheduleActiveWorkAutosave(true)"
                   class="w-full px-3 py-2 text-xs border border-[#D9DADB] rounded-xl focus:border-[#EB0A1E] focus:outline-none" />
               </div>
               <div>
                 <label class="block text-xs font-semibold text-slate-600 mb-1">Auditor (Calidad) *</label>
-                <input id="em-auditor" type="text" placeholder="Nombre del auditor"
+                <input id="em-auditor" type="text" oninput="scheduleActiveWorkAutosave(true)" placeholder="Nombre del auditor"
                   class="w-full px-3 py-2 text-xs border border-[#D9DADB] rounded-xl focus:border-[#EB0A1E] focus:outline-none" />
               </div>
             </div>
@@ -1619,10 +1680,34 @@
                 <div id="em-live-total-box" class="px-3.5 py-1.5 rounded-xl bg-slate-100 text-slate-700 font-extrabold text-base min-w-[92px] text-center border border-slate-200 tabular-nums">
                   0 pts
                 </div>
+                <button type="button" id="btn-pause-em-top" onclick="pauseCurrentEmAudit()" class="px-3.5 py-2 bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold rounded-xl shadow transition flex items-center gap-1.5">
+                  <i class="fa-solid fa-pause"></i> Pausar
+                </button>
               </div>
             </div>
-            <!-- Accesos rápidos a las 4 áreas EM -->
-            <div class="pt-2.5 border-t border-slate-100 flex flex-wrap items-center gap-2">
+            <!-- Orden inteligente (Completados arriba / Faltantes abajo) + Autoguardado -->
+            <div class="pt-2.5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="text-[10px] font-bold uppercase text-slate-400 mr-0.5">Vista:</span>
+                <button type="button" id="em-mode-completed_top" onclick="setEmViewMode('completed_top')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold border transition bg-[#000000] text-white border-[#000000]">
+                  <i class="fa-solid fa-arrow-up-short-wide mr-1"></i>Completados arriba
+                </button>
+                <button type="button" id="em-mode-pending_only" onclick="setEmViewMode('pending_only')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold border transition bg-white text-slate-700 border-[#D9DADB] hover:bg-slate-50">
+                  <i class="fa-solid fa-hourglass-half mr-1 text-amber-600"></i>Solo faltantes (<span id="em-pending-count-pill">50</span>)
+                </button>
+                <button type="button" id="em-mode-sections" onclick="setEmViewMode('sections')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold border transition bg-white text-slate-700 border-[#D9DADB] hover:bg-slate-50">
+                  <i class="fa-solid fa-layer-group mr-1"></i>Por secciones
+                </button>
+                <button type="button" onclick="jumpToEmPending()" class="px-2.5 py-1 rounded-lg bg-red-50 hover:bg-red-100 text-[#EB0A1E] border border-red-200 text-[11px] font-bold transition">
+                  <i class="fa-solid fa-arrow-down mr-1"></i>Ir a faltantes
+                </button>
+              </div>
+              <span id="em-autosave-status" class="text-[11px] font-semibold text-emerald-700 flex items-center gap-1">
+                <i class="fa-solid fa-cloud-arrow-up"></i> Autoguardado activo
+              </span>
+            </div>
+            <!-- Accesos rápidos a las 4 áreas EM (cuando está en vista Por secciones) -->
+            <div id="em-section-jumps" class="hidden pt-2 border-t border-slate-100 flex flex-wrap items-center gap-2">
               <button type="button" onclick="jumpToEmSection('em-sec-conceptos')" class="px-2.5 py-1 rounded-lg bg-red-50 hover:bg-red-100 text-[#EB0A1E] border border-red-200 text-[11px] font-bold transition">1. Conceptos EM (1–11)</button>
               <button type="button" onclick="jumpToEmSection('em-sec-gerencia')" class="px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-800 border border-blue-200 text-[11px] font-bold transition">2. Gerencia (12)</button>
               <button type="button" onclick="jumpToEmSection('em-sec-kaizen')" class="px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-[11px] font-bold transition">3. Kaizen y TPS (13–49)</button>
@@ -1664,15 +1749,20 @@
           <!-- Observación General y Guardado EM -->
           <div class="bg-white rounded-2xl border border-[#D9DADB] p-5 shadow-sm space-y-4">
             <label class="block text-sm font-bold text-[#000000]">Observación General / Conclusiones EM</label>
-            <textarea id="em-general-obs" rows="3" placeholder="Escribí observaciones generales, oportunidades de mejora o acuerdos del Programa Express Maintenance..."
+            <textarea id="em-general-obs" rows="3" oninput="scheduleActiveWorkAutosave(true)" placeholder="Escribí observaciones generales, oportunidades de mejora o acuerdos del Programa Express Maintenance..."
               class="w-full px-3.5 py-2.5 text-sm border border-[#D9DADB] rounded-xl focus:border-[#EB0A1E] focus:outline-none"></textarea>
             <div class="flex flex-col sm:flex-row items-center justify-between gap-3 pt-2">
               <button type="button" onclick="cancelEmEditor()" class="w-full sm:w-auto px-5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm rounded-xl transition">
                 <i class="fa-solid fa-arrow-left mr-1.5"></i> Cancelar
               </button>
-              <button type="button" id="btn-save-em" onclick="saveCurrentEmAudit()" class="w-full sm:w-auto px-7 py-3 bg-[#EB0A1E] hover:bg-[#C20818] text-white font-bold text-sm rounded-xl shadow-lg transition flex items-center justify-center gap-2">
-                <i class="fa-solid fa-floppy-disk"></i> Guardar Auditoría EM
-              </button>
+              <div class="flex flex-col sm:flex-row items-center gap-2.5 w-full sm:w-auto">
+                <button type="button" id="btn-pause-em" onclick="pauseCurrentEmAudit()" class="w-full sm:w-auto px-5 py-3 bg-amber-500 hover:bg-amber-600 text-white font-bold text-sm rounded-xl shadow transition flex items-center justify-center gap-2">
+                  <i class="fa-solid fa-pause"></i> Pausar y continuar otro día
+                </button>
+                <button type="button" id="btn-save-em" onclick="saveCurrentEmAudit()" class="w-full sm:w-auto px-7 py-3 bg-[#EB0A1E] hover:bg-[#C20818] text-white font-bold text-sm rounded-xl shadow-lg transition flex items-center justify-center gap-2">
+                  <i class="fa-solid fa-floppy-disk"></i> Guardar Auditoría EM
+                </button>
+              </div>
             </div>
           </div>
         </div>
@@ -2116,7 +2206,10 @@
       SESSION: 'autolux_audit_session_v2',
       DRAFTS: 'autolux_audit_drafts_v1',
       TWSO: 'autolux_twso_audits_v1',
+      TWSO_DRAFTS: 'autolux_twso_drafts_v1',
       EM: 'autolux_em_audits_v1',
+      EM_DRAFTS: 'autolux_em_drafts_v1',
+      ACTIVE_WORK: 'autolux_active_work_v1',
       RESP_LOG: 'autolux_audit_resp_log_v1'
     };
 
@@ -2260,6 +2353,12 @@
     }
     function saveDraftsToLS() {
       safeLSSet(LS_KEYS.DRAFTS, stripPhotosForLS(state.drafts));
+    }
+    function saveTwsoDraftsToLS() {
+      safeLSSet(LS_KEYS.TWSO_DRAFTS, stripPhotosForLS(state.twsoDrafts));
+    }
+    function saveEmDraftsToLS() {
+      safeLSSet(LS_KEYS.EM_DRAFTS, stripPhotosForLS(state.emDrafts));
     }
 
     function mergePhotoLists(localPhotos, remoteMetaOrPhotos) {
@@ -3289,7 +3388,9 @@
 
     // ==================== CÓDIGO GOOGLE APPS SCRIPT EMBEBIDO ====================
     const APPS_SCRIPT_CODE = `// =========================================================================
-// AUTOLUX CALIDAD v12 — GOOGLE APPS SCRIPT (Code.gs)
+// AUTOLUX CALIDAD v14 — GOOGLE APPS SCRIPT (Code.gs)
+// + Borradores en la nube por usuario (Borradores_Auditoria: pausar/continuar TWSO y EM entre dispositivos solo por el mismo usuario)
+// + Eliminación sincronizada de Auditorías (deleteAudit en Auditorias, Detalle_Items, Planes_de_Accion y Drive)
 // + Mail corporativo con Tabla Resumen + Gráfico embebido (inlineImages) + Link a App
 // + Auditorías Express Maintenance (EM) sincronizadas + Google Drive Fotos
 // Google Drive automático para Evidencia Fotográfica + Sin columnas duplicadas
@@ -3833,7 +3934,10 @@ function ensureAllSheets_(ss) {
   var shPhotos = getOrCreateSheet_(ss, 'Evidencia_Fotografica', [
     'Photo_ID', 'Ref_ID', 'Tipo', 'Tag', 'Caption', 'Drive_File_ID', 'Drive_URL', 'Fecha_Registro'
   ]);
-  return { shAud: shAud, shDet: shDet, shPlan: shPlan, shResp: shResp, shRespLog: shRespLog, shUsers: shUsers, shTwso: shTwso, shEm: shEm, shPhotos: shPhotos };
+  var shDrafts = getOrCreateSheet_(ss, 'Borradores_Auditoria', [
+    'Draft_ID', 'Tipo', 'Owner_Email', 'Owner_Name', 'Sucursal', 'Fecha', 'Progreso', 'Payload_JSON', 'Ultima_Actualizacion'
+  ]);
+  return { shAud: shAud, shDet: shDet, shPlan: shPlan, shResp: shResp, shRespLog: shRespLog, shUsers: shUsers, shTwso: shTwso, shEm: shEm, shPhotos: shPhotos, shDrafts: shDrafts };
 }
 
 function jsonOut_(obj) {
@@ -3895,6 +3999,14 @@ function isQualityEditor_(shUsers, userEmail, userPasswordHash) {
   var cargo = String(found.user.Cargo || '').trim().toLowerCase();
   try { cargo = cargo.normalize('NFD').replace(/[\\u0300-\\u036f]/g, ''); } catch (e) {}
   return cargo.indexOf('calidad') !== -1;
+}
+
+function isApprovedUser_(shUsers, userEmail, userPasswordHash) {
+  var found = findUserRow_(shUsers, userEmail);
+  if (!found) return false;
+  if (String(found.user.Estado || '') !== 'Aprobado') return false;
+  if (!userPasswordHash || String(found.user.Password_Hash || '') !== String(userPasswordHash || '')) return false;
+  return true;
 }
 
 function sanitizeUser_(u) {
@@ -4725,6 +4837,72 @@ function doPost(e) {
       });
     }
 
+    if (action === 'deleteAudit') {
+      if (!isQualityEditor_(sheets.shUsers, data.userEmail, data.userPasswordHash) && !isValidAdmin_(sheets.shUsers, data.userEmail, data.userPasswordHash)) {
+        return jsonOut_({ ok: false, error: 'Solo usuarios de Calidad o el Administrador pueden eliminar auditorías.' });
+      }
+      var delAuditId = String(data.auditId || '').trim();
+      if (!delAuditId) return jsonOut_({ ok: false, error: 'Falta auditId.' });
+
+      var deletedAudits = 0, deletedDetails = 0, deletedPlans = 0, updatedPlans = 0;
+
+      // 1. Eliminar en hoja Auditorias
+      var audMapDel = getHeaderMap_(sheets.shAud);
+      var audIdColDel = (audMapDel['Audit_ID'] || 1) - 1;
+      var audValsDel = sheets.shAud.getDataRange().getValues();
+      for (var ai = audValsDel.length - 1; ai >= 1; ai--) {
+        if (String(audValsDel[ai][audIdColDel] || '').trim() === delAuditId) {
+          sheets.shAud.deleteRow(ai + 1);
+          deletedAudits++;
+        }
+      }
+
+      // 2. Eliminar en hoja Detalle_Items
+      var detMapDel = getHeaderMap_(sheets.shDet);
+      var detIdColDel = (detMapDel['Audit_ID'] || 1) - 1;
+      var detValsDel = sheets.shDet.getDataRange().getValues();
+      for (var dti = detValsDel.length - 1; dti >= 1; dti--) {
+        if (String(detValsDel[dti][detIdColDel] || '').trim() === delAuditId) {
+          sheets.shDet.deleteRow(dti + 1);
+          deletedDetails++;
+        }
+      }
+
+      // 3. Limpiar o actualizar en Planes_de_Accion
+      var plMapDel = getHeaderMap_(sheets.shPlan);
+      var plAudColDel = (plMapDel['Audit_ID'] || 2) - 1;
+      var plValsDel = sheets.shPlan.getDataRange().getValues();
+      for (var pi = plValsDel.length - 1; pi >= 1; pi--) {
+        var rawIds = String(plValsDel[pi][plAudColDel] || '').split(/[,;\\n|]+/).map(function(s) { return s.trim(); }).filter(Boolean);
+        if (rawIds.indexOf(delAuditId) !== -1) {
+          var remIds = rawIds.filter(function(s) { return s !== delAuditId; });
+          if (remIds.length === 0) {
+            sheets.shPlan.deleteRow(pi + 1);
+            deletedPlans++;
+          } else {
+            setFieldsBySpecs_(sheets.shPlan, pi + 1, {
+              Audit_ID: remIds.join(', '),
+              Cantidad_Desvios: Math.max(1, remIds.length),
+              Ultima_Actualizacion: today
+            }, PLAN_SPECS_);
+            updatedPlans++;
+          }
+        }
+      }
+
+      // 4. Eliminar fotos asociadas en Evidencia_Fotografica y Drive
+      var deletedPhotos = deletePhotoRowsByRef_(sheets.shPhotos, delAuditId);
+
+      return jsonOut_({
+        ok: true,
+        deletedAudits: deletedAudits,
+        deletedDetails: deletedDetails,
+        deletedPlans: deletedPlans,
+        updatedPlans: updatedPlans,
+        deletedPhotos: deletedPhotos
+      });
+    }
+
     if (action === 'saveTwsoAudit') {
       if (!isQualityEditor_(sheets.shUsers, data.userEmail, data.userPasswordHash)) {
         return jsonOut_({ ok: false, error: 'Solo los usuarios cuyo cargo incluye "Calidad" pueden crear o editar auditorías TWSO.' });
@@ -4767,7 +4945,7 @@ function doPost(e) {
     }
 
     if (action === 'deleteTwsoAudit') {
-      if (!isQualityEditor_(sheets.shUsers, data.userEmail, data.userPasswordHash)) {
+      if (!isQualityEditor_(sheets.shUsers, data.userEmail, data.userPasswordHash) && !isValidAdmin_(sheets.shUsers, data.userEmail, data.userPasswordHash)) {
         return jsonOut_({ ok: false, error: 'Solo los usuarios cuyo cargo incluye "Calidad" pueden eliminar auditorías TWSO.' });
       }
       var delId = String(data.twsoId || '').trim();
@@ -4828,7 +5006,7 @@ function doPost(e) {
     }
 
     if (action === 'deleteEmAudit') {
-      if (!isQualityEditor_(sheets.shUsers, data.userEmail, data.userPasswordHash)) {
+      if (!isQualityEditor_(sheets.shUsers, data.userEmail, data.userPasswordHash) && !isValidAdmin_(sheets.shUsers, data.userEmail, data.userPasswordHash)) {
         return jsonOut_({ ok: false, error: 'Solo los usuarios cuyo cargo incluye "Calidad" pueden eliminar auditorías EM.' });
       }
       var delEmId = String(data.emId || '').trim();
@@ -4886,6 +5064,109 @@ function doPost(e) {
       var refIdDel = String(data.refId || '').trim();
       var remCount = refIdDel ? deletePhotoRowsByRef_(sheets.shPhotos, refIdDel) : 0;
       return jsonOut_({ ok: true, removed: remCount });
+    }
+
+    if (action === 'saveDraft') {
+      if (!isApprovedUser_(sheets.shUsers, data.userEmail, data.userPasswordHash)) {
+        return jsonOut_({ ok: false, error: 'Sesión no autorizada para guardar borradores.' });
+      }
+      if (!isQualityEditor_(sheets.shUsers, data.userEmail, data.userPasswordHash) && !isValidAdmin_(sheets.shUsers, data.userEmail, data.userPasswordHash)) {
+        return jsonOut_({ ok: false, error: 'Solo usuarios de Calidad pueden guardar borradores de auditoría.' });
+      }
+      var dr = data.draft || {};
+      var dId = String(dr.id || '').trim();
+      var dTipo = String(dr.tipo || '').trim().toLowerCase();
+      var ownerEmail = normEmail_(data.userEmail);
+      if (!dId || !dTipo || !ownerEmail) return jsonOut_({ ok: false, error: 'Faltan datos del borrador.' });
+
+      var nowDr = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd HH:mm');
+      var drMap = getHeaderMap_(sheets.shDrafts);
+      var drIdCol = (drMap['Draft_ID'] || 1) - 1;
+      var drOwnerCol = (drMap['Owner_Email'] || 3) - 1;
+      var drVals = sheets.shDrafts.getDataRange().getValues();
+      var foundDrRow = 0;
+      for (var dri = 1; dri < drVals.length; dri++) {
+        if (String(drVals[dri][drIdCol] || '').trim() === dId) {
+          var existingOwner = normEmail_(drVals[dri][drOwnerCol]);
+          if (existingOwner && existingOwner !== ownerEmail) {
+            return jsonOut_({ ok: false, error: 'Este borrador pertenece a otro usuario.' });
+          }
+          foundDrRow = dri + 1;
+          break;
+        }
+      }
+
+      var drFields = {
+        Draft_ID: dId,
+        Tipo: dTipo,
+        Owner_Email: ownerEmail,
+        Owner_Name: String(dr.ownerName || data.userName || '').trim(),
+        Sucursal: String(dr.branch || '').trim(),
+        Fecha: String(dr.date || today).trim(),
+        Progreso: String(dr.progress || '').trim(),
+        Payload_JSON: String(dr.payloadJson || '{}'),
+        Ultima_Actualizacion: nowDr
+      };
+      if (foundDrRow) setFieldsByMap_(sheets.shDrafts, foundDrRow, drFields);
+      else prependRowByMap_(sheets.shDrafts, drFields);
+      return jsonOut_({ ok: true, updated: !!foundDrRow, updatedAt: nowDr });
+    }
+
+    if (action === 'listMyDrafts') {
+      if (!isApprovedUser_(sheets.shUsers, data.userEmail, data.userPasswordHash)) {
+        return jsonOut_({ ok: false, error: 'Sesión no autorizada para consultar borradores.' });
+      }
+      var reqOwner = normEmail_(data.userEmail);
+      var allDrafts = readSheetObjects_(sheets.shDrafts);
+      var photoMetaAll = readPhotoMetaLightweight_(sheets.shPhotos);
+      var photosByRef = {};
+      photoMetaAll.forEach(function(pm) {
+        if (!photosByRef[pm.refId]) photosByRef[pm.refId] = [];
+        photosByRef[pm.refId].push(pm);
+      });
+      var myDrafts = [];
+      allDrafts.forEach(function(row) {
+        if (normEmail_(row.Owner_Email) !== reqOwner) return;
+        var rid = String(row.Draft_ID || '').trim();
+        if (!rid) return;
+        myDrafts.push({
+          Draft_ID: rid,
+          Tipo: String(row.Tipo || '').trim().toLowerCase(),
+          Owner_Email: reqOwner,
+          Owner_Name: String(row.Owner_Name || '').trim(),
+          Sucursal: String(row.Sucursal || '').trim(),
+          Fecha: String(row.Fecha || '').trim(),
+          Progreso: String(row.Progreso || '').trim(),
+          Payload_JSON: String(row.Payload_JSON || '{}'),
+          Ultima_Actualizacion: String(row.Ultima_Actualizacion || '').trim(),
+          photoMeta: photosByRef[rid] || []
+        });
+      });
+      return jsonOut_({ ok: true, drafts: myDrafts });
+    }
+
+    if (action === 'deleteDraft') {
+      if (!isApprovedUser_(sheets.shUsers, data.userEmail, data.userPasswordHash)) {
+        return jsonOut_({ ok: false, error: 'Sesión no autorizada para eliminar borradores.' });
+      }
+      var delDrId = String(data.draftId || '').trim();
+      var delOwner = normEmail_(data.userEmail);
+      if (!delDrId) return jsonOut_({ ok: false, error: 'Falta draftId.' });
+      var drMapD = getHeaderMap_(sheets.shDrafts);
+      var drIdColD = (drMapD['Draft_ID'] || 1) - 1;
+      var drOwnerColD = (drMapD['Owner_Email'] || 3) - 1;
+      var drValsD = sheets.shDrafts.getDataRange().getValues();
+      var deletedDr = 0;
+      for (var ddi = drValsD.length - 1; ddi >= 1; ddi--) {
+        if (String(drValsD[ddi][drIdColD] || '').trim() === delDrId && normEmail_(drValsD[ddi][drOwnerColD]) === delOwner) {
+          sheets.shDrafts.deleteRow(ddi + 1);
+          deletedDr++;
+        }
+      }
+      if (data.deletePhotos === true && deletedDr > 0) {
+        deletePhotoRowsByRef_(sheets.shPhotos, delDrId);
+      }
+      return jsonOut_({ ok: true, deleted: deletedDr });
     }
 
     if (action === 'saveResponsables') {
@@ -4947,10 +5228,18 @@ function doPost(e) {
       plans: [],
       drafts: [],
       twsoAudits: [],
+      twsoDrafts: [],
       activeTwso: null,
+      twsoViewMode: 'completed_top',
+      twsoCompletedCollapsed: false,
+      twsoKeepInPendingNo: null,
       pendingTwsoPhotoTag: 'General',
       emAudits: [],
+      emDrafts: [],
       activeEm: null,
+      emViewMode: 'completed_top',
+      emCompletedCollapsed: false,
+      emKeepInPendingNo: null,
       pendingEmPhotoTag: 'General',
       sheetsCfg: { ...DEFAULT_SHEETS_CFG },
       activeAudit: null,
@@ -5216,6 +5505,7 @@ function doPost(e) {
           area: 'TWSO (Lavadero)',
           auditee: state.activeTwso.branch || '',
           isServicio: false,
+          canPause: true,
           answered: m.answered,
           total: m.totalItems
         };
@@ -5228,6 +5518,7 @@ function doPost(e) {
           area: 'Express Maintenance (EM)',
           auditee: state.activeEm.branch || '',
           isServicio: false,
+          canPause: true,
           answered: m.answered,
           total: m.totalItems
         };
@@ -5244,6 +5535,7 @@ function doPost(e) {
     }
 
     function discardActiveAuditSilently() {
+      clearActiveWorkSnapshot();
       if (state.activeAudit) {
         state.activeAudit = null;
         toggleServicioPauseUI(false);
@@ -5253,12 +5545,14 @@ function doPost(e) {
       }
       if (state.activeTwso) {
         state.activeTwso = null;
+        state.twsoKeepInPendingNo = null;
         document.getElementById('twso-editor-view')?.classList.add('hidden');
         document.getElementById('twso-list-view')?.classList.remove('hidden');
         renderTwsoList();
       }
       if (state.activeEm) {
         state.activeEm = null;
+        state.emKeepInPendingNo = null;
         document.getElementById('em-editor-view')?.classList.add('hidden');
         document.getElementById('em-list-view')?.classList.remove('hidden');
         renderEmList();
@@ -5273,10 +5567,11 @@ function doPost(e) {
       }
       pendingLeaveAuditAction = onConfirmExit;
       const msgEl = document.getElementById('leave-audit-msg');
+      const allowPause = !!(info.isServicio || info.canPause);
       if (msgEl) {
-        msgEl.innerHTML = `Tenés una auditoría de <b>${escapeHtml(info.area)}</b>${info.auditee ? ` (<b>${escapeHtml(info.auditee)}</b>)` : ''} en proceso con <b>${info.answered}/${info.total}</b> punto(s) cargados sin guardar.<br>¿Confirmás que querés salir y descartar el avance?`;
+        msgEl.innerHTML = `Tenés una auditoría de <b>${escapeHtml(info.area)}</b>${info.auditee ? ` (<b>${escapeHtml(info.auditee)}</b>)` : ''} en proceso con <b>${info.answered}/${info.total}</b> punto(s) cargados sin finalizar.<br>${allowPause ? 'Podés <b>Pausar y salir</b> para continuarla otro día desde cualquier dispositivo, o salir sin guardar.' : '¿Confirmás que querés salir y descartar el avance?'}`;
       }
-      document.getElementById('btn-leave-audit-pause')?.classList.toggle('hidden', !info.isServicio);
+      document.getElementById('btn-leave-audit-pause')?.classList.toggle('hidden', !allowPause);
       document.getElementById('modal-leave-audit')?.classList.remove('hidden');
     }
 
@@ -5285,12 +5580,16 @@ function doPost(e) {
       closeModal('modal-leave-audit');
     };
 
-    window.pauseAndLeaveActiveAudit = function() {
+    window.pauseAndLeaveActiveAudit = async function() {
       const cb = pendingLeaveAuditAction;
       pendingLeaveAuditAction = null;
       closeModal('modal-leave-audit');
       if (state.activeAudit && state.activeAudit.area === 'Servicio') {
         pauseCurrentAudit();
+      } else if (state.activeTwso) {
+        await pauseCurrentTwsoAudit();
+      } else if (state.activeEm) {
+        await pauseCurrentEmAudit();
       }
       if (typeof cb === 'function') cb();
     };
@@ -5303,8 +5602,391 @@ function doPost(e) {
       if (typeof cb === 'function') cb();
     };
 
+    // ==================== AUTOGUARDADO ANTI-BORRADO Y BORRADORES MULTI-DISPOSITIVO ====================
+    let activeWorkLocalTimer = null;
+    let activeWorkCloudTimer = null;
+    let activeWorkRestoredOnce = false;
+
+    function getCurrentOwnerEmail() {
+      return normEmail(state.currentUser?.email || '');
+    }
+
+    function isDraftOwnedByMe(d) {
+      const me = getCurrentOwnerEmail();
+      if (!me || !d) return false;
+      const owner = normEmail(d.ownerEmail || '');
+      if (owner) return owner === me;
+      // Compatibilidad con borradores viejos sin ownerEmail
+      return !d.ownerEmail;
+    }
+
+    function getMyTwsoDrafts() {
+      return (state.twsoDrafts || []).filter(isDraftOwnedByMe);
+    }
+
+    function getMyEmDrafts() {
+      return (state.emDrafts || []).filter(isDraftOwnedByMe);
+    }
+
+    function getNowHHMMSS() {
+      const d = new Date();
+      return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}:${String(d.getSeconds()).padStart(2, '0')}`;
+    }
+
+    function updateAutosaveStatusLabel(type, text, isCloud = false) {
+      const id = type === 'twso' ? 'twso-autosave-status' : (type === 'em' ? 'em-autosave-status' : '');
+      const el = id ? document.getElementById(id) : null;
+      if (!el) return;
+      el.innerHTML = isCloud
+        ? `<i class="fa-solid fa-cloud-check"></i> ${escapeHtml(text)}`
+        : `<i class="fa-solid fa-floppy-disk"></i> ${escapeHtml(text)}`;
+    }
+
+    function buildLightCopyWithoutPhotoData(rec) {
+      const clone = JSON.parse(JSON.stringify(rec));
+      clone.photos = (clone.photos || []).map(p => ({
+        id: String(p.id || ''),
+        tag: String(p.tag || 'General'),
+        caption: String(p.caption || ''),
+        driveFileId: String(p.driveFileId || ''),
+        driveUrl: String(p.driveUrl || '')
+      }));
+      clone.photoCount = Math.max(Number(rec.photoCount || 0), (rec.photos || []).length);
+      return clone;
+    }
+
+    function syncActiveEditorMetaIntoState(type) {
+      if (type === 'twso' && state.activeTwso) {
+        syncTwsoDomInputs();
+        const t = state.activeTwso;
+        const br = document.getElementById('twso-branch')?.value;
+        const dc = document.getElementById('twso-dealer-code')?.value;
+        const dt = document.getElementById('twso-date')?.value;
+        const au = document.getElementById('twso-auditor')?.value;
+        if (br) t.branch = br;
+        if (dc !== undefined) t.dealerCode = dc.trim();
+        if (dt) t.date = dt;
+        if (au !== undefined) t.auditor = au.trim();
+        t.ownerEmail = getCurrentOwnerEmail();
+        t.ownerName = state.currentUser?.name || t.auditor || '';
+        t.metrics = calculateTwsoMetrics(t);
+        t.updatedAt = new Date().toISOString();
+      } else if (type === 'em' && state.activeEm) {
+        syncEmDomInputs();
+        const em = state.activeEm;
+        const br = document.getElementById('em-branch')?.value;
+        const dc = document.getElementById('em-dealer-code')?.value;
+        const dt = document.getElementById('em-date')?.value;
+        const au = document.getElementById('em-auditor')?.value;
+        if (br) em.branch = br;
+        if (dc !== undefined) em.dealerCode = dc.trim();
+        if (dt) em.date = dt;
+        if (au !== undefined) em.auditor = au.trim();
+        em.ownerEmail = getCurrentOwnerEmail();
+        em.ownerName = state.currentUser?.name || em.auditor || '';
+        em.metrics = calculateEmMetrics(em);
+        em.updatedAt = new Date().toISOString();
+      } else if (type === 'audit' && state.activeAudit) {
+        syncActiveDomObservations();
+        state.activeAudit.ownerEmail = getCurrentOwnerEmail();
+        state.activeAudit.metrics = calculateAuditMetrics(state.activeAudit);
+        state.activeAudit.updatedAt = new Date().toISOString();
+      }
+    }
+
+    function persistActiveWorkNow() {
+      const info = hasActiveUnsavedAudit();
+      const ownerEmail = getCurrentOwnerEmail();
+      if (!info || !ownerEmail) return null;
+
+      syncActiveEditorMetaIntoState(info.type);
+      const activeObj = info.type === 'twso'
+        ? state.activeTwso
+        : (info.type === 'em' ? state.activeEm : state.activeAudit);
+      if (!activeObj || !activeObj.id) return null;
+
+      const lightRecord = buildLightCopyWithoutPhotoData(activeObj);
+      const payload = {
+        type: info.type,
+        ownerEmail,
+        tab: info.type === 'audit' ? 'nueva' : info.type,
+        savedAt: new Date().toISOString(),
+        record: lightRecord
+      };
+      safeLSSet(LS_KEYS.ACTIVE_WORK, payload);
+      if ((activeObj.photos || []).some(p => p && p.dataUrl)) {
+        idbPutPhotos(activeObj.id, activeObj.photos);
+      }
+
+      // También mantener actualizado el borrador local de TWSO/EM para que nunca se pierda
+      if (info.type === 'twso') {
+        const idx = state.twsoDrafts.findIndex(d => d.id === activeObj.id);
+        const snap = { ...lightRecord, isPausedDraft: true, pausedAt: payload.savedAt };
+        if (idx !== -1) state.twsoDrafts[idx] = snap;
+        else state.twsoDrafts.unshift(snap);
+        saveTwsoDraftsToLS();
+        updateAutosaveStatusLabel('twso', `Guardado ${getNowHHMMSS()}`, false);
+      } else if (info.type === 'em') {
+        const idx = state.emDrafts.findIndex(d => d.id === activeObj.id);
+        const snap = { ...lightRecord, isPausedDraft: true, pausedAt: payload.savedAt };
+        if (idx !== -1) state.emDrafts[idx] = snap;
+        else state.emDrafts.unshift(snap);
+        saveEmDraftsToLS();
+        updateAutosaveStatusLabel('em', `Guardado ${getNowHHMMSS()}`, false);
+      }
+      updateNavBadges();
+      return { type: info.type, record: activeObj, lightRecord };
+    }
+
+    function clearActiveWorkSnapshot(expectedId = '') {
+      try {
+        if (expectedId) {
+          const cur = safeLSGet(LS_KEYS.ACTIVE_WORK, null);
+          if (cur && cur.record && cur.record.id !== expectedId) return;
+        }
+        localStorage.removeItem(LS_KEYS.ACTIVE_WORK);
+      } catch {}
+    }
+
+    async function syncDraftToCloud(type, fullRecord, { keepalive = false, uploadPhotos = false } = {}) {
+      if (!state.sheetsCfg.scriptUrl || !state.currentUser?.email || !state.authHash || !fullRecord?.id) {
+        return { ok: false, skipped: true };
+      }
+      const light = buildLightCopyWithoutPhotoData(fullRecord);
+      const m = type === 'twso' ? calculateTwsoMetrics(fullRecord) : (type === 'em' ? calculateEmMetrics(fullRecord) : calculateAuditMetrics(fullRecord));
+      const progressStr = type === 'twso'
+        ? `${m.answered}/${m.totalItems} (${m.totalPct.toFixed(1)}%)`
+        : (type === 'em' ? `${m.answered}/${m.totalItems} (${m.totalPct.toFixed(0)}%)` : `${m.answered}/${m.total}`);
+
+      const bodyObj = {
+        action: 'saveDraft',
+        userEmail: state.currentUser.email,
+        userName: state.currentUser.name || '',
+        userPasswordHash: state.authHash,
+        draft: {
+          id: fullRecord.id,
+          tipo: type,
+          ownerName: state.currentUser.name || fullRecord.auditor || '',
+          branch: fullRecord.branch || '',
+          date: fullRecord.date || getTodayISO(),
+          progress: progressStr,
+          payloadJson: JSON.stringify(light)
+        }
+      };
+
+      try {
+        const bodyStr = JSON.stringify(bodyObj);
+        if (keepalive && bodyStr.length < 60000) {
+          fetch(state.sheetsCfg.scriptUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: bodyStr,
+            keepalive: true
+          }).catch(() => {});
+          return { ok: true, keepalive: true };
+        }
+        const res = await postToAppsScript(bodyObj);
+        if (res && res.ok) {
+          if (uploadPhotos && (fullRecord.photos || []).some(p => p && p.dataUrl)) {
+            await uploadPhotosToDrive(fullRecord.id, type, fullRecord.photos);
+          }
+          if (type === 'twso' || type === 'em') {
+            updateAutosaveStatusLabel(type, `Respaldado en nube ${getNowHHMMSS()}`, true);
+          }
+        }
+        return res || { ok: false };
+      } catch (err) {
+        return { ok: false, error: err.message };
+      }
+    }
+
+    async function deleteDraftFromCloud(draftId, deletePhotos = false) {
+      if (!state.sheetsCfg.scriptUrl || !state.currentUser?.email || !state.authHash || !draftId) return;
+      try {
+        await postToAppsScript({
+          action: 'deleteDraft',
+          userEmail: state.currentUser.email,
+          userPasswordHash: state.authHash,
+          draftId: String(draftId),
+          deletePhotos: !!deletePhotos
+        });
+      } catch {}
+    }
+
+    window.syncMyDraftsFromSheets = async function(silent = true) {
+      if (!state.sheetsCfg.scriptUrl || !state.currentUser?.email || !state.authHash) return;
+      try {
+        const res = await postToAppsScript({
+          action: 'listMyDrafts',
+          userEmail: state.currentUser.email,
+          userPasswordHash: state.authHash
+        });
+        if (!res || !res.ok || !Array.isArray(res.drafts)) return;
+        const me = getCurrentOwnerEmail();
+        const idbPhotosMap = await idbGetAllPhotosMap();
+        const remoteTwsoDrafts = new Map();
+        const remoteEmDrafts = new Map();
+
+        res.drafts.forEach(row => {
+          const rid = String(row.Draft_ID || '').trim();
+          const tipo = String(row.Tipo || '').trim().toLowerCase();
+          if (!rid || normEmail(row.Owner_Email) !== me) return;
+          let parsed = null;
+          try { parsed = JSON.parse(String(row.Payload_JSON || '{}')); } catch {}
+          if (!parsed || typeof parsed !== 'object') return;
+          parsed.id = rid;
+          parsed.ownerEmail = me;
+          parsed.ownerName = row.Owner_Name || parsed.ownerName || '';
+          parsed.branch = row.Sucursal || parsed.branch || '';
+          parsed.date = row.Fecha || parsed.date || getTodayISO();
+          parsed.pausedAt = row.Ultima_Actualizacion || parsed.pausedAt || '';
+          parsed.isPausedDraft = true;
+          parsed.fromCloud = true;
+          const localPh = idbPhotosMap.get(rid) || [];
+          parsed.photos = mergePhotoLists(localPh, row.photoMeta || parsed.photos || []);
+          parsed.photoCount = Math.max(parsed.photos.length, Number(parsed.photoCount || 0));
+
+          if (tipo === 'twso') {
+            parsed.items = normalizeTwsoItems(parsed.items || []);
+            parsed.qualityChecks = normalizeTwsoQualityChecks(parsed.qualityChecks || []);
+            parsed.metrics = calculateTwsoMetrics(parsed);
+            remoteTwsoDrafts.set(rid, parsed);
+          } else if (tipo === 'em') {
+            parsed.items = normalizeEmItems(parsed.items || []);
+            parsed.metrics = calculateEmMetrics(parsed);
+            remoteEmDrafts.set(rid, parsed);
+          }
+        });
+
+        // Preservar borradores locales del usuario que todavía no se subieron (localOnly === true)
+        // y no reemplazar el borrador que el usuario está editando activamente ahora mismo.
+        const activeTwId = state.activeTwso?.id || '';
+        const activeEmId = state.activeEm?.id || '';
+
+        const finalTw = new Map(remoteTwsoDrafts);
+        (state.twsoDrafts || []).forEach(localD => {
+          if (!localD?.id) return;
+          if (!isDraftOwnedByMe(localD)) {
+            // Mantener en localStorage si pertenece a otro usuario del mismo equipo (no mostrarlo, pero no borrarlo)
+            finalTw.set(localD.id, localD);
+          } else if (localD.id === activeTwId || localD.localOnly === true) {
+            finalTw.set(localD.id, localD);
+          }
+        });
+        state.twsoDrafts = Array.from(finalTw.values()).sort((a, b) => String(b.pausedAt || b.updatedAt || '').localeCompare(String(a.pausedAt || a.updatedAt || '')));
+        saveTwsoDraftsToLS();
+
+        const finalEm = new Map(remoteEmDrafts);
+        (state.emDrafts || []).forEach(localD => {
+          if (!localD?.id) return;
+          if (!isDraftOwnedByMe(localD)) {
+            finalEm.set(localD.id, localD);
+          } else if (localD.id === activeEmId || localD.localOnly === true) {
+            finalEm.set(localD.id, localD);
+          }
+        });
+        state.emDrafts = Array.from(finalEm.values()).sort((a, b) => String(b.pausedAt || b.updatedAt || '').localeCompare(String(a.pausedAt || a.updatedAt || '')));
+        saveEmDraftsToLS();
+
+        updateNavBadges();
+        renderTwsoPausedDrafts();
+        renderEmPausedDrafts();
+      } catch (err) {
+        if (!silent) showToast('No se pudieron consultar tus borradores en la nube', 'warning');
+      }
+    };
+
+    window.scheduleActiveWorkAutosave = function(syncCloudToo = true) {
+      if (activeWorkLocalTimer) clearTimeout(activeWorkLocalTimer);
+      activeWorkLocalTimer = setTimeout(() => {
+        const saved = persistActiveWorkNow();
+        if (saved && syncCloudToo && (saved.type === 'twso' || saved.type === 'em')) {
+          if (activeWorkCloudTimer) clearTimeout(activeWorkCloudTimer);
+          activeWorkCloudTimer = setTimeout(() => {
+            const cur = saved.type === 'twso' ? state.activeTwso : state.activeEm;
+            if (cur && cur.id === saved.record.id) {
+              syncDraftToCloud(saved.type, cur, { keepalive: false, uploadPhotos: false });
+            }
+          }, 3500);
+        }
+      }, 150);
+    };
+
+    function flushActiveWorkOnBackground() {
+      if (activeWorkLocalTimer) { clearTimeout(activeWorkLocalTimer); activeWorkLocalTimer = null; }
+      const saved = persistActiveWorkNow();
+      if (saved && (saved.type === 'twso' || saved.type === 'em')) {
+        syncDraftToCloud(saved.type, saved.record, { keepalive: true, uploadPhotos: false });
+      }
+    }
+
+    async function restoreActiveWorkIfOwned() {
+      if (activeWorkRestoredOnce) return false;
+      activeWorkRestoredOnce = true;
+      const saved = safeLSGet(LS_KEYS.ACTIVE_WORK, null);
+      const me = getCurrentOwnerEmail();
+      if (!saved || !saved.record || !saved.record.id || !me || normEmail(saved.ownerEmail) !== me) return false;
+
+      const rec = saved.record;
+      const cachedPhotos = await idbGetPhotos(rec.id);
+      if (cachedPhotos.length > 0) rec.photos = mergePhotoLists(cachedPhotos, rec.photos || []);
+
+      if (saved.type === 'twso' && canEditTwso()) {
+        // Si ya fue finalizada y guardada definitivamente, limpiar el snapshot
+        if (state.twsoAudits.some(x => x.id === rec.id && !rec.isEditingSaved)) {
+          clearActiveWorkSnapshot(rec.id);
+          return false;
+        }
+        switchMainTab('twso', true);
+        openTwsoEditorWith(rec, !!rec.isEditingSaved);
+        showToast('Se restauró automáticamente tu auditoría TWSO en curso (sin pérdida de datos)', 'success');
+        return true;
+      }
+      if (saved.type === 'em' && canEditEm()) {
+        if (state.emAudits.some(x => x.id === rec.id && !rec.isEditingSaved)) {
+          clearActiveWorkSnapshot(rec.id);
+          return false;
+        }
+        switchMainTab('em', true);
+        openEmEditorWithRecord(rec, !!rec.isEditingSaved);
+        showToast('Se restauró automáticamente tu auditoría EM en curso (sin pérdida de datos)', 'success');
+        return true;
+      }
+      if (saved.type === 'audit' && isQualityUser()) {
+        if (state.audits.some(x => x.id === rec.id)) {
+          clearActiveWorkSnapshot(rec.id);
+          return false;
+        }
+        switchMainTab('nueva', true);
+        state.activeAudit = JSON.parse(JSON.stringify(rec));
+        const a = state.activeAudit;
+        document.getElementById('sticky-area-badge').textContent = a.area;
+        document.getElementById('sticky-meta-info').textContent = `${a.branch} · Auditado: ${a.auditee} · ${formatDateDDMMYYYY(a.date)}${a.ref ? ' · ' + a.ref : ''}`;
+        document.getElementById('audit-general-obs').value = a.generalObs || '';
+        document.getElementById('paused-audits-card')?.classList.add('hidden');
+        document.getElementById('audit-setup-card')?.classList.add('hidden');
+        document.getElementById('audit-checklist-section')?.classList.remove('hidden');
+        toggleServicioPauseUI(a.area === 'Servicio');
+        renderChecklistItems();
+        renderPhotosGallery();
+        updateLiveMetrics();
+        pushAuditHistoryGuard();
+        showToast(`Se restauró automáticamente tu auditoría de ${a.area} en curso`, 'success');
+        return true;
+      }
+      return false;
+    }
+
+    document.addEventListener('visibilitychange', function() {
+      if (document.visibilityState === 'hidden') {
+        flushActiveWorkOnBackground();
+      }
+    });
+    window.addEventListener('pagehide', flushActiveWorkOnBackground);
+
     window.addEventListener('beforeunload', function(e) {
       if (hasActiveUnsavedAudit()) {
+        flushActiveWorkOnBackground();
         e.preventDefault();
         e.returnValue = '';
       }
@@ -5724,21 +6406,27 @@ function doPost(e) {
       state.plans = consolidatePlansMonthly(safeLSGet(LS_KEYS.PLANS, []));
       state.drafts = safeLSGet(LS_KEYS.DRAFTS, []);
       state.twsoAudits = safeLSGet(LS_KEYS.TWSO, []);
+      state.twsoDrafts = safeLSGet(LS_KEYS.TWSO_DRAFTS, []);
       state.emAudits = safeLSGet(LS_KEYS.EM, []);
+      state.emDrafts = safeLSGet(LS_KEYS.EM_DRAFTS, []);
       state.respLog = safeLSGet(LS_KEYS.RESP_LOG, []);
       state.audits.sort(compareRecordsNewestFirst);
       state.twsoAudits.sort(compareRecordsNewestFirst);
       state.emAudits.sort(compareRecordsNewestFirst);
-      const [migA, migT, migE, migD] = await Promise.all([
+      const [migA, migT, migE, migD, migTD, migED] = await Promise.all([
         hydrateRecordsPhotosFromIDB(state.audits),
         hydrateRecordsPhotosFromIDB(state.twsoAudits),
         hydrateRecordsPhotosFromIDB(state.emAudits),
-        hydrateRecordsPhotosFromIDB(state.drafts)
+        hydrateRecordsPhotosFromIDB(state.drafts),
+        hydrateRecordsPhotosFromIDB(state.twsoDrafts),
+        hydrateRecordsPhotosFromIDB(state.emDrafts)
       ]);
       if (migA) saveAuditsToLS();
       if (migT) saveTwsoToLS();
       if (migE) saveEmToLS();
       if (migD) saveDraftsToLS();
+      if (migTD) saveTwsoDraftsToLS();
+      if (migED) saveEmDraftsToLS();
 
       populateUserDatalist();
       populateStaticSelectors();
@@ -5876,6 +6564,22 @@ function doPost(e) {
         if (!el) return;
         el.textContent = pausedCount;
         el.classList.toggle('hidden', pausedCount === 0);
+      });
+
+      const twsoPausedCnt = getMyTwsoDrafts().length;
+      ['nav-twso-drafts-badge', 'mob-twso-drafts-badge'].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.textContent = twsoPausedCnt;
+        el.classList.toggle('hidden', twsoPausedCnt === 0);
+      });
+
+      const emPausedCnt = getMyEmDrafts().length;
+      ['nav-em-drafts-badge', 'mob-em-drafts-badge'].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.textContent = emPausedCnt;
+        el.classList.toggle('hidden', emPausedCnt === 0);
       });
 
       const pendingUsers = state.adminUsers.filter(u => u.estado === 'Pendiente').length;
@@ -6027,13 +6731,19 @@ function doPost(e) {
       document.getElementById('auth-screen').classList.add('hidden');
       document.getElementById('main-app').classList.remove('hidden');
 
+      activeWorkRestoredOnce = false;
       populateStaticSelectors({ preferredBranch: user.branch || '' });
       renderResponsablesView();
-      switchMainTab(initialTab || 'dashboard');
+      const restoredNow = await restoreActiveWorkIfOwned();
+      if (!restoredNow) {
+        switchMainTab(initialTab || 'dashboard');
+      }
+      updateNavBadges();
 
-      // Sincronizar automáticamente desde Google Sheets para que todo el equipo vea los datos compartidos
+      // Sincronizar automáticamente desde Google Sheets (sin interrumpir una auditoría en curso)
       if (state.sheetsCfg.scriptUrl) {
         await syncFromGoogleSheets(true);
+        await syncMyDraftsFromSheets(true);
         if (admin) await loadAdminUsers(false);
       }
     }
@@ -6722,6 +7432,7 @@ function doPost(e) {
 
       idbPutPhotos(snapshot.id, snapshot.photos || []);
       saveDraftsToLS();
+      clearActiveWorkSnapshot(snapshot.id);
       state.activeAudit = null;
       clearAuditAuditeeInputs(true);
       toggleServicioPauseUI(false);
@@ -7023,6 +7734,7 @@ function doPost(e) {
         window.setCriterionObs = function(idx, val) {
       if (state.activeAudit && state.activeAudit.responses && state.activeAudit.responses[idx]) {
         state.activeAudit.responses[idx].obs = val;
+        scheduleActiveWorkAutosave(false);
       }
     };
 
@@ -7050,6 +7762,7 @@ function doPost(e) {
         if (v === val) b.classList.add(v === '1' ? 'score-btn-active-1' : v === '0' ? 'score-btn-active-0' : 'score-btn-active-na');
       });
       updateLiveMetrics();
+      scheduleActiveWorkAutosave(false);
     };
 
     function renderStockAuditTable(container) {
@@ -7090,7 +7803,7 @@ function doPost(e) {
         </div>`;
     }
 
-    window.setStockScore = function(i, f, v) { state.activeAudit.stockParts[i][f] = v; renderChecklistItems(); updateLiveMetrics(); };
+    window.setStockScore = function(i, f, v) { state.activeAudit.stockParts[i][f] = v; renderChecklistItems(); updateLiveMetrics(); scheduleActiveWorkAutosave(false); };
     window.addStockRow = function() {
       state.activeAudit.stockParts.push({ rowId: Date.now(), code: '', name: '', qtyPhys: '', qtySys: '', scoreQty: null, locPhys: '', locSys: '', scoreLoc: null, obs: '' });
       renderChecklistItems(); updateLiveMetrics();
@@ -7182,6 +7895,7 @@ function doPost(e) {
       }
       e.target.value = '';
       renderPhotosGallery();
+      scheduleActiveWorkAutosave(false);
       if (files.length) showToast(`${files.length} foto(s) agregada(s) a ${tag}`, 'success');
     };
 
@@ -7331,6 +8045,7 @@ function doPost(e) {
       a.savedAt = new Date().toISOString();
       delete a.isPausedDraft;
       delete a.pausedAt;
+      clearActiveWorkSnapshot(a.id);
 
       // Si provenía de una auditoría pausada, quitarla de borradores
       state.drafts = (state.drafts || []).filter(d => d.id !== a.id);
@@ -7374,6 +8089,8 @@ function doPost(e) {
             pdfFileName: getPdfFileName(a)
           });
           if (res.ok) {
+            a.localOnly = false;
+            saveAuditsToLS();
             let photoDriveWarning = '';
             if ((a.photos || []).some(p => p && p.dataUrl)) {
               const pRes = await uploadPhotosToDrive(a.id, 'audit', a.photos);
@@ -7386,11 +8103,19 @@ function doPost(e) {
             if (shouldEmail && res.emailSent) showToast('Auditoría sincronizada y correo enviado con PDF adjunto' + photoDriveWarning, photoDriveWarning ? 'warning' : 'success');
             else if (shouldEmail && res.emailError) showToast('Guardado en Sheets, pero falló el mail: ' + res.emailError, 'warning');
             else showToast('Auditoría y fotos guardadas en Google Sheets / Drive' + photoDriveWarning, photoDriveWarning ? 'warning' : 'success');
+          } else {
+            a.localOnly = true;
+            saveAuditsToLS();
+            showToast('Guardado localmente; Sheets respondió: ' + (res.error || 'error'), 'warning');
           }
         } catch (err) {
+          a.localOnly = true;
+          saveAuditsToLS();
           showToast('Guardado localmente (error al conectar con Sheets)', 'warning');
         }
       } else {
+        a.localOnly = true;
+        saveAuditsToLS();
         showToast(`Auditoría guardada (${m.percent.toFixed(1)}%) · ${newPlans.length} plan(es) creados`, 'success');
       }
 
@@ -7888,8 +8613,13 @@ function doPost(e) {
         const existingAudMap = new Map(state.audits.map(a => [String(a.id), a]));
         const mergedAudMap = new Map();
 
-        // Conservar auditorías de ejemplo o locales que aún no existan en Sheets
-        state.audits.forEach(a => { mergedAudMap.set(String(a.id), a); });
+        // Google Sheets es la fuente de verdad: solo conservar auditorías de ejemplo o pendientes offline (localOnly === true).
+        // Cualquier auditoría que haya sido borrada de Google Sheets se elimina automáticamente del caché local de todos los usuarios.
+        state.audits.forEach(a => {
+          if (a && (a.isSample || a.localOnly === true)) {
+            mergedAudMap.set(String(a.id), a);
+          }
+        });
 
         remoteAuds.forEach(row => {
           const id = String(row.Audit_ID || '').trim();
@@ -7961,10 +8691,13 @@ function doPost(e) {
             stockParts: isStock ? prev.stockParts : (prev.stockParts || []),
             photos: mergePhotoLists(idbPhotosMap.get(id) || prev.photos || [], photoMetaByRef.get(id) || []),
             photoCount: Math.max((idbPhotosMap.get(id) || prev.photos || []).length, (photoMetaByRef.get(id) || []).length),
+            localOnly: false,
             metrics: { total: evaluated + na, answered: evaluated + na, pass, fail, na, evaluated, percent: Number(pct.toFixed(1)) }
           });
         });
 
+        const removedAuditIds = state.audits.map(a => String(a.id)).filter(id => !mergedAudMap.has(id));
+        for (const remId of removedAuditIds) { await idbDeletePhotos(remId); }
         state.audits = Array.from(mergedAudMap.values()).sort(compareRecordsNewestFirst);
         saveAuditsToLS();
 
@@ -8075,12 +8808,17 @@ function doPost(e) {
               photoCount: Math.max((idbPhotosMap.get(tid) || prev.photos || []).length, (photoMetaByRef.get(tid) || []).length),
               updatedAt: String(row.Ultima_Actualizacion || prev.updatedAt || '')
             };
+            twObj.localOnly = false;
             twObj.metrics = calculateTwsoMetrics(twObj);
             mergedTwMap.set(tid, twObj);
           });
-          if (remoteTwso.length === 0 && state.twsoAudits.length > 0) {
-            state.twsoAudits.forEach(t => mergedTwMap.set(String(t.id), t));
-          }
+          (state.twsoAudits || []).forEach(t => {
+            if (t && t.localOnly === true && !mergedTwMap.has(String(t.id))) {
+              mergedTwMap.set(String(t.id), t);
+            }
+          });
+          const removedTwsoIds = (state.twsoAudits || []).map(t => String(t.id)).filter(id => !mergedTwMap.has(id));
+          for (const remId of removedTwsoIds) { await idbDeletePhotos(remId); }
           state.twsoAudits = Array.from(mergedTwMap.values()).sort(compareRecordsNewestFirst);
           saveTwsoToLS();
         }
@@ -8111,12 +8849,17 @@ function doPost(e) {
               photoCount: Math.max((idbPhotosMap.get(eid) || prev.photos || []).length, (photoMetaByRef.get(eid) || []).length),
               updatedAt: String(row.Ultima_Actualizacion || prev.updatedAt || '')
             };
+            emObj.localOnly = false;
             emObj.metrics = calculateEmMetrics(emObj);
             mergedEmMap.set(eid, emObj);
           });
-          if (remoteEm.length === 0 && state.emAudits.length > 0) {
-            state.emAudits.forEach(e => mergedEmMap.set(String(e.id), e));
-          }
+          (state.emAudits || []).forEach(e => {
+            if (e && e.localOnly === true && !mergedEmMap.has(String(e.id))) {
+              mergedEmMap.set(String(e.id), e);
+            }
+          });
+          const removedEmIds = (state.emAudits || []).map(e => String(e.id)).filter(id => !mergedEmMap.has(id));
+          for (const remId of removedEmIds) { await idbDeletePhotos(remId); }
           state.emAudits = Array.from(mergedEmMap.values()).sort(compareRecordsNewestFirst);
           saveEmToLS();
         }
@@ -8135,6 +8878,7 @@ function doPost(e) {
         if (!document.getElementById('view-em')?.classList.contains('hidden')) {
           initEmTabView();
         }
+        await syncMyDraftsFromSheets(true);
 
         if (!silent) {
           showToast(`Sincronización completa: ${state.audits.length} auditoría(s) y ${state.plans.length} plan(es)`, 'success');
@@ -9585,7 +10329,7 @@ function doPost(e) {
               <button onclick="exportAuditPDF('${a.id}')" title="Descargar PDF" class="p-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-[#EB0A1E]"><i class="fa-solid fa-file-pdf"></i></button>
               <button onclick="exportAuditExcel('${a.id}')" title="Descargar Excel" class="p-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700"><i class="fa-solid fa-file-excel"></i></button>
               <button onclick="openMailModal('${a.id}')" title="Enviar Mail" class="p-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700"><i class="fa-solid fa-paper-plane"></i></button>
-              <button onclick="askDeleteAudit('${a.id}')" title="Eliminar" class="p-1.5 rounded-lg bg-slate-100 hover:bg-red-100 text-slate-500 hover:text-[#EB0A1E]"><i class="fa-solid fa-trash"></i></button>
+              ${(isQualityUser() || isAdminUser()) ? `<button onclick="askDeleteAudit('${a.id}')" title="Eliminar" class="p-1.5 rounded-lg bg-slate-100 hover:bg-red-100 text-slate-500 hover:text-[#EB0A1E]"><i class="fa-solid fa-trash"></i></button>` : ''}
             </td>
           </tr>`;
       }).join('');
@@ -9668,8 +10412,13 @@ function doPost(e) {
     };
 
     window.askDeleteAudit = function(auditId) {
+      if (!isQualityUser() && !isAdminUser()) {
+        return showToast('Solo usuarios de Calidad o el Administrador pueden eliminar auditorías.', 'error');
+      }
       document.getElementById('modal-confirm-delete').classList.remove('hidden');
       document.getElementById('btn-confirm-delete-exec').onclick = async () => {
+        const execBtn = document.getElementById('btn-confirm-delete-exec');
+        if (execBtn) { execBtn.disabled = true; execBtn.textContent = 'Eliminando...'; }
         state.audits = state.audits.filter(a => a.id !== auditId);
         state.plans = state.plans.map(p => {
           const remaining = getPlanAuditIds(p).filter(id => id !== String(auditId));
@@ -9678,13 +10427,39 @@ function doPost(e) {
         saveAuditsToLS();
         safeLSSet(LS_KEYS.PLANS, state.plans);
         await idbDeletePhotos(auditId);
-        if (state.sheetsCfg.scriptUrl) {
-          try { await postToAppsScript({ action: 'deletePhotos', refId: auditId }); } catch {}
-        }
         await fbDeleteDoc('audit_records', auditId);
+
+        let sheetsDeleted = false;
+        let sheetsErrMsg = '';
+        if (state.sheetsCfg.scriptUrl) {
+          try {
+            const res = await postToAppsScript({
+              action: 'deleteAudit',
+              userEmail: state.currentUser?.email || '',
+              userPasswordHash: state.authHash || '',
+              auditId
+            });
+            if (res && res.ok) {
+              sheetsDeleted = true;
+            } else {
+              sheetsErrMsg = res?.error || '';
+              try { await postToAppsScript({ action: 'deletePhotos', refId: auditId }); } catch {}
+            }
+          } catch (err) {
+            sheetsErrMsg = err.message || 'error de red';
+          }
+        }
+
+        if (execBtn) { execBtn.disabled = false; execBtn.textContent = 'Sí, Eliminar'; }
         closeModal('modal-confirm-delete');
-        updateNavBadges(); populateDashboardFilterOptions(); renderDashboard();
-        showToast('Auditoría eliminada', 'info');
+        updateNavBadges(); populateDashboardFilterOptions(); populatePlansFilterOptions(); renderDashboard(); renderPlansView();
+        if (sheetsDeleted) {
+          showToast('Auditoría eliminada de la app y de Google Sheets para todos los usuarios', 'success');
+        } else if (state.sheetsCfg.scriptUrl) {
+          showToast('Eliminada en este equipo. Actualizá Code.gs v13 en Apps Script para borrarla también en Google Sheets.' + (sheetsErrMsg ? ' (' + sheetsErrMsg + ')' : ''), 'warning');
+        } else {
+          showToast('Auditoría eliminada', 'info');
+        }
       };
     };
 
@@ -10919,6 +11694,7 @@ function doPost(e) {
     function initTwsoTabView() {
       updateTwsoAccessUI();
       populateTwsoFilterOptions();
+      renderTwsoPausedDrafts();
       if (!state.activeTwso) {
         document.getElementById('twso-editor-view')?.classList.add('hidden');
         document.getElementById('twso-list-view')?.classList.remove('hidden');
@@ -11030,6 +11806,7 @@ function doPost(e) {
       const br = document.getElementById('twso-branch')?.value || '';
       const codeEl = document.getElementById('twso-dealer-code');
       if (codeEl && TWSO_BRANCH_CODES[br]) codeEl.value = TWSO_BRANCH_CODES[br];
+      scheduleActiveWorkAutosave(true);
     };
 
     function openTwsoEditorWith(twObj, isEditing = false) {
@@ -11038,27 +11815,39 @@ function doPost(e) {
       }
       state.activeTwso = JSON.parse(JSON.stringify(twObj));
       const t = state.activeTwso;
+      t.items = normalizeTwsoItems(t.items || []);
+      t.qualityChecks = normalizeTwsoQualityChecks(t.qualityChecks || []);
+      t.photos = Array.isArray(t.photos) ? t.photos : [];
+      t.ownerEmail = getCurrentOwnerEmail();
+      t.ownerName = state.currentUser?.name || t.auditor || '';
+      t.isEditingSaved = !!isEditing;
+      state.twsoKeepInPendingNo = null;
 
       const brSel = document.getElementById('twso-branch');
       brSel.innerHTML = TWSO_ALLOWED_BRANCHES.map(b => `<option value="${escapeHtml(b)}">${escapeHtml(b)}</option>`).join('');
       brSel.value = TWSO_ALLOWED_BRANCHES.includes(t.branch)
         ? t.branch
         : (state.currentUser?.branch && TWSO_ALLOWED_BRANCHES.includes(state.currentUser.branch) ? state.currentUser.branch : TWSO_ALLOWED_BRANCHES[0]);
+      t.branch = brSel.value;
 
       document.getElementById('twso-dealer-code').value = t.dealerCode || TWSO_BRANCH_CODES[brSel.value] || '';
       document.getElementById('twso-date').value = t.date || getTodayISO();
       document.getElementById('twso-auditor').value = t.auditor || state.currentUser?.name || state.currentUser?.email || '';
       document.getElementById('twso-general-obs').value = t.generalObs || '';
-      document.getElementById('twso-editor-title').innerHTML = isEditing
-        ? `<i class="fa-solid fa-pen-to-square text-[#EB0A1E]"></i> Editando Auditoría TWSO — ${escapeHtml(t.branch)} (${formatDateDDMMYYYY(t.date)})`
-        : `<i class="fa-solid fa-clipboard-check text-[#EB0A1E]"></i> Nueva Auditoría TWSO`;
+      document.getElementById('twso-editor-title').innerHTML = t.isPausedDraft
+        ? `<i class="fa-solid fa-play text-amber-400"></i> Continuando TWSO Pausada — ${escapeHtml(t.branch)} (${formatDateDDMMYYYY(t.date)})`
+        : (isEditing
+          ? `<i class="fa-solid fa-pen-to-square text-[#EB0A1E]"></i> Editando Auditoría TWSO — ${escapeHtml(t.branch)} (${formatDateDDMMYYYY(t.date)})`
+          : `<i class="fa-solid fa-clipboard-check text-[#EB0A1E]"></i> Nueva Auditoría TWSO`);
 
       document.getElementById('twso-list-view').classList.add('hidden');
       document.getElementById('twso-editor-view').classList.remove('hidden');
 
+      updateTwsoViewModeButtons();
       renderTwsoEditorItems();
       renderTwsoPhotosGallery();
       updateTwsoLiveMetrics();
+      persistActiveWorkNow();
       pushAuditHistoryGuard();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -11118,208 +11907,365 @@ function doPost(e) {
       if (gEl) t.generalObs = gEl.value.trim();
     }
 
+    function isTwsoItemCompleted(it, t) {
+      if (!it) return false;
+      if (it.isQualityGroup) {
+        const checks = (t?.qualityChecks || []);
+        const answered = checks.filter(q => q.result === 'OK' || q.result === 'NG').length;
+        return checks.length > 0 && answered === checks.length;
+      }
+      return ['O', 'Δ', 'X', 'N/A'].includes(String(it.eval || ''));
+    }
+
+    function updateTwsoViewModeButtons() {
+      const mode = state.twsoViewMode || 'completed_top';
+      ['completed_top', 'pending_only', 'sections'].forEach(m => {
+        const btn = document.getElementById(`twso-mode-${m}`);
+        if (!btn) return;
+        const active = (m === mode);
+        btn.className = active
+          ? 'px-2.5 py-1 rounded-lg text-[11px] font-bold border transition bg-[#000000] text-white border-[#000000]'
+          : 'px-2.5 py-1 rounded-lg text-[11px] font-bold border transition bg-white text-slate-700 border-[#D9DADB] hover:bg-slate-50';
+      });
+      document.getElementById('twso-section-jumps')?.classList.toggle('hidden', mode !== 'sections');
+    }
+
+    window.setTwsoViewMode = function(mode) {
+      syncTwsoDomInputs();
+      state.twsoViewMode = mode;
+      state.twsoKeepInPendingNo = null;
+      updateTwsoViewModeButtons();
+      renderTwsoEditorItems();
+    };
+
+    window.toggleTwsoCompletedGroup = function() {
+      syncTwsoDomInputs();
+      state.twsoCompletedCollapsed = !state.twsoCompletedCollapsed;
+      renderTwsoEditorItems();
+    };
+
+    window.moveTwsoKeepToCompleted = function() {
+      syncTwsoDomInputs();
+      state.twsoKeepInPendingNo = null;
+      renderTwsoEditorItems();
+    };
+
+    window.jumpToTwsoPending = function() {
+      if (state.twsoViewMode === 'sections') {
+        state.twsoViewMode = 'completed_top';
+        updateTwsoViewModeButtons();
+        renderTwsoEditorItems();
+      }
+      const el = document.getElementById('twso-pending-anchor');
+      if (!el) return showToast('¡Todos los ítems TWSO están completados!', 'success');
+      const y = el.getBoundingClientRect().top + window.scrollY - 220;
+      window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+    };
+
+    function buildTwsoItemCardHtml(it, idx, t, { showAreaPill = false, isKeptNotice = false } = {}) {
+      if (it.isQualityGroup) {
+        const m = calculateTwsoMetrics(t);
+        const qAnswered = (t.qualityChecks || []).filter(q => q.result === 'OK' || q.result === 'NG').length;
+        const qRowsHtml = t.qualityChecks.map((qc, qIdx) => `
+          <div class="p-3 rounded-xl border border-[#D9DADB] bg-slate-50/70 flex flex-col md:flex-row md:items-center justify-between gap-2.5">
+            <div class="flex items-center gap-2 flex-1 min-w-0">
+              <span class="w-6 h-6 rounded-md bg-[#000000] text-white text-[10px] font-bold flex items-center justify-center shrink-0">${qc.id}</span>
+              <span class="text-xs font-semibold text-[#000000]">${escapeHtml(qc.label)}</span>
+            </div>
+            <div class="flex flex-wrap sm:flex-nowrap items-center gap-2">
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button type="button" id="twso-q-${qIdx}-OK" onclick="setTwsoQualityResult(${qIdx},'OK')"
+                  class="px-3.5 py-1.5 rounded-lg border border-[#D9DADB] bg-white hover:bg-emerald-50 text-xs font-extrabold text-emerald-700 transition ${qc.result==='OK'?'twso-ok-active':''}">
+                  <i class="fa-solid fa-check mr-1"></i>OK
+                </button>
+                <button type="button" id="twso-q-${qIdx}-NG" onclick="setTwsoQualityResult(${qIdx},'NG')"
+                  class="px-3.5 py-1.5 rounded-lg border border-[#D9DADB] bg-white hover:bg-red-50 text-xs font-extrabold text-[#EB0A1E] transition ${qc.result==='NG'?'twso-ng-active':''}">
+                  <i class="fa-solid fa-xmark mr-1"></i>NG
+                </button>
+              </div>
+              <input type="text" data-twso-qobs-idx="${qIdx}" value="${escapeHtml(qc.obs || '')}" oninput="setTwsoQualityObs(${qIdx}, this.value)"
+                placeholder="Obs. opcional..."
+                class="w-full sm:w-48 px-2.5 py-1.5 text-[11px] bg-white border border-[#D9DADB] rounded-lg focus:border-[#EB0A1E] focus:outline-none" />
+            </div>
+          </div>`).join('');
+
+        return `
+          <div id="twso-sec-calidad" class="bg-white rounded-2xl border ${qAnswered===13 ? 'border-emerald-300' : 'border-purple-200'} p-4 sm:p-5 shadow-sm space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-2">
+              <div class="space-y-1 flex-1">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="px-2 py-0.5 rounded-md bg-[#000000] text-white text-[11px] font-bold">No. 39</span>
+                  <span class="px-2 py-0.5 rounded-md bg-purple-50 text-purple-800 border border-purple-200 text-[11px] font-bold">Operación de Lavado</span>
+                  <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 text-[11px] font-bold">25.0% ponderación</span>
+                  <span class="px-2 py-0.5 rounded-md bg-amber-50 text-amber-800 border border-amber-200 text-[10px] font-bold">Prioritario (P)</span>
+                  <span class="px-2 py-0.5 rounded-md ${qAnswered===13 ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-amber-50 text-amber-800 border-amber-200'} border text-[10px] font-bold">${qAnswered}/13 evaluados</span>
+                  <span id="twso-q-eval-badge">${renderTwsoSymbolBadge(m.item39Eval)}</span>
+                </div>
+                <p class="text-base font-extrabold text-[#000000] pt-1">${escapeHtml(it.item)} — Verificación de 13 Puntos (OK / NG)</p>
+                <p class="text-[11px] text-slate-500">${escapeHtml(it.nota)} · <b>OK</b> = Cumple (1.92%) · <b>NG</b> = Not Good / No cumple (0%)</p>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <div class="px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-center">
+                  <div class="text-[10px] font-bold uppercase text-slate-400">Calidad OK</div>
+                  <div id="twso-q-summary" class="text-xs font-extrabold text-[#000000] tabular-nums">${m.okCount}/13 (${m.qualityRatioPct.toFixed(1)}%)</div>
+                </div>
+                <button type="button" onclick="triggerTwsoItemPhoto('No. 39', 'camera')" title="Abrir cámara directamente" class="px-2.5 py-1.5 rounded-xl bg-red-50 hover:bg-red-100 text-[#EB0A1E] border border-red-200 text-xs font-semibold flex items-center gap-1 transition">
+                  <i class="fa-solid fa-camera"></i> Cámara
+                </button>
+                <button type="button" onclick="triggerTwsoItemPhoto('No. 39', 'gallery')" title="Seleccionar desde galería" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 text-xs font-semibold flex items-center gap-1 transition">
+                  <i class="fa-solid fa-images text-blue-600"></i> Galería
+                  <span id="twso-photo-badge-39" class="hidden ml-0.5 px-1.5 py-0.5 rounded-full bg-[#EB0A1E] text-white text-[10px] font-bold">0</span>
+                </button>
+              </div>
+            </div>
+            <div id="twso-q-shape-bar">${renderTwsoItem39ShapeBar(m)}</div>
+            <div class="space-y-2">${qRowsHtml}</div>
+            <input type="text" data-twso-obs-idx="${idx}" value="${escapeHtml(it.obs || '')}" oninput="setTwsoItemObs(${idx}, this.value)"
+              placeholder="Observación / Plan de acción general de Calidad de Lavado..."
+              class="w-full px-3 py-2 text-xs border border-[#D9DADB] rounded-xl bg-slate-50 focus:bg-white focus:border-[#EB0A1E] focus:outline-none" />
+          </div>`;
+      }
+
+      const wPct = (it.weight * 100).toFixed(2);
+      const done = isTwsoItemCompleted(it, t);
+      const guideContent = [
+        it.criterio ? `<p><b>Criterio:</b><br>${escapeHtml(it.criterio).replace(/\n/g, '<br>')}</p>` : '',
+        it.nota ? `<p class="pt-1"><b>Nota:</b><br>${escapeHtml(it.nota).replace(/\n/g, '<br>')}</p>` : ''
+      ].filter(Boolean).join('');
+
+      const areaCls = it.area === 'Puesto de Lavado'
+        ? 'bg-blue-50 text-blue-800 border-blue-200'
+        : (it.area === 'Equipamiento / Indumentaria' ? 'bg-amber-50 text-amber-800 border-amber-200' : 'bg-purple-50 text-purple-800 border-purple-200');
+
+      return `
+        <div class="bg-white rounded-2xl border ${isKeptNotice ? 'border-amber-400 ring-2 ring-amber-200' : (done ? 'border-emerald-200' : 'border-[#D9DADB]')} p-4 sm:p-5 shadow-sm space-y-3">
+          ${isKeptNotice ? `
+            <div class="flex flex-wrap items-center justify-between gap-2 px-3 py-1.5 rounded-xl bg-amber-50 border border-amber-200 text-[11px] text-amber-900">
+              <span><i class="fa-solid fa-pen mr-1"></i><b>Ítem marcado:</b> agregá observación o foto si necesitás, o pasá al siguiente ítem.</span>
+              <button type="button" onclick="moveTwsoKeepToCompleted()" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-bold transition">
+                <i class="fa-solid fa-arrow-up mr-1"></i>Subir a completados
+              </button>
+            </div>` : ''}
+          <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-2">
+            <div class="space-y-1 flex-1">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="px-2 py-0.5 rounded-md bg-[#000000] text-white text-[11px] font-bold">No. ${it.no}</span>
+                ${showAreaPill ? `<span class="px-2 py-0.5 rounded-md border text-[10px] font-bold ${areaCls}">${escapeHtml(it.area)}</span>` : ''}
+                <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 text-[11px] font-semibold">${wPct}%</span>
+                ${it.priority ? `<span class="px-2 py-0.5 rounded-md bg-amber-50 text-amber-800 border border-amber-200 text-[10px] font-bold">Prioritario (P)</span>` : ''}
+                ${done && !isKeptNotice ? `<span class="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold"><i class="fa-solid fa-check mr-0.5"></i>Completado</span>` : ''}
+              </div>
+              <p class="text-sm font-semibold text-[#000000] pt-1">${escapeHtml(it.item)}</p>
+            </div>
+            <div class="self-start shrink-0 flex items-center gap-1.5">
+              <button type="button" onclick="triggerTwsoItemPhoto('No. ${it.no}', 'camera')" title="Abrir cámara directamente" class="px-2.5 py-1.5 rounded-xl bg-red-50 hover:bg-red-100 text-[#EB0A1E] border border-red-200 text-xs font-semibold flex items-center gap-1 transition">
+                <i class="fa-solid fa-camera"></i> Cámara
+              </button>
+              <button type="button" onclick="triggerTwsoItemPhoto('No. ${it.no}', 'gallery')" title="Seleccionar desde galería" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 text-xs font-semibold flex items-center gap-1 transition">
+                <i class="fa-solid fa-images text-blue-600"></i> Galería
+                <span id="twso-photo-badge-${it.no}" class="hidden ml-0.5 px-1.5 py-0.5 rounded-full bg-[#EB0A1E] text-white text-[10px] font-bold">0</span>
+              </button>
+            </div>
+          </div>
+
+          ${guideContent ? `
+            <div>
+              <button type="button" onclick="document.getElementById('twso-guide-${idx}').classList.toggle('hidden')" class="text-[11px] font-semibold text-blue-600 hover:underline flex items-center gap-1">
+                <i class="fa-solid fa-circle-info"></i> Ver criterio y nota de evaluación
+              </button>
+              <div id="twso-guide-${idx}" class="hidden mt-2 p-3 rounded-xl bg-blue-50/70 border border-blue-100 text-xs text-slate-700 space-y-1">
+                ${guideContent}
+              </div>
+            </div>` : ''}
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1">
+            <button type="button" id="twso-btn-${idx}-O" onclick="setTwsoItemEval(${idx},'O')"
+              class="py-2.5 px-2 rounded-xl border border-[#D9DADB] bg-white hover:bg-emerald-50 text-xs font-bold text-slate-700 transition flex items-center justify-center gap-1.5 ${it.eval==='O'?'twso-btn-O':''}">
+              <span class="inline-block w-3.5 h-3.5 rounded-full border-2 ${it.eval==='O'?'border-white bg-white/25':'border-emerald-600 bg-emerald-500'}"></span>
+              <span>Cumple (O)</span>
+            </button>
+            <button type="button" id="twso-btn-${idx}-tri" onclick="setTwsoItemEval(${idx},'Δ')"
+              class="py-2.5 px-2 rounded-xl border border-[#D9DADB] bg-white hover:bg-amber-50 text-xs font-bold text-slate-700 transition flex items-center justify-center gap-1.5 ${it.eval==='Δ'?'twso-btn-tri':''}">
+              <span class="${it.eval==='Δ'?'text-white':'text-amber-500'} text-sm leading-none">▲</span>
+              <span>Parcial (Δ)</span>
+            </button>
+            <button type="button" id="twso-btn-${idx}-X" onclick="setTwsoItemEval(${idx},'X')"
+              class="py-2.5 px-2 rounded-xl border border-[#D9DADB] bg-white hover:bg-red-50 text-xs font-bold text-slate-700 transition flex items-center justify-center gap-1.5 ${it.eval==='X'?'twso-btn-X':''}">
+              <i class="fa-solid fa-xmark text-sm ${it.eval==='X'?'text-white':'text-[#EB0A1E]'}"></i>
+              <span>No Cumple (X)</span>
+            </button>
+            <button type="button" id="twso-btn-${idx}-NA" onclick="setTwsoItemEval(${idx},'N/A')"
+              class="py-2.5 px-2 rounded-xl border border-[#D9DADB] bg-white hover:bg-slate-100 text-xs font-bold text-slate-600 transition flex items-center justify-center gap-1.5 ${it.eval==='N/A'?'twso-btn-NA':''}">
+              <i class="fa-solid fa-minus"></i>
+              <span>N/A</span>
+            </button>
+          </div>
+
+          <input type="text" data-twso-obs-idx="${idx}" value="${escapeHtml(it.obs || '')}" oninput="setTwsoItemObs(${idx}, this.value)"
+            placeholder="Observación / Plan de acción..."
+            class="w-full px-3 py-2 text-xs border border-[#D9DADB] rounded-xl bg-slate-50 focus:bg-white focus:border-[#EB0A1E] focus:outline-none" />
+        </div>`;
+    }
+
     function renderTwsoEditorItems() {
       const t = state.activeTwso;
       const container = document.getElementById('twso-items-container');
       if (!t || !container) return;
 
-      let shownPuesto = false, shownEquip = false, shownOper = false;
+      const mode = state.twsoViewMode || 'completed_top';
+      const indexed = t.items.map((it, idx) => ({ it, idx }));
+      const completedAll = indexed.filter(x => isTwsoItemCompleted(x.it, t));
+      const pendingAll = indexed.filter(x => !isTwsoItemCompleted(x.it, t));
 
-      container.innerHTML = t.items.map((it, idx) => {
-        let banner = '';
-        if (!shownPuesto && it.area === 'Puesto de Lavado') {
-          shownPuesto = true;
-          banner = `
-            <div id="twso-sec-puesto" class="flex items-center justify-between px-4 py-3 rounded-xl bg-blue-50 border border-blue-200 text-blue-900">
-              <div class="flex items-center gap-2.5">
-                <span class="w-7 h-7 rounded-lg bg-blue-600 text-white text-xs font-extrabold flex items-center justify-center">1</span>
-                <div>
-                  <div class="text-xs font-extrabold uppercase tracking-wider">Puesto de Lavado (Ítems 1 al 11)</div>
-                  <div class="text-[11px] text-blue-700">Ponderación del bloque: <b>15%</b> (1.36% por ítem)</div>
-                </div>
-              </div>
-            </div>`;
-        } else if (!shownEquip && it.area === 'Equipamiento / Indumentaria') {
-          shownEquip = true;
-          banner = `
-            <div id="twso-sec-equip" class="mt-6 flex items-center justify-between px-4 py-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-900">
-              <div class="flex items-center gap-2.5">
-                <span class="w-7 h-7 rounded-lg bg-amber-500 text-white text-xs font-extrabold flex items-center justify-center">2</span>
-                <div>
-                  <div class="text-xs font-extrabold uppercase tracking-wider">Equipamiento / Indumentaria (Ítems 12 al 34)</div>
-                  <div class="text-[11px] text-amber-800">Ponderación del bloque: <b>35%</b> (1.52% por ítem)</div>
-                </div>
-              </div>
-            </div>`;
-        } else if (!shownOper && it.area === 'Operación de Lavado') {
-          shownOper = true;
-          banner = `
-            <div id="twso-sec-oper" class="mt-6 flex items-center justify-between px-4 py-3 rounded-xl bg-purple-50 border border-purple-200 text-purple-900">
-              <div class="flex items-center gap-2.5">
-                <span class="w-7 h-7 rounded-lg bg-purple-600 text-white text-xs font-extrabold flex items-center justify-center">3</span>
-                <div>
-                  <div class="text-xs font-extrabold uppercase tracking-wider">Operación de Lavado (Ítems 35 al 39)</div>
-                  <div class="text-[11px] text-purple-700">Ponderación total del bloque: <b>50%</b> (incluye Calidad de Lavado — Ítem 39)</div>
-                </div>
-              </div>
-            </div>`;
-        }
+      const pillEl = document.getElementById('twso-pending-count-pill');
+      if (pillEl) pillEl.textContent = pendingAll.length;
 
-        if (it.isQualityGroup) {
-          const m = calculateTwsoMetrics(t);
-          const qRowsHtml = t.qualityChecks.map((qc, qIdx) => `
-            <div class="p-3 rounded-xl border border-[#D9DADB] bg-slate-50/70 flex flex-col md:flex-row md:items-center justify-between gap-2.5">
-              <div class="flex items-center gap-2 flex-1 min-w-0">
-                <span class="w-6 h-6 rounded-md bg-[#000000] text-white text-[10px] font-bold flex items-center justify-center shrink-0">${qc.id}</span>
-                <span class="text-xs font-semibold text-[#000000]">${escapeHtml(qc.label)}</span>
-              </div>
-              <div class="flex flex-wrap sm:flex-nowrap items-center gap-2">
-                <div class="flex items-center gap-1.5 shrink-0">
-                  <button type="button" id="twso-q-${qIdx}-OK" onclick="setTwsoQualityResult(${qIdx},'OK')"
-                    class="px-3.5 py-1.5 rounded-lg border border-[#D9DADB] bg-white hover:bg-emerald-50 text-xs font-extrabold text-emerald-700 transition ${qc.result==='OK'?'twso-ok-active':''}">
-                    <i class="fa-solid fa-check mr-1"></i>OK
-                  </button>
-                  <button type="button" id="twso-q-${qIdx}-NG" onclick="setTwsoQualityResult(${qIdx},'NG')"
-                    class="px-3.5 py-1.5 rounded-lg border border-[#D9DADB] bg-white hover:bg-red-50 text-xs font-extrabold text-[#EB0A1E] transition ${qc.result==='NG'?'twso-ng-active':''}">
-                    <i class="fa-solid fa-xmark mr-1"></i>NG
-                  </button>
-                </div>
-                <input type="text" data-twso-qobs-idx="${qIdx}" value="${escapeHtml(qc.obs || '')}" oninput="setTwsoQualityObs(${qIdx}, this.value)"
-                  placeholder="Obs. opcional..."
-                  class="w-full sm:w-48 px-2.5 py-1.5 text-[11px] bg-white border border-[#D9DADB] rounded-lg focus:border-[#EB0A1E] focus:outline-none" />
-              </div>
-            </div>`).join('');
-
-          return `
-            <div id="twso-sec-calidad" class="bg-white rounded-2xl border border-purple-200 p-4 sm:p-5 shadow-sm space-y-4">
-              <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-2">
-                <div class="space-y-1 flex-1">
-                  <div class="flex flex-wrap items-center gap-2">
-                    <span class="px-2 py-0.5 rounded-md bg-[#000000] text-white text-[11px] font-bold">No. 39</span>
-                    <span class="px-2 py-0.5 rounded-md bg-purple-50 text-purple-800 border border-purple-200 text-[11px] font-bold">Operación de Lavado</span>
-                    <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 text-[11px] font-bold">25.0% ponderación</span>
-                    <span class="px-2 py-0.5 rounded-md bg-amber-50 text-amber-800 border border-amber-200 text-[10px] font-bold">Prioritario (P)</span>
-                    <span id="twso-q-eval-badge">${renderTwsoSymbolBadge(m.item39Eval)}</span>
+      if (mode === 'sections') {
+        let shownPuesto = false, shownEquip = false, shownOper = false;
+        container.innerHTML = indexed.map(({ it, idx }) => {
+          let banner = '';
+          if (!shownPuesto && it.area === 'Puesto de Lavado') {
+            shownPuesto = true;
+            banner = `
+              <div id="twso-sec-puesto" class="flex items-center justify-between px-4 py-3 rounded-xl bg-blue-50 border border-blue-200 text-blue-900">
+                <div class="flex items-center gap-2.5">
+                  <span class="w-7 h-7 rounded-lg bg-blue-600 text-white text-xs font-extrabold flex items-center justify-center">1</span>
+                  <div>
+                    <div class="text-xs font-extrabold uppercase tracking-wider">Puesto de Lavado (Ítems 1 al 11)</div>
+                    <div class="text-[11px] text-blue-700">Ponderación del bloque: <b>15%</b> (1.36% por ítem)</div>
                   </div>
-                  <p class="text-base font-extrabold text-[#000000] pt-1">${escapeHtml(it.item)} — Verificación de 13 Puntos (OK / NG)</p>
-                  <p class="text-[11px] text-slate-500">${escapeHtml(it.nota)} · <b>OK</b> = Cumple (1.92%) · <b>NG</b> = Not Good / No cumple (0%)</p>
                 </div>
-                <div class="flex items-center gap-2 shrink-0">
-                  <div class="px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-center">
-                    <div class="text-[10px] font-bold uppercase text-slate-400">Calidad OK</div>
-                    <div id="twso-q-summary" class="text-xs font-extrabold text-[#000000] tabular-nums">${m.okCount}/13 (${m.qualityRatioPct.toFixed(1)}%)</div>
+              </div>`;
+          } else if (!shownEquip && it.area === 'Equipamiento / Indumentaria') {
+            shownEquip = true;
+            banner = `
+              <div id="twso-sec-equip" class="mt-6 flex items-center justify-between px-4 py-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-900">
+                <div class="flex items-center gap-2.5">
+                  <span class="w-7 h-7 rounded-lg bg-amber-500 text-white text-xs font-extrabold flex items-center justify-center">2</span>
+                  <div>
+                    <div class="text-xs font-extrabold uppercase tracking-wider">Equipamiento / Indumentaria (Ítems 12 al 34)</div>
+                    <div class="text-[11px] text-amber-800">Ponderación del bloque: <b>35%</b> (1.52% por ítem)</div>
                   </div>
-                  <button type="button" onclick="triggerTwsoItemPhoto('No. 39', 'camera')" title="Abrir cámara directamente" class="px-2.5 py-1.5 rounded-xl bg-red-50 hover:bg-red-100 text-[#EB0A1E] border border-red-200 text-xs font-semibold flex items-center gap-1 transition">
-                    <i class="fa-solid fa-camera"></i> Cámara
-                  </button>
-                  <button type="button" onclick="triggerTwsoItemPhoto('No. 39', 'gallery')" title="Seleccionar desde galería" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 text-xs font-semibold flex items-center gap-1 transition">
-                    <i class="fa-solid fa-images text-blue-600"></i> Galería
-                    <span id="twso-photo-badge-39" class="hidden ml-0.5 px-1.5 py-0.5 rounded-full bg-[#EB0A1E] text-white text-[10px] font-bold">0</span>
-                  </button>
+                </div>
+              </div>`;
+          } else if (!shownOper && it.area === 'Operación de Lavado') {
+            shownOper = true;
+            banner = `
+              <div id="twso-sec-oper" class="mt-6 flex items-center justify-between px-4 py-3 rounded-xl bg-purple-50 border border-purple-200 text-purple-900">
+                <div class="flex items-center gap-2.5">
+                  <span class="w-7 h-7 rounded-lg bg-purple-600 text-white text-xs font-extrabold flex items-center justify-center">3</span>
+                  <div>
+                    <div class="text-xs font-extrabold uppercase tracking-wider">Operación de Lavado (Ítems 35 al 39)</div>
+                    <div class="text-[11px] text-purple-700">Ponderación total del bloque: <b>50%</b> (incluye Calidad de Lavado — Ítem 39)</div>
+                  </div>
+                </div>
+              </div>`;
+          }
+          return `${banner}${buildTwsoItemCardHtml(it, idx, t, { showAreaPill: false })}`;
+        }).join('');
+        updateTwsoPhotoBadges();
+        return;
+      }
+
+      const keepNo = state.twsoKeepInPendingNo;
+      const topCompleted = completedAll.filter(x => x.it.no !== keepNo);
+      const bottomPending = indexed.filter(x => !isTwsoItemCompleted(x.it, t) || x.it.no === keepNo);
+
+      let htmlOut = '';
+
+      if (mode === 'completed_top' && topCompleted.length > 0) {
+        const collapsed = !!state.twsoCompletedCollapsed;
+        htmlOut += `
+          <div class="rounded-2xl border-2 border-emerald-200 bg-emerald-50/40 overflow-hidden">
+            <div class="px-4 py-3 bg-emerald-600 text-white flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <i class="fa-solid fa-circle-check text-base"></i>
+                <div>
+                  <div class="text-xs font-extrabold uppercase tracking-wider">Ítems Completados (${topCompleted.length} de ${t.items.length})</div>
+                  <div class="text-[11px] text-emerald-100">Ya evaluados — podés ocultarlos para trabajar directo sobre los faltantes.</div>
                 </div>
               </div>
-              <div id="twso-q-shape-bar">${renderTwsoItem39ShapeBar(m)}</div>
-              <div class="space-y-2">${qRowsHtml}</div>
-              <input type="text" data-twso-obs-idx="${idx}" value="${escapeHtml(it.obs || '')}" oninput="setTwsoItemObs(${idx}, this.value)"
-                placeholder="Observación / Plan de acción general de Calidad de Lavado..."
-                class="w-full px-3 py-2 text-xs border border-[#D9DADB] rounded-xl bg-slate-50 focus:bg-white focus:border-[#EB0A1E] focus:outline-none" />
-            </div>`;
-        }
-
-        const wPct = (it.weight * 100).toFixed(2);
-        const guideContent = [
-          it.criterio ? `<p><b>Criterio:</b><br>${escapeHtml(it.criterio).replace(/\n/g, '<br>')}</p>` : '',
-          it.nota ? `<p class="pt-1"><b>Nota:</b><br>${escapeHtml(it.nota).replace(/\n/g, '<br>')}</p>` : ''
-        ].filter(Boolean).join('');
-
-        return `${banner}
-          <div class="bg-white rounded-2xl border border-[#D9DADB] p-4 sm:p-5 shadow-sm space-y-3">
-            <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-2">
-              <div class="space-y-1 flex-1">
-                <div class="flex flex-wrap items-center gap-2">
-                  <span class="px-2 py-0.5 rounded-md bg-[#000000] text-white text-[11px] font-bold">No. ${it.no}</span>
-                  <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 text-[11px] font-semibold">${wPct}%</span>
-                  ${it.priority ? `<span class="px-2 py-0.5 rounded-md bg-amber-50 text-amber-800 border border-amber-200 text-[10px] font-bold">Prioritario (P)</span>` : ''}
-                </div>
-                <p class="text-sm font-semibold text-[#000000] pt-1">${escapeHtml(it.item)}</p>
-              </div>
-              <div class="self-start shrink-0 flex items-center gap-1.5">
-                <button type="button" onclick="triggerTwsoItemPhoto('No. ${it.no}', 'camera')" title="Abrir cámara directamente" class="px-2.5 py-1.5 rounded-xl bg-red-50 hover:bg-red-100 text-[#EB0A1E] border border-red-200 text-xs font-semibold flex items-center gap-1 transition">
-                  <i class="fa-solid fa-camera"></i> Cámara
-                </button>
-                <button type="button" onclick="triggerTwsoItemPhoto('No. ${it.no}', 'gallery')" title="Seleccionar desde galería" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 text-xs font-semibold flex items-center gap-1 transition">
-                  <i class="fa-solid fa-images text-blue-600"></i> Galería
-                  <span id="twso-photo-badge-${it.no}" class="hidden ml-0.5 px-1.5 py-0.5 rounded-full bg-[#EB0A1E] text-white text-[10px] font-bold">0</span>
-                </button>
-              </div>
-            </div>
-
-            ${guideContent ? `
-              <div>
-                <button type="button" onclick="document.getElementById('twso-guide-${idx}').classList.toggle('hidden')" class="text-[11px] font-semibold text-blue-600 hover:underline flex items-center gap-1">
-                  <i class="fa-solid fa-circle-info"></i> Ver criterio y nota de evaluación
-                </button>
-                <div id="twso-guide-${idx}" class="hidden mt-2 p-3 rounded-xl bg-blue-50/70 border border-blue-100 text-xs text-slate-700 space-y-1">
-                  ${guideContent}
-                </div>
-              </div>` : ''}
-
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1">
-              <button type="button" id="twso-btn-${idx}-O" onclick="setTwsoItemEval(${idx},'O')"
-                class="py-2.5 px-2 rounded-xl border border-[#D9DADB] bg-white hover:bg-emerald-50 text-xs font-bold text-slate-700 transition flex items-center justify-center gap-1.5 ${it.eval==='O'?'twso-btn-O':''}">
-                <span class="inline-block w-3.5 h-3.5 rounded-full border-2 ${it.eval==='O'?'border-white bg-white/25':'border-emerald-600 bg-emerald-500'}"></span>
-                <span>Cumple (O)</span>
-              </button>
-              <button type="button" id="twso-btn-${idx}-tri" onclick="setTwsoItemEval(${idx},'Δ')"
-                class="py-2.5 px-2 rounded-xl border border-[#D9DADB] bg-white hover:bg-amber-50 text-xs font-bold text-slate-700 transition flex items-center justify-center gap-1.5 ${it.eval==='Δ'?'twso-btn-tri':''}">
-                <span class="${it.eval==='Δ'?'text-white':'text-amber-500'} text-sm leading-none">▲</span>
-                <span>Parcial (Δ)</span>
-              </button>
-              <button type="button" id="twso-btn-${idx}-X" onclick="setTwsoItemEval(${idx},'X')"
-                class="py-2.5 px-2 rounded-xl border border-[#D9DADB] bg-white hover:bg-red-50 text-xs font-bold text-slate-700 transition flex items-center justify-center gap-1.5 ${it.eval==='X'?'twso-btn-X':''}">
-                <i class="fa-solid fa-xmark text-sm ${it.eval==='X'?'text-white':'text-[#EB0A1E]'}"></i>
-                <span>No Cumple (X)</span>
-              </button>
-              <button type="button" id="twso-btn-${idx}-NA" onclick="setTwsoItemEval(${idx},'N/A')"
-                class="py-2.5 px-2 rounded-xl border border-[#D9DADB] bg-white hover:bg-slate-100 text-xs font-bold text-slate-600 transition flex items-center justify-center gap-1.5 ${it.eval==='N/A'?'twso-btn-NA':''}">
-                <i class="fa-solid fa-minus"></i>
-                <span>N/A</span>
+              <button type="button" onclick="toggleTwsoCompletedGroup()" class="px-3 py-1.5 rounded-lg bg-white/20 hover:bg-white/30 text-white text-[11px] font-bold transition flex items-center gap-1.5">
+                <i class="fa-solid ${collapsed ? 'fa-chevron-down' : 'fa-chevron-up'}"></i> ${collapsed ? 'Mostrar completados' : 'Ocultar completados'}
               </button>
             </div>
-
-            <input type="text" data-twso-obs-idx="${idx}" value="${escapeHtml(it.obs || '')}" oninput="setTwsoItemObs(${idx}, this.value)"
-              placeholder="Observación / Plan de acción..."
-              class="w-full px-3 py-2 text-xs border border-[#D9DADB] rounded-xl bg-slate-50 focus:bg-white focus:border-[#EB0A1E] focus:outline-none" />
+            ${collapsed ? '' : `<div class="p-3.5 space-y-3">${topCompleted.map(x => buildTwsoItemCardHtml(x.it, x.idx, t, { showAreaPill: true })).join('')}</div>`}
           </div>`;
-      }).join('');
+      }
+
+      if (bottomPending.length > 0) {
+        htmlOut += `
+          <div id="twso-pending-anchor" class="flex items-center justify-between px-4 py-3 rounded-xl bg-amber-50 border-2 border-amber-300 text-amber-950">
+            <div class="flex items-center gap-2.5">
+              <span class="w-7 h-7 rounded-lg bg-amber-500 text-white text-xs font-extrabold flex items-center justify-center"><i class="fa-solid fa-hourglass-half"></i></span>
+              <div>
+                <div class="text-xs font-extrabold uppercase tracking-wider">Faltan Completar (${pendingAll.length} pendiente${pendingAll.length === 1 ? '' : 's'})</div>
+                <div class="text-[11px] text-amber-800">A medida que completás cada punto, sube automáticamente al bloque superior.</div>
+              </div>
+            </div>
+          </div>
+          <div class="space-y-3.5">
+            ${bottomPending.map(x => buildTwsoItemCardHtml(x.it, x.idx, t, { showAreaPill: true, isKeptNotice: (x.it.no === keepNo && isTwsoItemCompleted(x.it, t)) })).join('')}
+          </div>`;
+      } else {
+        htmlOut += `
+          <div id="twso-pending-anchor" class="p-5 rounded-2xl bg-emerald-50 border-2 border-emerald-300 text-center space-y-1">
+            <div class="text-emerald-700 font-extrabold text-sm"><i class="fa-solid fa-circle-check mr-1.5"></i>¡Todos los ítems TWSO (39/39) están completados!</div>
+            <p class="text-xs text-emerald-700">Ya podés revisar las observaciones o presionar <b>Guardar Auditoría TWSO</b>.</p>
+          </div>`;
+      }
+
+      container.innerHTML = htmlOut;
       updateTwsoPhotoBadges();
     }
 
     window.setTwsoItemEval = function(idx, val) {
       if (!canEditTwso() || !state.activeTwso?.items?.[idx]) return;
-      state.activeTwso.items[idx].eval = val;
-      const keyMap = { 'O': 'O', 'Δ': 'tri', 'X': 'X', 'N/A': 'NA' };
-      Object.entries(keyMap).forEach(([sym, suf]) => {
-        const b = document.getElementById(`twso-btn-${idx}-${suf}`);
-        if (!b) return;
-        b.classList.remove('twso-btn-O', 'twso-btn-tri', 'twso-btn-X', 'twso-btn-NA');
-        if (sym === val) b.classList.add(`twso-btn-${suf}`);
-      });
-      const oSpan = document.querySelector(`#twso-btn-${idx}-O span`);
-      if (oSpan) oSpan.className = `inline-block w-3.5 h-3.5 rounded-full border-2 ${val==='O'?'border-white bg-white/25':'border-emerald-600 bg-emerald-500'}`;
-      const tSpan = document.querySelector(`#twso-btn-${idx}-tri span`);
-      if (tSpan) tSpan.className = `${val==='Δ'?'text-white':'text-amber-500'} text-sm leading-none`;
-      const xIcon = document.querySelector(`#twso-btn-${idx}-X i`);
-      if (xIcon) xIcon.className = `fa-solid fa-xmark text-sm ${val==='X'?'text-white':'text-[#EB0A1E]'}`;
+      syncTwsoDomInputs();
+      const it = state.activeTwso.items[idx];
+      const wasDone = isTwsoItemCompleted(it, state.activeTwso);
+      it.eval = val;
+
+      const mode = state.twsoViewMode || 'completed_top';
+      if (mode !== 'sections') {
+        // Si el usuario marca Δ o X sobre un ítem pendiente, lo dejamos visible en el bloque inferior para que pueda cargar obs/foto sin perderlo
+        if (!wasDone && (val === 'Δ' || val === 'X')) {
+          state.twsoKeepInPendingNo = it.no;
+        } else {
+          state.twsoKeepInPendingNo = null;
+        }
+        renderTwsoEditorItems();
+      } else {
+        const keyMap = { 'O': 'O', 'Δ': 'tri', 'X': 'X', 'N/A': 'NA' };
+        Object.entries(keyMap).forEach(([sym, suf]) => {
+          const b = document.getElementById(`twso-btn-${idx}-${suf}`);
+          if (!b) return;
+          b.classList.remove('twso-btn-O', 'twso-btn-tri', 'twso-btn-X', 'twso-btn-NA');
+          if (sym === val) b.classList.add(`twso-btn-${suf}`);
+        });
+        const oSpan = document.querySelector(`#twso-btn-${idx}-O span`);
+        if (oSpan) oSpan.className = `inline-block w-3.5 h-3.5 rounded-full border-2 ${val==='O'?'border-white bg-white/25':'border-emerald-600 bg-emerald-500'}`;
+        const tSpan = document.querySelector(`#twso-btn-${idx}-tri span`);
+        if (tSpan) tSpan.className = `${val==='Δ'?'text-white':'text-amber-500'} text-sm leading-none`;
+        const xIcon = document.querySelector(`#twso-btn-${idx}-X i`);
+        if (xIcon) xIcon.className = `fa-solid fa-xmark text-sm ${val==='X'?'text-white':'text-[#EB0A1E]'}`;
+      }
       updateTwsoLiveMetrics();
+      scheduleActiveWorkAutosave(true);
     };
 
     window.setTwsoItemObs = function(idx, val) {
-      if (state.activeTwso?.items?.[idx]) state.activeTwso.items[idx].obs = val;
+      if (state.activeTwso?.items?.[idx]) {
+        state.activeTwso.items[idx].obs = val;
+        scheduleActiveWorkAutosave(true);
+      }
     };
 
     window.setTwsoQualityResult = function(qIdx, val) {
       if (!canEditTwso() || !state.activeTwso?.qualityChecks?.[qIdx]) return;
+      const item39 = state.activeTwso.items.find(i => i.isQualityGroup);
+      const wasAllDone = item39 ? isTwsoItemCompleted(item39, state.activeTwso) : false;
+
       state.activeTwso.qualityChecks[qIdx].result = val;
       ['OK', 'NG'].forEach(v => {
         const b = document.getElementById(`twso-q-${qIdx}-${v}`);
@@ -11329,14 +12275,139 @@ function doPost(e) {
       });
       const okCnt = state.activeTwso.qualityChecks.filter(q => q.result === 'OK').length;
       const pctQ = (okCnt / 13) * 100;
-      const item39 = state.activeTwso.items.find(i => i.isQualityGroup);
       if (item39) item39.eval = pctQ >= 90 ? 'O' : pctQ >= 80 ? 'Δ' : 'X';
+
+      const nowAllDone = item39 ? isTwsoItemCompleted(item39, state.activeTwso) : false;
+      if (!wasAllDone && nowAllDone && (state.twsoViewMode || 'completed_top') !== 'sections') {
+        syncTwsoDomInputs();
+        state.twsoKeepInPendingNo = null;
+        renderTwsoEditorItems();
+      }
       updateTwsoLiveMetrics();
+      scheduleActiveWorkAutosave(true);
     };
 
     window.setTwsoQualityObs = function(qIdx, val) {
-      if (state.activeTwso?.qualityChecks?.[qIdx]) state.activeTwso.qualityChecks[qIdx].obs = val;
+      if (state.activeTwso?.qualityChecks?.[qIdx]) {
+        state.activeTwso.qualityChecks[qIdx].obs = val;
+        scheduleActiveWorkAutosave(true);
+      }
     };
+
+    window.pauseCurrentTwsoAudit = async function() {
+      if (!canEditTwso() || !state.activeTwso) return;
+      syncActiveEditorMetaIntoState('twso');
+      const t = state.activeTwso;
+      t.isPausedDraft = true;
+      t.pausedAt = new Date().toISOString();
+      t.ownerEmail = getCurrentOwnerEmail();
+      t.ownerName = state.currentUser?.name || t.auditor || '';
+      t.photoCount = (t.photos || []).filter(p => p && p.dataUrl).length;
+
+      const btn = document.getElementById('btn-pause-twso');
+      const btnTop = document.getElementById('btn-pause-twso-top');
+      if (btn) { btn.disabled = true; btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Pausando...'; }
+      if (btnTop) btnTop.disabled = true;
+
+      const snapshot = JSON.parse(JSON.stringify(t));
+      const idx = state.twsoDrafts.findIndex(d => d.id === snapshot.id);
+      if (idx !== -1) state.twsoDrafts[idx] = snapshot;
+      else state.twsoDrafts.unshift(snapshot);
+
+      await idbPutPhotos(snapshot.id, snapshot.photos || []);
+      let cloudMsg = '';
+      if (state.sheetsCfg.scriptUrl) {
+        const res = await syncDraftToCloud('twso', snapshot, { keepalive: false, uploadPhotos: true });
+        if (res && res.ok) {
+          snapshot.localOnly = false;
+          cloudMsg = ' y sincronizada en la nube (podés continuarla desde otro dispositivo con tu cuenta)';
+        } else {
+          snapshot.localOnly = true;
+          cloudMsg = ' en este dispositivo (actualizá Code.gs v14 para continuarla desde otro dispositivo)';
+        }
+      } else {
+        snapshot.localOnly = true;
+      }
+      saveTwsoDraftsToLS();
+      clearActiveWorkSnapshot(snapshot.id);
+
+      if (btn) { btn.disabled = false; btn.innerHTML = '<i class="fa-solid fa-pause"></i> Pausar y continuar otro día'; }
+      if (btnTop) btnTop.disabled = false;
+
+      state.activeTwso = null;
+      state.twsoKeepInPendingNo = null;
+      document.getElementById('twso-editor-view').classList.add('hidden');
+      document.getElementById('twso-list-view').classList.remove('hidden');
+      renderTwsoPausedDrafts();
+      renderTwsoList();
+      updateNavBadges();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      showToast(`Auditoría TWSO pausada${cloudMsg}.`, 'warning');
+    };
+
+    window.resumeTwsoDraft = async function(draftId) {
+      if (!canEditTwso()) return showToast('Solo usuarios de Calidad pueden continuar auditorías TWSO.', 'error');
+      const draft = getMyTwsoDrafts().find(d => d.id === draftId);
+      if (!draft) return showToast('No se encontró el borrador TWSO o pertenece a otro usuario.', 'error');
+      await ensurePhotosLoadedForRecord(draft, 'twso');
+      openTwsoEditorWith({ ...draft, isPausedDraft: true }, !!draft.isEditingSaved);
+      showToast('Auditoría TWSO retomada donde la dejaste', 'info');
+    };
+
+    window.deleteTwsoDraft = async function(draftId) {
+      const draft = getMyTwsoDrafts().find(d => d.id === draftId);
+      if (!draft) return;
+      if (!confirm(`¿Descartar la auditoría TWSO pausada de ${draft.branch} (${formatDateDDMMYYYY(draft.date)})? Se perderán las respuestas guardadas.`)) return;
+      state.twsoDrafts = state.twsoDrafts.filter(d => d.id !== draftId);
+      saveTwsoDraftsToLS();
+      clearActiveWorkSnapshot(draftId);
+      await idbDeletePhotos(draftId);
+      await deleteDraftFromCloud(draftId, true);
+      renderTwsoPausedDrafts();
+      updateNavBadges();
+      showToast('Borrador TWSO descartado', 'info');
+    };
+
+    function renderTwsoPausedDrafts() {
+      const card = document.getElementById('twso-paused-card');
+      const listEl = document.getElementById('twso-paused-list');
+      const countEl = document.getElementById('twso-paused-count');
+      if (!card || !listEl) return;
+      const mine = canEditTwso() ? getMyTwsoDrafts() : [];
+      if (!mine.length) {
+        card.classList.add('hidden');
+        return;
+      }
+      card.classList.remove('hidden');
+      if (countEl) countEl.textContent = mine.length;
+      listEl.innerHTML = mine.map(d => {
+        const m = calculateTwsoMetrics(d);
+        const pendingCnt = (d.items || []).filter(it => !isTwsoItemCompleted(it, d)).length;
+        const pausedDate = d.pausedAt ? String(d.pausedAt).replace('T', ' ').slice(0, 16) : formatDateDDMMYYYY(d.date);
+        return `
+          <div class="bg-white rounded-xl border border-amber-200 p-3.5 shadow-sm flex flex-col justify-between gap-3">
+            <div class="space-y-1">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-extrabold text-sm text-[#000000] truncate">${escapeHtml(d.branch || 'TWSO')}${d.dealerCode ? ' (' + escapeHtml(d.dealerCode) + ')' : ''}</span>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-200 whitespace-nowrap tabular-nums">${m.answered}/${m.totalItems} · Faltan ${pendingCnt}</span>
+              </div>
+              <div class="text-[11px] text-slate-500 flex flex-wrap gap-x-2 gap-y-0.5">
+                <span><i class="fa-regular fa-calendar mr-1"></i>${formatDateDDMMYYYY(d.date)}</span>
+                <span><i class="fa-solid fa-clock-rotate-left mr-1"></i>Pausada: ${escapeHtml(pausedDate)}</span>
+                <span><i class="fa-solid fa-camera mr-1"></i>${Math.max(Number(d.photoCount || 0), (d.photos || []).length)} fotos</span>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 pt-1">
+              <button type="button" onclick="resumeTwsoDraft('${d.id}')" class="flex-1 py-2 px-3 bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold rounded-lg shadow-sm transition flex items-center justify-center gap-1.5">
+                <i class="fa-solid fa-play"></i> Continuar Auditoría
+              </button>
+              <button type="button" onclick="deleteTwsoDraft('${d.id}')" title="Descartar borrador" class="p-2 bg-slate-100 hover:bg-red-100 text-slate-500 hover:text-[#EB0A1E] rounded-lg transition">
+                <i class="fa-solid fa-trash text-xs"></i>
+              </button>
+            </div>
+          </div>`;
+      }).join('');
+    }
 
     function updateTwsoLiveMetrics() {
       const t = state.activeTwso;
@@ -11383,6 +12454,7 @@ function doPost(e) {
       }
       e.target.value = '';
       renderTwsoPhotosGallery();
+      scheduleActiveWorkAutosave(true);
       if (files.length) showToast(`${files.length} foto(s) agregada(s) a ${tag}`, 'success');
     };
 
@@ -11468,27 +12540,45 @@ function doPost(e) {
             twso: payloadTwso
           });
           if (res.ok) {
+            savedCopy.localOnly = false;
             const pRes = await uploadPhotosToDrive(savedCopy.id, 'twso', savedCopy.photos || []);
-            if (pRes && pRes.ok) saveTwsoToLS();
+            saveTwsoToLS();
             const warn = (pRes && !pRes.ok && !pRes.skipped && savedCopy.photoCount > 0)
-              ? ' (fotos en este equipo; actualizá Code.gs v10 para Drive)'
+              ? ' (fotos en este equipo; actualizá Code.gs v13 para Drive)'
               : '';
             showToast(`Auditoría TWSO guardada y sincronizada (${m.totalPct.toFixed(1)}%)${warn}`, warn ? 'warning' : 'success');
-          } else showToast('Guardado local; Sheets respondió: ' + (res.error || 'Actualizá Code.gs v10'), 'warning');
+          } else {
+            savedCopy.localOnly = true;
+            saveTwsoToLS();
+            showToast('Guardado local; Sheets respondió: ' + (res.error || 'Actualizá Code.gs v13'), 'warning');
+          }
         } catch {
+          savedCopy.localOnly = true;
+          saveTwsoToLS();
           showToast('Auditoría TWSO guardada localmente (error al conectar con Sheets)', 'warning');
         }
       } else {
+        savedCopy.localOnly = true;
+        saveTwsoToLS();
         showToast(`Auditoría TWSO guardada (${m.totalPct.toFixed(1)}%)`, 'success');
       }
+
+      // Limpiar borrador pausado (si venía de uno) sin borrar las fotos de Drive porque ahora son de la auditoría final
+      state.twsoDrafts = (state.twsoDrafts || []).filter(d => d.id !== savedCopy.id);
+      saveTwsoDraftsToLS();
+      clearActiveWorkSnapshot(savedCopy.id);
+      deleteDraftFromCloud(savedCopy.id, false);
 
       btn.disabled = false;
       btn.innerHTML = '<i class="fa-solid fa-floppy-disk"></i> Guardar Auditoría TWSO';
       state.activeTwso = null;
+      state.twsoKeepInPendingNo = null;
       document.getElementById('twso-editor-view').classList.add('hidden');
       document.getElementById('twso-list-view').classList.remove('hidden');
       populateTwsoFilterOptions();
+      renderTwsoPausedDrafts();
       renderTwsoList();
+      updateNavBadges();
       openTwsoDetailModal(savedCopy.id);
     };
 
@@ -12194,6 +13284,7 @@ function doPost(e) {
     function initEmTabView() {
       updateEmAccessUI();
       populateEmFilterOptions();
+      renderEmPausedDrafts();
       if (!state.activeEm) {
         document.getElementById('em-editor-view')?.classList.add('hidden');
         document.getElementById('em-list-view')?.classList.remove('hidden');
@@ -12299,6 +13390,7 @@ function doPost(e) {
       const br = document.getElementById('em-branch')?.value || '';
       const codeEl = document.getElementById('em-dealer-code');
       if (codeEl && EM_BRANCH_CODES[br]) codeEl.value = EM_BRANCH_CODES[br];
+      scheduleActiveWorkAutosave(true);
     };
 
     function openEmEditorWithRecord(record, isEditing = false) {
@@ -12306,6 +13398,10 @@ function doPost(e) {
       state.activeEm = JSON.parse(JSON.stringify(record));
       state.activeEm.items = normalizeEmItems(state.activeEm.items);
       state.activeEm.photos = Array.isArray(state.activeEm.photos) ? state.activeEm.photos : [];
+      state.activeEm.ownerEmail = getCurrentOwnerEmail();
+      state.activeEm.ownerName = state.currentUser?.name || state.activeEm.auditor || '';
+      state.activeEm.isEditingSaved = !!isEditing;
+      state.emKeepInPendingNo = null;
 
       const bSel = document.getElementById('em-branch');
       const allowedEmBranches = [...EM_ALLOWED_BRANCHES];
@@ -12318,16 +13414,20 @@ function doPost(e) {
       document.getElementById('em-date').value = state.activeEm.date || getTodayISO();
       document.getElementById('em-auditor').value = state.activeEm.auditor || state.currentUser?.name || '';
       document.getElementById('em-general-obs').value = state.activeEm.generalObs || '';
-      document.getElementById('em-editor-title').innerHTML = isEditing
-        ? `<i class="fa-solid fa-pen-to-square text-[#EB0A1E]"></i> Editando Auditoría EM — ${escapeHtml(state.activeEm.branch)}`
-        : `<i class="fa-solid fa-gauge-high text-[#EB0A1E]"></i> Nueva Auditoría EM`;
+      document.getElementById('em-editor-title').innerHTML = state.activeEm.isPausedDraft
+        ? `<i class="fa-solid fa-play text-amber-400"></i> Continuando EM Pausada — ${escapeHtml(state.activeEm.branch)} (${formatDateDDMMYYYY(state.activeEm.date)})`
+        : (isEditing
+          ? `<i class="fa-solid fa-pen-to-square text-[#EB0A1E]"></i> Editando Auditoría EM — ${escapeHtml(state.activeEm.branch)}`
+          : `<i class="fa-solid fa-gauge-high text-[#EB0A1E]"></i> Nueva Auditoría EM`);
 
       document.getElementById('em-list-view').classList.add('hidden');
       document.getElementById('em-editor-view').classList.remove('hidden');
 
+      updateEmViewModeButtons();
       renderEmEditorItems();
       renderEmPhotosGallery();
       updateEmLiveMetrics();
+      persistActiveWorkNow();
       pushAuditHistoryGuard();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -12389,241 +13489,347 @@ function doPost(e) {
       if (genEl) em.generalObs = genEl.value.trim();
     }
 
+    function isEmItemCompleted(it) {
+      if (!it) return false;
+      const ev = String(it.eval || '');
+      if (ev === 'N/A') return true;
+      if (it.subChecks && it.subChecks.length && it.subRule) {
+        const answeredSub = it.subChecks.filter(sc => it.subResults?.[sc.id] === 'OK' || it.subResults?.[sc.id] === 'NG').length;
+        return answeredSub === it.subChecks.length && ['O', 'Δ', 'X', 'N/A'].includes(ev);
+      }
+      return ['O', 'Δ', 'X', 'N/A'].includes(ev);
+    }
+
+    function updateEmViewModeButtons() {
+      const mode = state.emViewMode || 'completed_top';
+      ['completed_top', 'pending_only', 'sections'].forEach(m => {
+        const btn = document.getElementById(`em-mode-${m}`);
+        if (!btn) return;
+        const active = (m === mode);
+        btn.className = active
+          ? 'px-2.5 py-1 rounded-lg text-[11px] font-bold border transition bg-[#000000] text-white border-[#000000]'
+          : 'px-2.5 py-1 rounded-lg text-[11px] font-bold border transition bg-white text-slate-700 border-[#D9DADB] hover:bg-slate-50';
+      });
+      document.getElementById('em-section-jumps')?.classList.toggle('hidden', mode !== 'sections');
+    }
+
+    window.setEmViewMode = function(mode) {
+      syncEmDomInputs();
+      state.emViewMode = mode;
+      state.emKeepInPendingNo = null;
+      updateEmViewModeButtons();
+      renderEmEditorItems();
+    };
+
+    window.toggleEmCompletedGroup = function() {
+      syncEmDomInputs();
+      state.emCompletedCollapsed = !state.emCompletedCollapsed;
+      renderEmEditorItems();
+    };
+
+    window.moveEmKeepToCompleted = function() {
+      syncEmDomInputs();
+      state.emKeepInPendingNo = null;
+      renderEmEditorItems();
+    };
+
+    window.jumpToEmPending = function() {
+      if (state.emViewMode === 'sections') {
+        state.emViewMode = 'completed_top';
+        updateEmViewModeButtons();
+        renderEmEditorItems();
+      }
+      const el = document.getElementById('em-pending-anchor');
+      if (!el) return showToast('¡Todos los ítems EM están completados!', 'success');
+      const y = el.getBoundingClientRect().top + window.scrollY - 220;
+      window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+    };
+
+    function buildEmItemCardHtml(it, idx, { isKeptNotice = false } = {}) {
+      const done = isEmItemCompleted(it);
+      const guideParts = [];
+      if (it.metodo) guideParts.push(`<div><b>Método de Evaluación:</b><br>${escapeHtml(it.metodo).replace(/\n/g, '<br>')}</div>`);
+      if (it.criterio) guideParts.push(`<div><b>Criterio:</b><br>${escapeHtml(it.criterio).replace(/\n/g, '<br>')}</div>`);
+      if (it.ayuda) guideParts.push(`<div><b>Ayuda:</b><br>${escapeHtml(it.ayuda).replace(/\n/g, '<br>')}</div>`);
+      const guideContent = guideParts.join('<div class="pt-1"></div>');
+
+      let counterHtml = '';
+      if (it.counter) {
+        const cRes = evaluateEmCounter(it);
+        const pctText = (cRes && cRes.total > 0)
+          ? `${cRes.a} ${it.counter.labelA} / ${cRes.b} ${it.counter.labelB} · Total: ${cRes.total} · <b>${cRes.pct.toFixed(1)}%</b>${it.counter.rule === 'pct100_gt80' ? ` (dif: ${cRes.diffPct.toFixed(1)}%)` : ''}`
+          : `Completá los valores numéricos de <b>${escapeHtml(it.counter.labelA)}</b> y <b>${escapeHtml(it.counter.labelB)}</b> para calcular el % y asignar Ο / Δ / × automáticamente`;
+        counterHtml = `
+          <div class="rounded-xl border border-blue-200 bg-blue-50/40 p-3.5 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-[#000000] flex items-center gap-1.5">
+                <i class="fa-solid fa-calculator text-[#EB0A1E]"></i> Registro numérico — Cálculo automático de Ο / Δ / ×
+              </span>
+              <span id="em-cnt-badge-${idx}">${renderTwsoSymbolBadge(cRes?.eval || it.eval)}</span>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 items-end">
+              <div>
+                <label class="block text-[10px] font-bold uppercase text-emerald-700 mb-1">${escapeHtml(it.counter.labelA)}</label>
+                <input type="number" min="0" step="1" inputmode="numeric" data-em-cnt-a="${idx}" value="${escapeHtml(it.valA || '')}"
+                  oninput="setEmCounterVal(${idx}, 'valA', this.value)" onblur="onEmCounterBlur(${idx})" placeholder="0"
+                  class="w-full px-3 py-2 text-sm font-extrabold text-[#000000] bg-white border border-emerald-300 rounded-xl focus:border-emerald-600 focus:outline-none tabular-nums" />
+              </div>
+              <div>
+                <label class="block text-[10px] font-bold uppercase text-[#EB0A1E] mb-1">${escapeHtml(it.counter.labelB)}</label>
+                <input type="number" min="0" step="1" inputmode="numeric" data-em-cnt-b="${idx}" value="${escapeHtml(it.valB || '')}"
+                  oninput="setEmCounterVal(${idx}, 'valB', this.value)" onblur="onEmCounterBlur(${idx})" placeholder="0"
+                  class="w-full px-3 py-2 text-sm font-extrabold text-[#000000] bg-white border border-red-300 rounded-xl focus:border-[#EB0A1E] focus:outline-none tabular-nums" />
+              </div>
+              <div class="col-span-2 bg-white rounded-xl border border-[#D9DADB] px-3 py-2 flex flex-col justify-center min-h-[42px]">
+                <span class="text-[10px] font-bold uppercase text-slate-400">Resultado calculado</span>
+                <div id="em-cnt-summary-${idx}" class="text-xs text-[#000000] tabular-nums leading-snug">${pctText}</div>
+              </div>
+            </div>
+            <div id="em-cnt-shapebar-${idx}">
+              ${renderEmAutoShapeBar(cRes?.eval || '', it.counter.rangeO, it.counter.rangeTri, it.counter.rangeX)}
+            </div>
+          </div>`;
+      }
+
+      let subChecksHtml = '';
+      if (it.subChecks && it.subChecks.length) {
+        const hasAutoSub = !!it.subRule;
+        const sRes = hasAutoSub ? evaluateEmSubChecks(it) : null;
+        const okCnt = it.subChecks.filter(sc => it.subResults?.[sc.id] === 'OK').length;
+        const ngCnt = it.subChecks.filter(sc => it.subResults?.[sc.id] === 'NG').length;
+        const pctSubTxt = (hasAutoSub && sRes && sRes.answered > 0) ? ` · ${sRes.pct.toFixed(1)}% OK` : '';
+        subChecksHtml = `
+          <div class="rounded-xl border border-[#D9DADB] bg-slate-50/70 p-3.5 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-[#000000]">
+                <i class="fa-solid fa-list-check text-[#EB0A1E] mr-1"></i>Sub-controles de verificación (${it.subChecks.length} puntos · OK / NG · ${hasAutoSub ? 'cálculo automático' : 'evaluación manual'})
+              </span>
+              <div class="flex items-center gap-2">
+                <span id="em-sub-summary-${idx}" class="text-[11px] font-bold text-[#58595B] tabular-nums">
+                  <span class="text-emerald-700">${okCnt} OK</span> · <span class="text-[#EB0A1E]">${ngCnt} NG</span> / ${it.subChecks.length}${pctSubTxt}
+                </span>
+                ${hasAutoSub ? `<span id="em-sub-badge-${idx}">${renderTwsoSymbolBadge(sRes?.eval || it.eval)}</span>` : ''}
+              </div>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
+              ${it.subChecks.map(sc => {
+                const res = it.subResults?.[sc.id] || '';
+                const isMajor = (it.subRule?.majorIds || []).includes(Number(sc.id));
+                return `
+                  <div class="px-2.5 py-2 rounded-lg border border-[#D9DADB] bg-white flex items-center justify-between gap-2">
+                    <span class="text-[11px] font-semibold text-[#000000] leading-snug">${escapeHtml(sc.label)}${isMajor ? ' <span class="text-[9px] font-extrabold text-[#EB0A1E] uppercase">(Mayor)</span>' : ''}</span>
+                    <div class="flex items-center gap-1 shrink-0">
+                      <button type="button" id="em-sub-${idx}-${sc.id}-OK" onclick="setEmSubCheck(${idx}, ${sc.id}, 'OK')"
+                        class="px-2.5 py-1 rounded-md border border-[#D9DADB] bg-white hover:bg-emerald-50 text-[10px] font-extrabold text-emerald-700 transition ${res==='OK'?'twso-ok-active':''}">OK</button>
+                      <button type="button" id="em-sub-${idx}-${sc.id}-NG" onclick="setEmSubCheck(${idx}, ${sc.id}, 'NG')"
+                        class="px-2.5 py-1 rounded-md border border-[#D9DADB] bg-white hover:bg-red-50 text-[10px] font-extrabold text-[#EB0A1E] transition ${res==='NG'?'twso-ng-active':''}">NG</button>
+                    </div>
+                  </div>`;
+              }).join('')}
+            </div>
+            <div id="em-sub-note-${idx}" class="${sRes?.note ? '' : 'hidden'} text-[11px] font-bold text-[#EB0A1E] bg-red-50 border border-red-200 rounded-lg px-2.5 py-1.5">
+              ${sRes?.note ? '<i class="fa-solid fa-triangle-exclamation mr-1"></i>' + escapeHtml(sRes.note) : ''}
+            </div>
+            ${it.subRule ? `<div id="em-sub-shapebar-${idx}">${renderEmAutoShapeBar(sRes?.eval || '', it.subRule.rangeO, it.subRule.rangeTri, it.subRule.rangeX)}</div>` : ''}
+          </div>`;
+      }
+
+      return `
+        <div class="bg-white rounded-2xl border ${isKeptNotice ? 'border-amber-400 ring-2 ring-amber-200' : (done ? 'border-emerald-200' : 'border-[#D9DADB]')} p-4 sm:p-5 shadow-sm space-y-3">
+          ${isKeptNotice ? `
+            <div class="flex flex-wrap items-center justify-between gap-2 px-3 py-1.5 rounded-xl bg-amber-50 border border-amber-200 text-[11px] text-amber-900">
+              <span><i class="fa-solid fa-pen mr-1"></i><b>Ítem marcado:</b> agregá observación o foto si necesitás, o pasá al siguiente ítem.</span>
+              <button type="button" onclick="moveEmKeepToCompleted()" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-bold transition">
+                <i class="fa-solid fa-arrow-up mr-1"></i>Subir a completados
+              </button>
+            </div>` : ''}
+          <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-2">
+            <div class="space-y-1 flex-1">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="px-2 py-0.5 rounded-md bg-[#000000] text-white text-[11px] font-bold">Ítem ${it.no}</span>
+                <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 text-[11px] font-bold">2 pts</span>
+                <span class="px-2 py-0.5 rounded-md bg-red-50 text-[#EB0A1E] border border-red-200 text-[10px] font-bold">Sector: ${escapeHtml(it.sector)}</span>
+                ${it.subarea ? `<span class="px-2 py-0.5 rounded-md bg-slate-50 text-[#58595B] border border-[#D9DADB] text-[10px] font-semibold">${escapeHtml(it.subarea)}</span>` : ''}
+                ${done && !isKeptNotice ? `<span class="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold"><i class="fa-solid fa-check mr-0.5"></i>Completado</span>` : ''}
+              </div>
+              <p class="text-sm font-semibold text-[#000000] pt-1">${escapeHtml(it.item)}</p>
+            </div>
+            <div class="self-start shrink-0 flex items-center gap-1.5">
+              <button type="button" onclick="triggerEmItemPhoto('Ítem ${it.no}', 'camera')" title="Abrir cámara directamente" class="px-2.5 py-1.5 rounded-xl bg-red-50 hover:bg-red-100 text-[#EB0A1E] border border-red-200 text-xs font-semibold flex items-center gap-1 transition">
+                <i class="fa-solid fa-camera"></i> Cámara
+              </button>
+              <button type="button" onclick="triggerEmItemPhoto('Ítem ${it.no}', 'gallery')" title="Seleccionar desde galería" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 text-xs font-semibold flex items-center gap-1 transition">
+                <i class="fa-solid fa-images text-blue-600"></i> Galería
+                <span id="em-photo-badge-${it.no}" class="hidden ml-0.5 px-1.5 py-0.5 rounded-full bg-[#EB0A1E] text-white text-[10px] font-bold">0</span>
+              </button>
+            </div>
+          </div>
+
+          ${guideContent ? `
+            <div>
+              <button type="button" onclick="document.getElementById('em-guide-${idx}').classList.toggle('hidden')" class="text-[11px] font-semibold text-blue-600 hover:underline flex items-center gap-1">
+                <i class="fa-solid fa-circle-info"></i> Ver método, criterio y ayuda
+              </button>
+              <div id="em-guide-${idx}" class="hidden mt-2 p-3 rounded-xl bg-blue-50/70 border border-blue-100 text-xs text-slate-700 space-y-1">
+                ${guideContent}
+              </div>
+            </div>` : ''}
+
+          ${counterHtml}
+          ${subChecksHtml}
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1">
+            <button type="button" id="em-btn-${idx}-O" onclick="setEmItemEval(${idx},'O')"
+              class="py-2.5 px-2 rounded-xl border border-[#D9DADB] bg-white hover:bg-emerald-50 text-xs font-bold text-slate-700 transition flex items-center justify-center gap-1.5 ${it.eval==='O'?'twso-btn-O':''}">
+              <span class="inline-block w-3.5 h-3.5 rounded-full border-2 ${it.eval==='O'?'border-white bg-white/25':'border-emerald-600 bg-emerald-500'}"></span>
+              <span>Cumple (O · 2)</span>
+            </button>
+            <button type="button" id="em-btn-${idx}-tri" onclick="setEmItemEval(${idx},'Δ')"
+              class="py-2.5 px-2 rounded-xl border border-[#D9DADB] bg-white hover:bg-amber-50 text-xs font-bold text-slate-700 transition flex items-center justify-center gap-1.5 ${it.eval==='Δ'?'twso-btn-tri':''}">
+              <span class="${it.eval==='Δ'?'text-white':'text-amber-500'} text-sm leading-none">▲</span>
+              <span>Parcial (Δ · 1)</span>
+            </button>
+            <button type="button" id="em-btn-${idx}-X" onclick="setEmItemEval(${idx},'X')"
+              class="py-2.5 px-2 rounded-xl border border-[#D9DADB] bg-white hover:bg-red-50 text-xs font-bold text-slate-700 transition flex items-center justify-center gap-1.5 ${it.eval==='X'?'twso-btn-X':''}">
+              <i class="fa-solid fa-xmark text-sm ${it.eval==='X'?'text-white':'text-[#EB0A1E]'}"></i>
+              <span>No Cumple (X · 0)</span>
+            </button>
+            <button type="button" id="em-btn-${idx}-NA" onclick="setEmItemEval(${idx},'N/A')"
+              class="py-2.5 px-2 rounded-xl border border-[#D9DADB] bg-white hover:bg-slate-100 text-xs font-bold text-slate-600 transition flex items-center justify-center gap-1.5 ${it.eval==='N/A'?'twso-btn-NA':''}">
+              <i class="fa-solid fa-minus"></i>
+              <span>N/A</span>
+            </button>
+          </div>
+
+          <input type="text" data-em-obs-idx="${idx}" value="${escapeHtml(it.obs || '')}" oninput="setEmItemObs(${idx}, this.value)"
+            placeholder="Observación / Plan de acción..."
+            class="w-full px-3 py-2 text-xs border border-[#D9DADB] rounded-xl bg-slate-50 focus:bg-white focus:border-[#EB0A1E] focus:outline-none" />
+        </div>`;
+    }
+
     function renderEmEditorItems() {
       const em = state.activeEm;
       const container = document.getElementById('em-items-container');
       if (!em || !container) return;
 
-      let shownConceptos = false, shownGerencia = false, shownKaizen = false, shownOtros = false;
+      const mode = state.emViewMode || 'completed_top';
+      const indexed = em.items.map((it, idx) => ({ it, idx }));
+      const completedAll = indexed.filter(x => isEmItemCompleted(x.it));
+      const pendingAll = indexed.filter(x => !isEmItemCompleted(x.it));
 
-      container.innerHTML = em.items.map((it, idx) => {
-        let banner = '';
-        if (!shownConceptos && it.area === 'Conceptos del Servicio de Mantenimiento Express') {
-          shownConceptos = true;
-          banner = `
-            <div id="em-sec-conceptos" class="flex items-center justify-between px-4 py-3 rounded-xl bg-red-50 border border-red-200 text-[#000000]">
-              <div class="flex items-center gap-2.5">
-                <span class="w-7 h-7 rounded-lg bg-[#EB0A1E] text-white text-xs font-extrabold flex items-center justify-center">1</span>
+      const pillEl = document.getElementById('em-pending-count-pill');
+      if (pillEl) pillEl.textContent = pendingAll.length;
+
+      if (mode === 'sections') {
+        let shownConceptos = false, shownGerencia = false, shownKaizen = false, shownOtros = false;
+        container.innerHTML = indexed.map(({ it, idx }) => {
+          let banner = '';
+          if (!shownConceptos && it.area === 'Conceptos del Servicio de Mantenimiento Express') {
+            shownConceptos = true;
+            banner = `
+              <div id="em-sec-conceptos" class="flex items-center justify-between px-4 py-3 rounded-xl bg-red-50 border border-red-200 text-[#000000]">
+                <div class="flex items-center gap-2.5">
+                  <span class="w-7 h-7 rounded-lg bg-[#EB0A1E] text-white text-xs font-extrabold flex items-center justify-center">1</span>
+                  <div>
+                    <div class="text-xs font-extrabold uppercase tracking-wider">Conceptos del Servicio de Mantenimiento Express (Ítems 1 al 11)</div>
+                    <div class="text-[11px] text-[#58595B]">Puntaje del bloque: <b>22 pts</b> (2 pts por ítem)</div>
+                  </div>
+                </div>
+              </div>`;
+          } else if (!shownGerencia && it.area === 'Gerencia del negocio') {
+            shownGerencia = true;
+            banner = `
+              <div id="em-sec-gerencia" class="mt-6 flex items-center justify-between px-4 py-3 rounded-xl bg-blue-50 border border-blue-200 text-blue-900">
+                <div class="flex items-center gap-2.5">
+                  <span class="w-7 h-7 rounded-lg bg-blue-600 text-white text-xs font-extrabold flex items-center justify-center">2</span>
+                  <div>
+                    <div class="text-xs font-extrabold uppercase tracking-wider">Gerencia del Negocio (Ítem 12)</div>
+                    <div class="text-[11px] text-blue-700">Puntaje del bloque: <b>2 pts</b></div>
+                  </div>
+                </div>
+              </div>`;
+          } else if (!shownKaizen && it.area === 'Conceptos Kaizen y TPS') {
+            shownKaizen = true;
+            banner = `
+              <div id="em-sec-kaizen" class="mt-6 flex items-center justify-between px-4 py-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-900">
+                <div class="flex items-center gap-2.5">
+                  <span class="w-7 h-7 rounded-lg bg-amber-500 text-white text-xs font-extrabold flex items-center justify-center">3</span>
+                  <div>
+                    <div class="text-xs font-extrabold uppercase tracking-wider">Conceptos Kaizen y TPS (Ítems 13 al 49)</div>
+                    <div class="text-[11px] text-amber-800">Puntaje del bloque: <b>74 pts</b> (2 pts por ítem)</div>
+                  </div>
+                </div>
+              </div>`;
+          } else if (!shownOtros && it.area === 'Otros') {
+            shownOtros = true;
+            banner = `
+              <div id="em-sec-otros" class="mt-6 flex items-center justify-between px-4 py-3 rounded-xl bg-slate-100 border border-[#D9DADB] text-[#000000]">
+                <div class="flex items-center gap-2.5">
+                  <span class="w-7 h-7 rounded-lg bg-[#000000] text-white text-xs font-extrabold flex items-center justify-center">4</span>
+                  <div>
+                    <div class="text-xs font-extrabold uppercase tracking-wider">Otros — 4S (Ítem 50)</div>
+                    <div class="text-[11px] text-[#58595B]">Puntaje del bloque: <b>2 pts</b></div>
+                  </div>
+                </div>
+              </div>`;
+          }
+          return `${banner}${buildEmItemCardHtml(it, idx, {})}`;
+        }).join('');
+        updateEmPhotoBadges();
+        return;
+      }
+
+      const keepNo = state.emKeepInPendingNo;
+      const topCompleted = completedAll.filter(x => x.it.no !== keepNo);
+      const bottomPending = indexed.filter(x => !isEmItemCompleted(x.it) || x.it.no === keepNo);
+
+      let htmlOut = '';
+
+      if (mode === 'completed_top' && topCompleted.length > 0) {
+        const collapsed = !!state.emCompletedCollapsed;
+        htmlOut += `
+          <div class="rounded-2xl border-2 border-emerald-200 bg-emerald-50/40 overflow-hidden">
+            <div class="px-4 py-3 bg-emerald-600 text-white flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <i class="fa-solid fa-circle-check text-base"></i>
                 <div>
-                  <div class="text-xs font-extrabold uppercase tracking-wider">Conceptos del Servicio de Mantenimiento Express (Ítems 1 al 11)</div>
-                  <div class="text-[11px] text-[#58595B]">Puntaje del bloque: <b>22 pts</b> (2 pts por ítem)</div>
+                  <div class="text-xs font-extrabold uppercase tracking-wider">Ítems Completados (${topCompleted.length} de ${em.items.length})</div>
+                  <div class="text-[11px] text-emerald-100">Ya evaluados — podés ocultarlos para trabajar directo sobre los faltantes.</div>
                 </div>
               </div>
-            </div>`;
-        } else if (!shownGerencia && it.area === 'Gerencia del negocio') {
-          shownGerencia = true;
-          banner = `
-            <div id="em-sec-gerencia" class="mt-6 flex items-center justify-between px-4 py-3 rounded-xl bg-blue-50 border border-blue-200 text-blue-900">
-              <div class="flex items-center gap-2.5">
-                <span class="w-7 h-7 rounded-lg bg-blue-600 text-white text-xs font-extrabold flex items-center justify-center">2</span>
-                <div>
-                  <div class="text-xs font-extrabold uppercase tracking-wider">Gerencia del Negocio (Ítem 12)</div>
-                  <div class="text-[11px] text-blue-700">Puntaje del bloque: <b>2 pts</b></div>
-                </div>
-              </div>
-            </div>`;
-        } else if (!shownKaizen && it.area === 'Conceptos Kaizen y TPS') {
-          shownKaizen = true;
-          banner = `
-            <div id="em-sec-kaizen" class="mt-6 flex items-center justify-between px-4 py-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-900">
-              <div class="flex items-center gap-2.5">
-                <span class="w-7 h-7 rounded-lg bg-amber-500 text-white text-xs font-extrabold flex items-center justify-center">3</span>
-                <div>
-                  <div class="text-xs font-extrabold uppercase tracking-wider">Conceptos Kaizen y TPS (Ítems 13 al 49)</div>
-                  <div class="text-[11px] text-amber-800">Puntaje del bloque: <b>74 pts</b> (2 pts por ítem)</div>
-                </div>
-              </div>
-            </div>`;
-        } else if (!shownOtros && it.area === 'Otros') {
-          shownOtros = true;
-          banner = `
-            <div id="em-sec-otros" class="mt-6 flex items-center justify-between px-4 py-3 rounded-xl bg-slate-100 border border-[#D9DADB] text-[#000000]">
-              <div class="flex items-center gap-2.5">
-                <span class="w-7 h-7 rounded-lg bg-[#000000] text-white text-xs font-extrabold flex items-center justify-center">4</span>
-                <div>
-                  <div class="text-xs font-extrabold uppercase tracking-wider">Otros — 4S (Ítem 50)</div>
-                  <div class="text-[11px] text-[#58595B]">Puntaje del bloque: <b>2 pts</b></div>
-                </div>
-              </div>
-            </div>`;
-        }
-
-        const guideParts = [];
-        if (it.metodo) guideParts.push(`<div><b>Método de Evaluación:</b><br>${escapeHtml(it.metodo).replace(/\n/g, '<br>')}</div>`);
-        if (it.criterio) guideParts.push(`<div><b>Criterio:</b><br>${escapeHtml(it.criterio).replace(/\n/g, '<br>')}</div>`);
-        if (it.ayuda) guideParts.push(`<div><b>Ayuda:</b><br>${escapeHtml(it.ayuda).replace(/\n/g, '<br>')}</div>`);
-        const guideContent = guideParts.join('<div class="pt-1"></div>');
-
-        let counterHtml = '';
-        if (it.counter) {
-          const cRes = evaluateEmCounter(it);
-          const pctText = (cRes && cRes.total > 0)
-            ? `${cRes.a} ${it.counter.labelA} / ${cRes.b} ${it.counter.labelB} · Total: ${cRes.total} · <b>${cRes.pct.toFixed(1)}%</b>${it.counter.rule === 'pct100_gt80' ? ` (dif: ${cRes.diffPct.toFixed(1)}%)` : ''}`
-            : `Completá los valores numéricos de <b>${escapeHtml(it.counter.labelA)}</b> y <b>${escapeHtml(it.counter.labelB)}</b> para calcular el % y asignar Ο / Δ / × automáticamente`;
-          counterHtml = `
-            <div class="rounded-xl border border-blue-200 bg-blue-50/40 p-3.5 space-y-2.5">
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <span class="text-[11px] font-bold uppercase tracking-wider text-[#000000] flex items-center gap-1.5">
-                  <i class="fa-solid fa-calculator text-[#EB0A1E]"></i> Registro numérico — Cálculo automático de Ο / Δ / ×
-                </span>
-                <span id="em-cnt-badge-${idx}">${renderTwsoSymbolBadge(cRes?.eval || it.eval)}</span>
-              </div>
-              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 items-end">
-                <div>
-                  <label class="block text-[10px] font-bold uppercase text-emerald-700 mb-1">${escapeHtml(it.counter.labelA)}</label>
-                  <input type="number" min="0" step="1" inputmode="numeric" data-em-cnt-a="${idx}" value="${escapeHtml(it.valA || '')}"
-                    oninput="setEmCounterVal(${idx}, 'valA', this.value)" placeholder="0"
-                    class="w-full px-3 py-2 text-sm font-extrabold text-[#000000] bg-white border border-emerald-300 rounded-xl focus:border-emerald-600 focus:outline-none tabular-nums" />
-                </div>
-                <div>
-                  <label class="block text-[10px] font-bold uppercase text-[#EB0A1E] mb-1">${escapeHtml(it.counter.labelB)}</label>
-                  <input type="number" min="0" step="1" inputmode="numeric" data-em-cnt-b="${idx}" value="${escapeHtml(it.valB || '')}"
-                    oninput="setEmCounterVal(${idx}, 'valB', this.value)" placeholder="0"
-                    class="w-full px-3 py-2 text-sm font-extrabold text-[#000000] bg-white border border-red-300 rounded-xl focus:border-[#EB0A1E] focus:outline-none tabular-nums" />
-                </div>
-                <div class="col-span-2 bg-white rounded-xl border border-[#D9DADB] px-3 py-2 flex flex-col justify-center min-h-[42px]">
-                  <span class="text-[10px] font-bold uppercase text-slate-400">Resultado calculado</span>
-                  <div id="em-cnt-summary-${idx}" class="text-xs text-[#000000] tabular-nums leading-snug">${pctText}</div>
-                </div>
-              </div>
-              <div id="em-cnt-shapebar-${idx}">
-                ${renderEmAutoShapeBar(cRes?.eval || '', it.counter.rangeO, it.counter.rangeTri, it.counter.rangeX)}
-              </div>
-            </div>`;
-        }
-
-        let subChecksHtml = '';
-        if (it.subChecks && it.subChecks.length) {
-          const hasAutoSub = !!it.subRule;
-          const sRes = hasAutoSub ? evaluateEmSubChecks(it) : null;
-          const okCnt = it.subChecks.filter(sc => it.subResults?.[sc.id] === 'OK').length;
-          const ngCnt = it.subChecks.filter(sc => it.subResults?.[sc.id] === 'NG').length;
-          const pctSubTxt = (hasAutoSub && sRes && sRes.answered > 0) ? ` · ${sRes.pct.toFixed(1)}% OK` : '';
-          subChecksHtml = `
-            <div class="rounded-xl border border-[#D9DADB] bg-slate-50/70 p-3.5 space-y-2.5">
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <span class="text-[11px] font-bold uppercase tracking-wider text-[#000000]">
-                  <i class="fa-solid fa-list-check text-[#EB0A1E] mr-1"></i>Sub-controles de verificación (${it.subChecks.length} puntos · OK / NG · ${hasAutoSub ? 'cálculo automático' : 'evaluación manual'})
-                </span>
-                <div class="flex items-center gap-2">
-                  <span id="em-sub-summary-${idx}" class="text-[11px] font-bold text-[#58595B] tabular-nums">
-                    <span class="text-emerald-700">${okCnt} OK</span> · <span class="text-[#EB0A1E]">${ngCnt} NG</span> / ${it.subChecks.length}${pctSubTxt}
-                  </span>
-                  ${hasAutoSub ? `<span id="em-sub-badge-${idx}">${renderTwsoSymbolBadge(sRes?.eval || it.eval)}</span>` : ''}
-                </div>
-              </div>
-              <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
-                ${it.subChecks.map(sc => {
-                  const res = it.subResults?.[sc.id] || '';
-                  const isMajor = (it.subRule?.majorIds || []).includes(Number(sc.id));
-                  return `
-                    <div class="px-2.5 py-2 rounded-lg border border-[#D9DADB] bg-white flex items-center justify-between gap-2">
-                      <span class="text-[11px] font-semibold text-[#000000] leading-snug">${escapeHtml(sc.label)}${isMajor ? ' <span class="text-[9px] font-extrabold text-[#EB0A1E] uppercase">(Mayor)</span>' : ''}</span>
-                      <div class="flex items-center gap-1 shrink-0">
-                        <button type="button" id="em-sub-${idx}-${sc.id}-OK" onclick="setEmSubCheck(${idx}, ${sc.id}, 'OK')"
-                          class="px-2.5 py-1 rounded-md border border-[#D9DADB] bg-white hover:bg-emerald-50 text-[10px] font-extrabold text-emerald-700 transition ${res==='OK'?'twso-ok-active':''}">OK</button>
-                        <button type="button" id="em-sub-${idx}-${sc.id}-NG" onclick="setEmSubCheck(${idx}, ${sc.id}, 'NG')"
-                          class="px-2.5 py-1 rounded-md border border-[#D9DADB] bg-white hover:bg-red-50 text-[10px] font-extrabold text-[#EB0A1E] transition ${res==='NG'?'twso-ng-active':''}">NG</button>
-                      </div>
-                    </div>`;
-                }).join('')}
-              </div>
-              <div id="em-sub-note-${idx}" class="${sRes?.note ? '' : 'hidden'} text-[11px] font-bold text-[#EB0A1E] bg-red-50 border border-red-200 rounded-lg px-2.5 py-1.5">
-                ${sRes?.note ? '<i class="fa-solid fa-triangle-exclamation mr-1"></i>' + escapeHtml(sRes.note) : ''}
-              </div>
-              ${it.subRule ? `<div id="em-sub-shapebar-${idx}">${renderEmAutoShapeBar(sRes?.eval || '', it.subRule.rangeO, it.subRule.rangeTri, it.subRule.rangeX)}</div>` : ''}
-            </div>`;
-        }
-
-        return `${banner}
-          <div class="bg-white rounded-2xl border border-[#D9DADB] p-4 sm:p-5 shadow-sm space-y-3">
-            <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-2">
-              <div class="space-y-1 flex-1">
-                <div class="flex flex-wrap items-center gap-2">
-                  <span class="px-2 py-0.5 rounded-md bg-[#000000] text-white text-[11px] font-bold">Ítem ${it.no}</span>
-                  <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 text-[11px] font-bold">2 pts</span>
-                  <span class="px-2 py-0.5 rounded-md bg-red-50 text-[#EB0A1E] border border-red-200 text-[10px] font-bold">Sector: ${escapeHtml(it.sector)}</span>
-                  ${it.subarea ? `<span class="px-2 py-0.5 rounded-md bg-slate-50 text-[#58595B] border border-[#D9DADB] text-[10px] font-semibold">${escapeHtml(it.subarea)}</span>` : ''}
-                </div>
-                <p class="text-sm font-semibold text-[#000000] pt-1">${escapeHtml(it.item)}</p>
-              </div>
-              <div class="self-start shrink-0 flex items-center gap-1.5">
-                <button type="button" onclick="triggerEmItemPhoto('Ítem ${it.no}', 'camera')" title="Abrir cámara directamente" class="px-2.5 py-1.5 rounded-xl bg-red-50 hover:bg-red-100 text-[#EB0A1E] border border-red-200 text-xs font-semibold flex items-center gap-1 transition">
-                  <i class="fa-solid fa-camera"></i> Cámara
-                </button>
-                <button type="button" onclick="triggerEmItemPhoto('Ítem ${it.no}', 'gallery')" title="Seleccionar desde galería" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 text-xs font-semibold flex items-center gap-1 transition">
-                  <i class="fa-solid fa-images text-blue-600"></i> Galería
-                  <span id="em-photo-badge-${it.no}" class="hidden ml-0.5 px-1.5 py-0.5 rounded-full bg-[#EB0A1E] text-white text-[10px] font-bold">0</span>
-                </button>
-              </div>
-            </div>
-
-            ${guideContent ? `
-              <div>
-                <button type="button" onclick="document.getElementById('em-guide-${idx}').classList.toggle('hidden')" class="text-[11px] font-semibold text-blue-600 hover:underline flex items-center gap-1">
-                  <i class="fa-solid fa-circle-info"></i> Ver método, criterio y ayuda
-                </button>
-                <div id="em-guide-${idx}" class="hidden mt-2 p-3 rounded-xl bg-blue-50/70 border border-blue-100 text-xs text-slate-700 space-y-1">
-                  ${guideContent}
-                </div>
-              </div>` : ''}
-
-            ${counterHtml}
-            ${subChecksHtml}
-
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1">
-              <button type="button" id="em-btn-${idx}-O" onclick="setEmItemEval(${idx},'O')"
-                class="py-2.5 px-2 rounded-xl border border-[#D9DADB] bg-white hover:bg-emerald-50 text-xs font-bold text-slate-700 transition flex items-center justify-center gap-1.5 ${it.eval==='O'?'twso-btn-O':''}">
-                <span class="inline-block w-3.5 h-3.5 rounded-full border-2 ${it.eval==='O'?'border-white bg-white/25':'border-emerald-600 bg-emerald-500'}"></span>
-                <span>Cumple (O · 2)</span>
-              </button>
-              <button type="button" id="em-btn-${idx}-tri" onclick="setEmItemEval(${idx},'Δ')"
-                class="py-2.5 px-2 rounded-xl border border-[#D9DADB] bg-white hover:bg-amber-50 text-xs font-bold text-slate-700 transition flex items-center justify-center gap-1.5 ${it.eval==='Δ'?'twso-btn-tri':''}">
-                <span class="${it.eval==='Δ'?'text-white':'text-amber-500'} text-sm leading-none">▲</span>
-                <span>Parcial (Δ · 1)</span>
-              </button>
-              <button type="button" id="em-btn-${idx}-X" onclick="setEmItemEval(${idx},'X')"
-                class="py-2.5 px-2 rounded-xl border border-[#D9DADB] bg-white hover:bg-red-50 text-xs font-bold text-slate-700 transition flex items-center justify-center gap-1.5 ${it.eval==='X'?'twso-btn-X':''}">
-                <i class="fa-solid fa-xmark text-sm ${it.eval==='X'?'text-white':'text-[#EB0A1E]'}"></i>
-                <span>No Cumple (X · 0)</span>
-              </button>
-              <button type="button" id="em-btn-${idx}-NA" onclick="setEmItemEval(${idx},'N/A')"
-                class="py-2.5 px-2 rounded-xl border border-[#D9DADB] bg-white hover:bg-slate-100 text-xs font-bold text-slate-600 transition flex items-center justify-center gap-1.5 ${it.eval==='N/A'?'twso-btn-NA':''}">
-                <i class="fa-solid fa-minus"></i>
-                <span>N/A</span>
+              <button type="button" onclick="toggleEmCompletedGroup()" class="px-3 py-1.5 rounded-lg bg-white/20 hover:bg-white/30 text-white text-[11px] font-bold transition flex items-center gap-1.5">
+                <i class="fa-solid ${collapsed ? 'fa-chevron-down' : 'fa-chevron-up'}"></i> ${collapsed ? 'Mostrar completados' : 'Ocultar completados'}
               </button>
             </div>
-
-            <input type="text" data-em-obs-idx="${idx}" value="${escapeHtml(it.obs || '')}" oninput="setEmItemObs(${idx}, this.value)"
-              placeholder="Observación / Plan de acción..."
-              class="w-full px-3 py-2 text-xs border border-[#D9DADB] rounded-xl bg-slate-50 focus:bg-white focus:border-[#EB0A1E] focus:outline-none" />
+            ${collapsed ? '' : `<div class="p-3.5 space-y-3">${topCompleted.map(x => buildEmItemCardHtml(x.it, x.idx, {})).join('')}</div>`}
           </div>`;
-      }).join('');
+      }
+
+      if (bottomPending.length > 0) {
+        htmlOut += `
+          <div id="em-pending-anchor" class="flex items-center justify-between px-4 py-3 rounded-xl bg-amber-50 border-2 border-amber-300 text-amber-950">
+            <div class="flex items-center gap-2.5">
+              <span class="w-7 h-7 rounded-lg bg-amber-500 text-white text-xs font-extrabold flex items-center justify-center"><i class="fa-solid fa-hourglass-half"></i></span>
+              <div>
+                <div class="text-xs font-extrabold uppercase tracking-wider">Faltan Completar (${pendingAll.length} pendiente${pendingAll.length === 1 ? '' : 's'})</div>
+                <div class="text-[11px] text-amber-800">A medida que completás cada ítem, sube automáticamente al bloque superior.</div>
+              </div>
+            </div>
+          </div>
+          <div class="space-y-3.5">
+            ${bottomPending.map(x => buildEmItemCardHtml(x.it, x.idx, { isKeptNotice: (x.it.no === keepNo && isEmItemCompleted(x.it)) })).join('')}
+          </div>`;
+      } else {
+        htmlOut += `
+          <div id="em-pending-anchor" class="p-5 rounded-2xl bg-emerald-50 border-2 border-emerald-300 text-center space-y-1">
+            <div class="text-emerald-700 font-extrabold text-sm"><i class="fa-solid fa-circle-check mr-1.5"></i>¡Todos los ítems EM (50/50) están completados!</div>
+            <p class="text-xs text-emerald-700">Ya podés revisar las observaciones o presionar <b>Guardar Auditoría EM</b>.</p>
+          </div>`;
+      }
+
+      container.innerHTML = htmlOut;
       updateEmPhotoBadges();
     }
-
-    window.setEmItemEval = function(idx, val) {
-      if (!canEditEm() || !state.activeEm?.items?.[idx]) return;
-      state.activeEm.items[idx].eval = val;
-      const keyMap = { 'O': 'O', 'Δ': 'tri', 'X': 'X', 'N/A': 'NA' };
-      Object.entries(keyMap).forEach(([sym, suf]) => {
-        const b = document.getElementById(`em-btn-${idx}-${suf}`);
-        if (!b) return;
-        b.classList.remove('twso-btn-O', 'twso-btn-tri', 'twso-btn-X', 'twso-btn-NA');
-        if (sym === val) b.classList.add(`twso-btn-${suf}`);
-      });
-      const oSpan = document.querySelector(`#em-btn-${idx}-O span`);
-      if (oSpan) oSpan.className = `inline-block w-3.5 h-3.5 rounded-full border-2 ${val==='O'?'border-white bg-white/25':'border-emerald-600 bg-emerald-500'}`;
-      const tSpan = document.querySelector(`#em-btn-${idx}-tri span`);
-      if (tSpan) tSpan.className = `${val==='Δ'?'text-white':'text-amber-500'} text-sm leading-none`;
-      const xIcon = document.querySelector(`#em-btn-${idx}-X i`);
-      if (xIcon) xIcon.className = `fa-solid fa-xmark text-sm ${val==='X'?'text-white':'text-[#EB0A1E]'}`;
-      updateEmLiveMetrics();
-    };
-
-    window.setEmItemObs = function(idx, val) {
-      if (state.activeEm?.items?.[idx]) state.activeEm.items[idx].obs = val;
-    };
 
     function applyEmItemEvalUI(idx, val) {
       const keyMap = { 'O': 'O', 'Δ': 'tri', 'X': 'X', 'N/A': 'NA' };
@@ -12640,6 +13846,35 @@ function doPost(e) {
       const xIcon = document.querySelector(`#em-btn-${idx}-X i`);
       if (xIcon) xIcon.className = `fa-solid fa-xmark text-sm ${val==='X'?'text-white':'text-[#EB0A1E]'}`;
     }
+
+    window.setEmItemEval = function(idx, val) {
+      if (!canEditEm() || !state.activeEm?.items?.[idx]) return;
+      syncEmDomInputs();
+      const it = state.activeEm.items[idx];
+      const wasDone = isEmItemCompleted(it);
+      it.eval = val;
+
+      const mode = state.emViewMode || 'completed_top';
+      if (mode !== 'sections') {
+        if (!wasDone && (val === 'Δ' || val === 'X')) {
+          state.emKeepInPendingNo = it.no;
+        } else {
+          state.emKeepInPendingNo = null;
+        }
+        renderEmEditorItems();
+      } else {
+        applyEmItemEvalUI(idx, val);
+      }
+      updateEmLiveMetrics();
+      scheduleActiveWorkAutosave(true);
+    };
+
+    window.setEmItemObs = function(idx, val) {
+      if (state.activeEm?.items?.[idx]) {
+        state.activeEm.items[idx].obs = val;
+        scheduleActiveWorkAutosave(true);
+      }
+    };
 
     window.setEmCounterVal = function(idx, field, val) {
       if (!canEditEm() || !state.activeEm?.items?.[idx]) return;
@@ -12671,11 +13906,32 @@ function doPost(e) {
         if (barEl) barEl.innerHTML = renderEmAutoShapeBar('', it.counter.rangeO, it.counter.rangeTri, it.counter.rangeX);
       }
       updateEmLiveMetrics();
+      scheduleActiveWorkAutosave(true);
+    };
+
+    window.onEmCounterBlur = function(idx) {
+      if (!state.activeEm?.items?.[idx]) return;
+      const it = state.activeEm.items[idx];
+      if ((state.emViewMode || 'completed_top') === 'sections') return;
+      // Solo reordenar cuando el foco NO pasó al otro campo numérico del mismo ítem
+      setTimeout(() => {
+        const active = document.activeElement;
+        if (active && (active.getAttribute('data-em-cnt-a') === String(idx) || active.getAttribute('data-em-cnt-b') === String(idx))) {
+          return;
+        }
+        if (isEmItemCompleted(it)) {
+          if (it.eval === 'Δ' || it.eval === 'X') state.emKeepInPendingNo = it.no;
+          else state.emKeepInPendingNo = null;
+          syncEmDomInputs();
+          renderEmEditorItems();
+        }
+      }, 60);
     };
 
     window.setEmSubCheck = function(idx, subId, val) {
       if (!canEditEm() || !state.activeEm?.items?.[idx]) return;
       const it = state.activeEm.items[idx];
+      const wasDone = isEmItemCompleted(it);
       if (!it.subResults || typeof it.subResults !== 'object') it.subResults = {};
       it.subResults[subId] = (it.subResults[subId] === val) ? '' : val;
       const cur = it.subResults[subId];
@@ -12695,6 +13951,7 @@ function doPost(e) {
 
       if (!it.subRule) {
         if (sumEl) sumEl.innerHTML = `<span class="text-emerald-700">${okCnt} OK</span> · <span class="text-[#EB0A1E]">${ngCnt} NG</span> / ${it.subChecks.length}`;
+        scheduleActiveWorkAutosave(true);
         return;
       }
 
@@ -12717,9 +13974,131 @@ function doPost(e) {
         if (barEl && it.subRule) {
           barEl.innerHTML = renderEmAutoShapeBar(sRes.eval || '', it.subRule.rangeO, it.subRule.rangeTri, it.subRule.rangeX);
         }
+        const nowDone = isEmItemCompleted(it);
+        if (!wasDone && nowDone && (state.emViewMode || 'completed_top') !== 'sections') {
+          syncEmDomInputs();
+          state.emKeepInPendingNo = (it.eval === 'Δ' || it.eval === 'X') ? it.no : null;
+          renderEmEditorItems();
+        }
         updateEmLiveMetrics();
       }
+      scheduleActiveWorkAutosave(true);
     };
+
+    window.pauseCurrentEmAudit = async function() {
+      if (!canEditEm() || !state.activeEm) return;
+      syncActiveEditorMetaIntoState('em');
+      const em = state.activeEm;
+      em.isPausedDraft = true;
+      em.pausedAt = new Date().toISOString();
+      em.ownerEmail = getCurrentOwnerEmail();
+      em.ownerName = state.currentUser?.name || em.auditor || '';
+      em.photoCount = (em.photos || []).filter(p => p && p.dataUrl).length;
+
+      const btn = document.getElementById('btn-pause-em');
+      const btnTop = document.getElementById('btn-pause-em-top');
+      if (btn) { btn.disabled = true; btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Pausando...'; }
+      if (btnTop) btnTop.disabled = true;
+
+      const snapshot = JSON.parse(JSON.stringify(em));
+      const idx = state.emDrafts.findIndex(d => d.id === snapshot.id);
+      if (idx !== -1) state.emDrafts[idx] = snapshot;
+      else state.emDrafts.unshift(snapshot);
+
+      await idbPutPhotos(snapshot.id, snapshot.photos || []);
+      let cloudMsg = '';
+      if (state.sheetsCfg.scriptUrl) {
+        const res = await syncDraftToCloud('em', snapshot, { keepalive: false, uploadPhotos: true });
+        if (res && res.ok) {
+          snapshot.localOnly = false;
+          cloudMsg = ' y sincronizada en la nube (podés continuarla desde otro dispositivo con tu cuenta)';
+        } else {
+          snapshot.localOnly = true;
+          cloudMsg = ' en este dispositivo (actualizá Code.gs v14 para continuarla desde otro dispositivo)';
+        }
+      } else {
+        snapshot.localOnly = true;
+      }
+      saveEmDraftsToLS();
+      clearActiveWorkSnapshot(snapshot.id);
+
+      if (btn) { btn.disabled = false; btn.innerHTML = '<i class="fa-solid fa-pause"></i> Pausar y continuar otro día'; }
+      if (btnTop) btnTop.disabled = false;
+
+      state.activeEm = null;
+      state.emKeepInPendingNo = null;
+      document.getElementById('em-editor-view').classList.add('hidden');
+      document.getElementById('em-list-view').classList.remove('hidden');
+      renderEmPausedDrafts();
+      renderEmList();
+      updateNavBadges();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      showToast(`Auditoría EM pausada${cloudMsg}.`, 'warning');
+    };
+
+    window.resumeEmDraft = async function(draftId) {
+      if (!canEditEm()) return showToast('Solo usuarios de Calidad pueden continuar auditorías EM.', 'error');
+      const draft = getMyEmDrafts().find(d => d.id === draftId);
+      if (!draft) return showToast('No se encontró el borrador EM o pertenece a otro usuario.', 'error');
+      await ensurePhotosLoadedForRecord(draft, 'em');
+      openEmEditorWithRecord({ ...draft, isPausedDraft: true }, !!draft.isEditingSaved);
+      showToast('Auditoría EM retomada donde la dejaste', 'info');
+    };
+
+    window.deleteEmDraft = async function(draftId) {
+      const draft = getMyEmDrafts().find(d => d.id === draftId);
+      if (!draft) return;
+      if (!confirm(`¿Descartar la auditoría EM pausada de ${draft.branch} (${formatDateDDMMYYYY(draft.date)})? Se perderán las respuestas guardadas.`)) return;
+      state.emDrafts = state.emDrafts.filter(d => d.id !== draftId);
+      saveEmDraftsToLS();
+      clearActiveWorkSnapshot(draftId);
+      await idbDeletePhotos(draftId);
+      await deleteDraftFromCloud(draftId, true);
+      renderEmPausedDrafts();
+      updateNavBadges();
+      showToast('Borrador EM descartado', 'info');
+    };
+
+    function renderEmPausedDrafts() {
+      const card = document.getElementById('em-paused-card');
+      const listEl = document.getElementById('em-paused-list');
+      const countEl = document.getElementById('em-paused-count');
+      if (!card || !listEl) return;
+      const mine = canEditEm() ? getMyEmDrafts() : [];
+      if (!mine.length) {
+        card.classList.add('hidden');
+        return;
+      }
+      card.classList.remove('hidden');
+      if (countEl) countEl.textContent = mine.length;
+      listEl.innerHTML = mine.map(d => {
+        const m = calculateEmMetrics(d);
+        const pendingCnt = (d.items || []).filter(it => !isEmItemCompleted(it)).length;
+        const pausedDate = d.pausedAt ? String(d.pausedAt).replace('T', ' ').slice(0, 16) : formatDateDDMMYYYY(d.date);
+        return `
+          <div class="bg-white rounded-xl border border-amber-200 p-3.5 shadow-sm flex flex-col justify-between gap-3">
+            <div class="space-y-1">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-extrabold text-sm text-[#000000] truncate">${escapeHtml(d.branch || 'EM')}${d.dealerCode ? ' (' + escapeHtml(d.dealerCode) + ')' : ''}</span>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-200 whitespace-nowrap tabular-nums">${m.answered}/${m.totalItems} · Faltan ${pendingCnt}</span>
+              </div>
+              <div class="text-[11px] text-slate-500 flex flex-wrap gap-x-2 gap-y-0.5">
+                <span><i class="fa-regular fa-calendar mr-1"></i>${formatDateDDMMYYYY(d.date)}</span>
+                <span><i class="fa-solid fa-clock-rotate-left mr-1"></i>Pausada: ${escapeHtml(pausedDate)}</span>
+                <span><i class="fa-solid fa-camera mr-1"></i>${Math.max(Number(d.photoCount || 0), (d.photos || []).length)} fotos</span>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 pt-1">
+              <button type="button" onclick="resumeEmDraft('${d.id}')" class="flex-1 py-2 px-3 bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold rounded-lg shadow-sm transition flex items-center justify-center gap-1.5">
+                <i class="fa-solid fa-play"></i> Continuar Auditoría
+              </button>
+              <button type="button" onclick="deleteEmDraft('${d.id}')" title="Descartar borrador" class="p-2 bg-slate-100 hover:bg-red-100 text-slate-500 hover:text-[#EB0A1E] rounded-lg transition">
+                <i class="fa-solid fa-trash text-xs"></i>
+              </button>
+            </div>
+          </div>`;
+      }).join('');
+    }
 
     function updateEmLiveMetrics() {
       const em = state.activeEm;
@@ -12760,6 +14139,7 @@ function doPost(e) {
       }
       e.target.value = '';
       renderEmPhotosGallery();
+      scheduleActiveWorkAutosave(true);
       if (files.length) showToast(`${files.length} foto(s) agregada(s) a ${tag}`, 'success');
     };
 
@@ -12843,27 +14223,45 @@ function doPost(e) {
             em: payloadEm
           });
           if (res.ok) {
+            savedCopy.localOnly = false;
             const pRes = await uploadPhotosToDrive(savedCopy.id, 'em', savedCopy.photos || []);
-            if (pRes && pRes.ok) saveEmToLS();
+            saveEmToLS();
             const warn = (pRes && !pRes.ok && !pRes.skipped && savedCopy.photoCount > 0)
-              ? ' (fotos guardadas en este equipo; actualizá Code.gs v11 para Drive)'
+              ? ' (fotos guardadas en este equipo; actualizá Code.gs v13 para Drive)'
               : '';
             showToast(`Auditoría EM guardada y sincronizada (${m.totalPct.toFixed(1)}%)${warn}`, warn ? 'warning' : 'success');
-          } else showToast('Guardado local; Sheets respondió: ' + (res.error || 'Actualizá Code.gs v11'), 'warning');
+          } else {
+            savedCopy.localOnly = true;
+            saveEmToLS();
+            showToast('Guardado local; Sheets respondió: ' + (res.error || 'Actualizá Code.gs v13'), 'warning');
+          }
         } catch {
+          savedCopy.localOnly = true;
+          saveEmToLS();
           showToast('Auditoría EM guardada localmente (error al conectar con Sheets)', 'warning');
         }
       } else {
+        savedCopy.localOnly = true;
+        saveEmToLS();
         showToast(`Auditoría EM guardada (${m.totalPct.toFixed(1)}%)`, 'success');
       }
+
+      // Limpiar borrador pausado (si venía de uno) sin borrar las fotos de Drive porque ahora son de la auditoría final
+      state.emDrafts = (state.emDrafts || []).filter(d => d.id !== savedCopy.id);
+      saveEmDraftsToLS();
+      clearActiveWorkSnapshot(savedCopy.id);
+      deleteDraftFromCloud(savedCopy.id, false);
 
       btn.disabled = false;
       btn.innerHTML = '<i class="fa-solid fa-floppy-disk"></i> Guardar Auditoría EM';
       state.activeEm = null;
+      state.emKeepInPendingNo = null;
       document.getElementById('em-editor-view').classList.add('hidden');
       document.getElementById('em-list-view').classList.remove('hidden');
       populateEmFilterOptions();
+      renderEmPausedDrafts();
       renderEmList();
+      updateNavBadges();
       openEmDetailModal(savedCopy.id);
     };
 
