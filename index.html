@@ -1899,22 +1899,27 @@
           <textarea id="mail-body" rows="8" class="w-full px-3 py-2 text-xs border border-[#D9DADB] rounded-xl bg-slate-50 leading-relaxed"></textarea>
         </div>
 
-        <!-- Vista Previa del Resumen + Gráfico que se incluye en el Mail -->
+        <!-- Vista Previa de la Imagen Resumen Completa que se incrusta automáticamente en el Mail -->
         <div id="mail-summary-preview-wrap" class="hidden rounded-2xl border border-[#D9DADB] bg-white overflow-hidden shadow-sm">
           <div class="px-3.5 py-2 bg-slate-50 border-b border-[#D9DADB] flex flex-wrap items-center justify-between gap-2">
             <span class="text-[11px] font-bold text-[#000000] flex items-center gap-1.5">
-              <i class="fa-solid fa-chart-column text-[#EB0A1E]"></i> Vista previa: Tabla Resumen + Gráfico (se embebe en el mail)
+              <i class="fa-solid fa-image text-[#EB0A1E]"></i> Imagen Resumen (se incrusta sola en el mail automático, sin descargar)
             </span>
-            <button type="button" onclick="downloadMailSummaryChartPng()" class="px-2.5 py-1 rounded-lg bg-white hover:bg-slate-100 border border-[#D9DADB] text-[10px] font-bold text-slate-700 transition flex items-center gap-1">
-              <i class="fa-solid fa-download text-blue-600"></i> Descargar Gráfico PNG
-            </button>
+            <div class="flex items-center gap-1.5">
+              <button type="button" onclick="copyMailSummaryChartPng()" class="px-2.5 py-1 rounded-lg bg-white hover:bg-blue-50 border border-blue-200 text-[10px] font-bold text-blue-700 transition flex items-center gap-1">
+                <i class="fa-solid fa-copy"></i> Copiar Imagen
+              </button>
+              <button type="button" onclick="downloadMailSummaryChartPng()" class="px-2.5 py-1 rounded-lg bg-white hover:bg-slate-100 border border-[#D9DADB] text-[10px] font-bold text-slate-700 transition flex items-center gap-1">
+                <i class="fa-solid fa-download text-slate-600"></i> Descargar PNG
+              </button>
+            </div>
           </div>
-          <div id="mail-summary-preview-body" class="p-3.5 overflow-x-auto"></div>
+          <div id="mail-summary-preview-body" class="p-3 bg-slate-50/40"></div>
         </div>
 
         <div class="space-y-2 pt-1">
           <button id="btn-send-auto-mail" onclick="sendAutomaticMailWithPDF()" class="hidden w-full py-3 bg-[#EB0A1E] hover:bg-[#C20818] text-white font-bold text-xs rounded-xl shadow flex items-center justify-center gap-2">
-            <i class="fa-solid fa-paper-plane"></i> Enviar Mail Automático (con PDF adjunto)
+            <i class="fa-solid fa-paper-plane"></i> Enviar Mail Automático (con Imagen Resumen + PDF adjunto)
           </button>
           <div id="mail-no-script-hint" class="p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-[11px] text-amber-800">
             <i class="fa-solid fa-circle-info mr-1"></i> Para envío automático directo con PDF adjunto, configurá tu URL de Apps Script en la pestaña <b>Sheets &amp; Mail</b>. Mientras tanto podés usar las opciones de respaldo:
@@ -8250,118 +8255,287 @@ function doPost(e) {
       }
     };
 
-    function generateMailSummaryChartBase64(summary) {
-      if (!summary || !summary.bars || !summary.bars.length) return '';
-      try {
-        const bars = summary.bars;
-        const W = 540, H = 300;
-        const canvas = document.createElement('canvas');
-        canvas.width = W;
-        canvas.height = H;
-        const ctx = canvas.getContext('2d');
+    function fitCanvasText(ctx, text, maxWidth) {
+      const str = String(text || '').trim();
+      if (!str || ctx.measureText(str).width <= maxWidth) return str;
+      let out = str;
+      while (out.length > 2 && ctx.measureText(out + '…').width > maxWidth) {
+        out = out.slice(0, -1);
+      }
+      return out.trimEnd() + '…';
+    }
 
-        // Fondo blanco + borde sutil gris (estilo gráfico de resumen corporativo)
+    function wrapCanvasLabel(ctx, text, maxWidth, maxLines = 2) {
+      const words = String(text || '').trim().split(/\s+/).filter(Boolean);
+      if (!words.length) return [''];
+      const lines = [];
+      let current = '';
+      for (const w of words) {
+        const test = current ? (current + ' ' + w) : w;
+        if (ctx.measureText(test).width <= maxWidth) {
+          current = test;
+        } else {
+          if (current) lines.push(current);
+          current = w;
+          if (lines.length === maxLines - 1) break;
+        }
+      }
+      if (current && lines.length < maxLines) lines.push(current);
+      if (lines.length === maxLines) {
+        const usedWords = lines.join(' ').split(/\s+/).length;
+        if (usedWords < words.length) {
+          lines[maxLines - 1] = fitCanvasText(ctx, lines[maxLines - 1] + ' ' + words.slice(usedWords).join(' '), maxWidth);
+        } else {
+          lines[maxLines - 1] = fitCanvasText(ctx, lines[maxLines - 1], maxWidth);
+        }
+      }
+      return lines.map(l => fitCanvasText(ctx, l, maxWidth));
+    }
+
+    function generateMailSummaryChartBase64(summary) {
+      if (!summary || !summary.rows || !summary.rows.length) return '';
+      try {
+        const rows = summary.rows || [];
+        const bars = (summary.bars && summary.bars.length)
+          ? summary.bars
+          : rows.map(r => ({ label: r.shortLabel || r.label, shortLabel: r.shortLabel || r.label, pct: r.pct, isTotal: r.isTotal }));
+
+        // Dimensiones dinámicas para que NUNCA se corte la tabla ni ninguna barra o etiqueta
+        const padOuter = 22;
+        const gapBetween = 22;
+        const tableW = 350;
+        const minChartW = Math.max(620, bars.length * 86 + 110);
+        const W = Math.min(1320, padOuter * 2 + tableW + gapBetween + minChartW);
+        const chartW = W - padOuter * 2 - tableW - gapBetween;
+
+        const bannerH = 48;
+        const metaBarH = 42;
+        const contentTop = bannerH + metaBarH + 20;
+
+        const tableHdrH = 36;
+        const tableRowH = 34;
+        const tableH = tableHdrH + rows.length * tableRowH;
+
+        const chartH = Math.max(360, tableH + 16);
+        const H = contentTop + Math.max(tableH, chartH) + 22;
+
+        // Render 2x para nitidez total en correos, pantallas retina y PNG descargado
+        const scale = 2;
+        const canvas = document.createElement('canvas');
+        canvas.width = W * scale;
+        canvas.height = H * scale;
+        const ctx = canvas.getContext('2d');
+        ctx.scale(scale, scale);
+
+        // Fondo blanco general
         ctx.fillStyle = '#FFFFFF';
         ctx.fillRect(0, 0, W, H);
+
+        // 1. Banner Superior Corporativo (Rojo o Azul EM)
+        ctx.fillStyle = summary.accentBg || '#C00000';
+        ctx.fillRect(0, 0, W, bannerH);
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = 'bold 18px Arial, Helvetica, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(fitCanvasText(ctx, summary.bannerTitle || 'Resumen Auditoría - Porcentaje de Cumplimiento', W - 40), W / 2, bannerH / 2);
+
+        // 2. Barra de Metadatos: CALIDAD | Autolux · Sucursal | Mes: MES
+        ctx.fillStyle = '#F8FAFC';
+        ctx.fillRect(0, bannerH, W, metaBarH);
         ctx.strokeStyle = '#D9DADB';
-        ctx.lineWidth = 1.5;
-        ctx.strokeRect(0.75, 0.75, W - 1.5, H - 1.5);
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(0, bannerH + metaBarH);
+        ctx.lineTo(W, bannerH + metaBarH);
+        ctx.stroke();
 
-        // Título "Resultado general"
-        ctx.fillStyle = '#58595B';
-        ctx.font = '600 18px Arial, sans-serif';
+        const metaMidY = bannerH + metaBarH / 2;
+        ctx.fillStyle = '#000000';
+        ctx.font = 'bold 14px Arial, Helvetica, sans-serif';
         ctx.textAlign = 'left';
-        ctx.fillText(summary.chartTitle || 'Resultado general', 22, 32);
+        ctx.fillText('CALIDAD', padOuter, metaMidY);
 
-        const padL = 62, padR = 22, padT = 50, padB = 64;
-        const plotW = W - padL - padR;
-        const plotH = H - padT - padB;
+        ctx.textAlign = 'center';
+        ctx.fillText(`Autolux   |   ${summary.branchCity || ''}`, W / 2, metaMidY);
 
-        // Grilla Y: 0%, 25%, 50%, 75%, 100%
-        [0, 25, 50, 75, 100].forEach(val => {
-          const y = padT + plotH * (1 - val / 100);
-          ctx.strokeStyle = val === 0 ? '#B8BEC5' : '#E5E7EB';
+        ctx.textAlign = 'right';
+        const monthVal = String(summary.monthUpper || '');
+        ctx.font = 'normal 14px Arial, Helvetica, sans-serif';
+        const mValW = ctx.measureText(monthVal).width;
+        ctx.fillText(monthVal, W - padOuter, metaMidY);
+        ctx.font = 'bold 14px Arial, Helvetica, sans-serif';
+        ctx.fillText('Mes: ', W - padOuter - mValW - 4, metaMidY);
+
+        // 3. Tabla Resumen con Semáforo (Izquierda)
+        const tx = padOuter;
+        const ty = contentTop;
+        const col1W = 228;
+        const col2W = tableW - col1W;
+
+        // Encabezado azul tabla
+        ctx.fillStyle = '#4472C4';
+        ctx.fillRect(tx, ty, tableW, tableHdrH);
+        ctx.strokeStyle = '#2F5597';
+        ctx.lineWidth = 1;
+        ctx.strokeRect(tx + 0.5, ty + 0.5, col1W, tableHdrH);
+        ctx.strokeRect(tx + col1W + 0.5, ty + 0.5, col2W - 1, tableHdrH);
+
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = 'bold 12.5px Arial, Helvetica, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText(fitCanvasText(ctx, summary.colHeader || 'Concepto', col1W - 18), tx + 10, ty + tableHdrH / 2);
+        ctx.textAlign = 'center';
+        const resHeader = summary.monthTitle ? `Resultado ${summary.monthTitle}` : 'Resultado';
+        ctx.fillText(fitCanvasText(ctx, resHeader, col2W - 10), tx + col1W + col2W / 2, ty + tableHdrH / 2);
+
+        // Filas tabla
+        rows.forEach((r, idx) => {
+          const ry = ty + tableHdrH + idx * tableRowH;
+          const isTotal = !!r.isTotal;
+          const hasPct = r.pct !== null && r.pct !== undefined && !isNaN(Number(r.pct));
+          const pctNum = hasPct ? Number(r.pct) : null;
+          const pctStr = hasPct ? formatPctComma(pctNum) : 'N/A';
+
+          // Celda concepto
+          ctx.fillStyle = isTotal ? '#FFE699' : '#FFF2CC';
+          ctx.fillRect(tx, ry, col1W, tableRowH);
+          // Celda resultado (verde >=90%, rojo <90%)
+          ctx.fillStyle = !hasPct ? '#E2E8F0' : (pctNum >= 90 ? '#70AD47' : '#E06666');
+          ctx.fillRect(tx + col1W, ry, col2W, tableRowH);
+
+          // Bordes de celda
+          ctx.strokeStyle = '#808080';
           ctx.lineWidth = 1;
+          ctx.strokeRect(tx + 0.5, ry + 0.5, col1W, tableRowH);
+          ctx.strokeRect(tx + col1W + 0.5, ry + 0.5, col2W - 1, tableRowH);
+
+          // Texto concepto
+          ctx.fillStyle = '#000000';
+          ctx.font = `${isTotal ? 'bold' : 'normal'} 12.5px Arial, Helvetica, sans-serif`;
+          ctx.textAlign = 'left';
+          ctx.fillText(fitCanvasText(ctx, r.label, col1W - 18), tx + 10, ry + tableRowH / 2);
+
+          // Texto porcentaje
+          ctx.fillStyle = !hasPct ? '#475569' : '#111827';
+          ctx.font = 'bold 12.5px Arial, Helvetica, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(pctStr, tx + col1W + col2W / 2, ry + tableRowH / 2);
+        });
+
+        // 4. Caja del Gráfico de Barras Completo (Derecha)
+        const cxBox = tx + tableW + gapBetween;
+        const cyBox = contentTop;
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(cxBox, cyBox, chartW, chartH);
+        ctx.strokeStyle = '#CBD5E1';
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(cxBox + 0.75, cyBox + 0.75, chartW - 1.5, chartH - 1.5);
+
+        // Título gráfico
+        ctx.fillStyle = '#58595B';
+        ctx.font = '600 18px Arial, Helvetica, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'alphabetic';
+        ctx.fillText(fitCanvasText(ctx, summary.chartTitle || 'Resultado general', chartW - 40), cxBox + 22, cyBox + 34);
+
+        const padL = 74;
+        const padR = 24;
+        const padT = 56;
+        const padB = 78;
+        const plotX = cxBox + padL;
+        const plotY = cyBox + padT;
+        const plotW = chartW - padL - padR;
+        const plotH = chartH - padT - padB;
+
+        // Líneas horizontales de grilla (0% a 100%)
+        [0, 25, 50, 75, 100].forEach(val => {
+          const y = plotY + plotH * (1 - val / 100);
+          ctx.strokeStyle = val === 0 ? '#94A3B8' : '#E5E7EB';
+          ctx.lineWidth = val === 0 ? 1.2 : 1;
           ctx.beginPath();
-          ctx.moveTo(padL, y);
-          ctx.lineTo(padL + plotW, y);
+          ctx.moveTo(plotX, y);
+          ctx.lineTo(plotX + plotW, y);
           ctx.stroke();
 
           ctx.fillStyle = '#58595B';
-          ctx.font = '11px Arial, sans-serif';
+          ctx.font = '11.5px Arial, Helvetica, sans-serif';
           ctx.textAlign = 'right';
-          ctx.fillText(`${val},00%`, padL - 8, y + 4);
+          ctx.textBaseline = 'middle';
+          ctx.fillText(`${val},00%`, plotX - 10, y);
         });
 
         // Línea punteada Meta 90%
-        const yMeta = padT + plotH * (1 - 0.9);
+        const yMeta = plotY + plotH * (1 - 0.9);
         ctx.save();
         ctx.strokeStyle = '#EB0A1E';
-        ctx.lineWidth = 1.2;
-        ctx.setLineDash([5, 4]);
+        ctx.lineWidth = 1.4;
+        ctx.setLineDash([6, 4]);
         ctx.beginPath();
-        ctx.moveTo(padL, yMeta);
-        ctx.lineTo(padL + plotW, yMeta);
+        ctx.moveTo(plotX, yMeta);
+        ctx.lineTo(plotX + plotW, yMeta);
         ctx.stroke();
         ctx.restore();
         ctx.fillStyle = '#EB0A1E';
-        ctx.font = 'bold 9.5px Arial, sans-serif';
+        ctx.font = 'bold 10.5px Arial, Helvetica, sans-serif';
         ctx.textAlign = 'right';
-        ctx.fillText('Meta 90%', padL + plotW - 2, yMeta - 4);
+        ctx.textBaseline = 'alphabetic';
+        ctx.fillText('Meta 90%', plotX + plotW - 2, yMeta - 5);
 
-        // Barras
+        // Barras del gráfico
         const count = bars.length;
         const slotW = plotW / count;
-        const barW = Math.min(82, Math.max(24, slotW * 0.56));
+        const barW = Math.min(92, Math.max(30, slotW * 0.56));
 
         bars.forEach((b, i) => {
           const pct = Math.max(0, Math.min(100, Number(b.pct) || 0));
           const bh = plotH * (pct / 100);
-          const cx = padL + slotW * i + slotW / 2;
-          const bx = cx - barW / 2;
-          const by = padT + plotH - bh;
+          const centerX = plotX + slotW * i + slotW / 2;
+          const bx = centerX - barW / 2;
+          const by = plotY + plotH - bh;
 
-          // Color barra: azul corporativo clásico (#4472C4) o rojo/verde si se solicita
-          ctx.fillStyle = b.color || '#4472C4';
+          // Color barra: azul corporativo (#4472C4) y azul más fuerte para Total (#2F5597)
+          ctx.fillStyle = b.color || (b.isTotal ? '#2F5597' : '#4472C4');
           ctx.fillRect(bx, by, barW, bh);
 
           // Etiqueta de porcentaje
           const pctLabel = formatPctComma(pct);
-          ctx.font = 'bold 11px Arial, sans-serif';
+          ctx.font = `bold ${barW < 48 ? 10 : 11.5}px Arial, Helvetica, sans-serif`;
           ctx.textAlign = 'center';
-          if (bh >= 24) {
+          ctx.textBaseline = 'alphabetic';
+          const lblWidth = ctx.measureText(pctLabel).width;
+          if (bh >= 26 && lblWidth <= barW - 6) {
             ctx.fillStyle = '#FFFFFF';
-            ctx.fillText(pctLabel, cx, by + 16);
+            ctx.fillText(pctLabel, centerX, by + 18);
           } else {
             ctx.fillStyle = '#111827';
-            ctx.fillText(pctLabel, cx, by - 5);
+            ctx.fillText(pctLabel, centerX, Math.max(plotY - 4, by - 6));
           }
 
-          // Etiqueta X (con salto en 2 líneas si es larga)
-          ctx.fillStyle = '#334155';
-          ctx.font = count > 5 ? '10px Arial, sans-serif' : '11px Arial, sans-serif';
-          const lbl = String(b.shortLabel || b.label || '');
-          const maxChars = count > 5 ? 11 : (count > 3 ? 14 : 20);
-          if (lbl.length > maxChars && lbl.includes(' ')) {
-            const words = lbl.split(' ');
-            const mid = Math.ceil(words.length / 2);
-            const l1 = words.slice(0, mid).join(' ');
-            const l2 = words.slice(mid).join(' ');
-            ctx.fillText(l1.slice(0, maxChars + 2), cx, padT + plotH + 16);
-            ctx.fillText(l2.slice(0, maxChars + 2), cx, padT + plotH + 29);
-          } else {
-            ctx.fillText(lbl.slice(0, maxChars + 2), cx, padT + plotH + 18);
-          }
+          // Etiqueta del eje X (envuelta en hasta 2 líneas sin chocar con vecinas)
+          ctx.fillStyle = b.isTotal ? '#000000' : '#334155';
+          ctx.font = `${b.isTotal ? 'bold' : 'normal'} ${count > 6 ? 10.5 : 11.5}px Arial, Helvetica, sans-serif`;
+          const wrapped = wrapCanvasLabel(ctx, b.shortLabel || b.label || '', Math.max(46, slotW - 8), 2);
+          wrapped.forEach((ln, li) => {
+            ctx.fillText(ln, centerX, plotY + plotH + 19 + li * 14);
+          });
         });
 
-        // Pie de eje X
-        ctx.fillStyle = '#475569';
-        ctx.font = 'bold 11px Arial, sans-serif';
+        // Pie del eje X
+        ctx.fillStyle = '#334155';
+        ctx.font = 'bold 12px Arial, Helvetica, sans-serif';
         ctx.textAlign = 'center';
-        ctx.fillText(summary.chartFooter || 'Total General', padL + plotW / 2, H - 10);
+        ctx.textBaseline = 'alphabetic';
+        ctx.fillText(summary.chartFooter || 'Total General', plotX + plotW / 2, cyBox + chartH - 12);
+
+        // Borde exterior de la tarjeta completa
+        ctx.strokeStyle = '#D9DADB';
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(0.75, 0.75, W - 1.5, H - 1.5);
 
         return canvas.toDataURL('image/png');
-      } catch {
+      } catch (err) {
+        console.warn('Error generando imagen resumen del mail:', err);
         return '';
       }
     }
@@ -8382,7 +8556,7 @@ function doPost(e) {
       }).join('');
 
       return `
-        <table cellpadding="0" cellspacing="0" style="border-collapse:collapse;width:100%;max-width:290px;font-family:Arial,sans-serif;">
+        <table cellpadding="0" cellspacing="0" style="border-collapse:collapse;width:100%;max-width:340px;font-family:Arial,sans-serif;">
           <thead>
             <tr>
               <th style="border:1px solid #2F5597;padding:6px 9px;background:#4472C4;color:#FFFFFF;font-size:12px;text-align:left;">${escapeHtml(summary.colHeader || 'Concepto')}</th>
@@ -8395,34 +8569,20 @@ function doPost(e) {
 
     function buildMailExecutiveBlockHtml(summary, chartImgSrc) {
       if (!summary) return '';
+      if (chartImgSrc) {
+        return `<div style="margin:14px 0 16px 0;"><img src="${chartImgSrc}" alt="${escapeHtml(summary.bannerTitle || 'Resumen de Auditoría')}" style="display:block;width:100%;max-width:760px;height:auto;border:1px solid #D9DADB;" /></div>`;
+      }
       const tblHtml = buildMailSummaryTableHtml(summary);
       const headerBg = summary.accentBg || '#C00000';
-      const chartCell = chartImgSrc
-        ? `<td style="vertical-align:top;padding:10px 0 0 14px;"><img src="${chartImgSrc}" alt="Gráfico Resultado General" style="display:block;width:100%;max-width:410px;height:auto;border:1px solid #D9DADB;" /></td>`
-        : '';
       return `
-        <table cellpadding="0" cellspacing="0" style="border-collapse:collapse;width:100%;max-width:740px;font-family:Arial,sans-serif;margin:14px 0 16px 0;border:1px solid #D9DADB;background:#FFFFFF;">
+        <table cellpadding="0" cellspacing="0" style="border-collapse:collapse;width:100%;max-width:680px;font-family:Arial,sans-serif;margin:14px 0 16px 0;border:1px solid #D9DADB;background:#FFFFFF;">
           <tr>
-            <td colspan="2" style="background:${headerBg};color:#FFFFFF;font-weight:bold;font-size:14px;padding:9px 14px;text-align:center;">
+            <td style="background:${headerBg};color:#FFFFFF;font-weight:bold;font-size:14px;padding:9px 14px;text-align:center;">
               ${escapeHtml(summary.bannerTitle || 'Resumen Auditoría - Porcentaje de Cumplimiento')}
             </td>
           </tr>
           <tr>
-            <td colspan="2" style="padding:8px 14px;border-bottom:1px solid #E5E7EB;background:#F8FAFC;font-size:12px;color:#000000;">
-              <table cellpadding="0" cellspacing="0" style="width:100%;border-collapse:collapse;font-size:12px;">
-                <tr>
-                  <td style="font-weight:bold;width:28%;">CALIDAD</td>
-                  <td style="font-weight:bold;text-align:center;">Autolux &nbsp;|&nbsp; ${escapeHtml(summary.branchCity || '')}</td>
-                  <td style="text-align:right;"><b>Mes:</b> ${escapeHtml(summary.monthUpper || '')}</td>
-                </tr>
-              </table>
-            </td>
-          </tr>
-          <tr>
-            <td style="vertical-align:top;padding:12px 10px 12px 14px;width:40%;">
-              ${tblHtml}
-            </td>
-            ${chartCell}
+            <td style="padding:12px 14px;">${tblHtml}</td>
           </tr>
         </table>`;
     }
@@ -8445,20 +8605,40 @@ function doPost(e) {
         state.mailContext.summary = summary;
         state.mailContext.summaryChartDataUrl = chartDataUrl;
       }
-      bodyEl.innerHTML = buildMailExecutiveBlockHtml(summary, chartDataUrl);
+      bodyEl.innerHTML = chartDataUrl
+        ? `<img src="${chartDataUrl}" alt="Vista previa imagen resumen" class="w-full h-auto rounded-xl border border-[#D9DADB] shadow-sm block bg-white" />`
+        : buildMailExecutiveBlockHtml(summary, '');
       wrap.classList.remove('hidden');
     }
 
+    window.copyMailSummaryChartPng = async function() {
+      const dataUrl = state.mailContext?.summaryChartDataUrl;
+      if (!dataUrl) return showToast('No hay imagen disponible para copiar', 'warning');
+      try {
+        if (navigator.clipboard && window.ClipboardItem) {
+          const res = await fetch(dataUrl);
+          const blob = await res.blob();
+          await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+          showToast('Imagen resumen copiada. Pegala directo en tu correo con Ctrl+V.', 'success');
+          return;
+        }
+      } catch (err) {
+        console.warn('No se pudo copiar imagen al portapapeles:', err);
+      }
+      downloadMailSummaryChartPng();
+      showToast('Tu navegador no permite copiar imágenes directamente: se descargó el PNG completo.', 'info');
+    };
+
     window.downloadMailSummaryChartPng = function() {
       const dataUrl = state.mailContext?.summaryChartDataUrl;
-      if (!dataUrl) return showToast('No hay gráfico disponible para descargar', 'warning');
+      if (!dataUrl) return showToast('No hay imagen disponible para descargar', 'warning');
       const a = document.createElement('a');
       a.href = dataUrl;
       a.download = `Resumen_Auditoria_${getTodayISO()}.png`;
       document.body.appendChild(a);
       a.click();
       a.remove();
-      showToast('Gráfico de resumen descargado', 'success');
+      showToast('Imagen resumen completa descargada (PNG)', 'success');
     };
 
     function buildFinalCorporateEmailHtml(rawBody, focusNote, summary, hasInlineChart) {
@@ -8471,11 +8651,9 @@ function doPost(e) {
           return `<div style="margin:3px 0;"><a href="${escapeHtml(trimmed)}" style="color:#1155CC;text-decoration:underline;font-weight:bold;">${escapeHtml(trimmed)}</a></div>`;
         }
         let htmlLine = escapeHtml(ln);
-        // Resaltar negritas clave
         htmlLine = htmlLine.replace(/(Plan de Acción)/g, '<b>$1</b>');
         htmlLine = htmlLine.replace(/(90%)/g, '<b>$1</b>');
         htmlLine = htmlLine.replace(/(Auditoría[^.,]*)/g, '<b>$1</b>');
-        // Si hay nota de foco, resaltarla en amarillo igual al modelo
         if (focusClean) {
           const escFocus = escapeHtml(focusClean);
           if (htmlLine.includes(escFocus)) {
@@ -8485,7 +8663,6 @@ function doPost(e) {
         return `<div style="margin:2px 0;">${htmlLine}</div>`;
       };
 
-      // Insertar el bloque visual Resumen + Gráfico justo antes de "Muchas gracias" (o al final si no está)
       const thanksIdx = lines.findIndex(l => /^muchas gracias/i.test(l.trim()));
       const beforeLines = thanksIdx !== -1 ? lines.slice(0, thanksIdx) : lines;
       const afterLines = thanksIdx !== -1 ? lines.slice(thanksIdx) : [];
@@ -8495,7 +8672,7 @@ function doPost(e) {
         : '';
 
       return `
-        <div style="font-family:Arial,Helvetica,sans-serif;font-size:13px;color:#111827;line-height:1.5;max-width:760px;">
+        <div style="font-family:Arial,Helvetica,sans-serif;font-size:13px;color:#111827;line-height:1.5;max-width:780px;">
           ${beforeLines.map(formatLine).join('')}
           ${execBlock}
           ${afterLines.map(formatLine).join('')}
@@ -8858,7 +9035,7 @@ function doPost(e) {
 
         const res = await postToAppsScript(payload);
         if (res.ok && res.emailSent) {
-          showToast(`Correo enviado exitosamente a ${to} con PDF adjunto`, 'success');
+          showToast(`Correo enviado a ${to} con Imagen Resumen incrustada y PDF adjunto`, 'success');
           closeModal('modal-mail');
         } else {
           showToast('Error al enviar: ' + (res.emailError || res.error || 'Revisá permisos'), 'error');
@@ -8867,7 +9044,7 @@ function doPost(e) {
         showToast('Error de red: ' + err.message, 'error');
       }
       btn.disabled = false;
-      btn.innerHTML = '<i class="fa-solid fa-paper-plane"></i> Enviar Mail Automático (con PDF adjunto)';
+      btn.innerHTML = '<i class="fa-solid fa-paper-plane"></i> Enviar Mail Automático (con Imagen Resumen + PDF adjunto)';
     };
 
     function copyMailBodySilently(rawBody) {
@@ -8881,33 +9058,50 @@ function doPost(e) {
         try { copyTextToClipboard(rawBody); } catch {}
       }
     }
-    window.mailDownloadAndOutlookWeb = function() {
+    async function copySummaryImageSilentlyIfAvailable(rawBody) {
+      const dataUrl = state.mailContext?.summaryChartDataUrl;
+      if (dataUrl && navigator.clipboard && window.ClipboardItem) {
+        try {
+          const res = await fetch(dataUrl);
+          const blob = await res.blob();
+          await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+          return true;
+        } catch {}
+      }
+      copyMailBodySilently(rawBody);
+      return false;
+    }
+    window.mailDownloadAndOutlookWeb = async function() {
       triggerDownloadCurrentMailPdf();
       const to = encodeURIComponent(document.getElementById('mail-to').value.trim());
       const cc = encodeURIComponent(document.getElementById('mail-cc').value.trim());
       const sub = encodeURIComponent(document.getElementById('mail-subject').value.trim());
       const rawBody = document.getElementById('mail-body').value;
-      copyMailBodySilently(rawBody);
+      const copiedImg = await copySummaryImageSilentlyIfAvailable(rawBody);
       const body = encodeURIComponent(rawBody);
       const params = [`to=${to}`];
       if (cc) params.push(`cc=${cc}`);
       params.push(`subject=${sub}`, `body=${body}`);
       window.open(`https://outlook.office.com/mail/deeplink/compose?${params.join('&')}`, '_blank');
-      showToast('Outlook Web abierto y texto completo copiado al portapapeles (por si necesitás pegarlo con Ctrl+V)', 'info');
+      showToast(copiedImg
+        ? 'Outlook Web abierto + PDF descargado + Imagen Resumen copiada (pegala con Ctrl+V en el correo)'
+        : 'Outlook Web abierto y texto copiado al portapapeles', 'info');
     };
-    window.mailDownloadAndGmailWeb = function() {
+    window.mailDownloadAndGmailWeb = async function() {
       triggerDownloadCurrentMailPdf();
       const to = encodeURIComponent(document.getElementById('mail-to').value.trim());
       const cc = encodeURIComponent(document.getElementById('mail-cc').value.trim());
       const sub = encodeURIComponent(document.getElementById('mail-subject').value.trim());
       const rawBody = document.getElementById('mail-body').value;
-      copyMailBodySilently(rawBody);
+      const copiedImg = await copySummaryImageSilentlyIfAvailable(rawBody);
       const body = encodeURIComponent(rawBody);
       const params = ['view=cm', 'fs=1', `to=${to}`];
       if (cc) params.push(`cc=${cc}`);
       params.push(`su=${sub}`, `body=${body}`);
       window.open(`https://mail.google.com/mail/?${params.join('&')}`, '_blank');
-      showToast('Gmail Web abierto y texto completo copiado al portapapeles (por si necesitás pegarlo con Ctrl+V)', 'info');
+      showToast(copiedImg
+        ? 'Gmail Web abierto + PDF descargado + Imagen Resumen copiada (pegala con Ctrl+V en el correo)'
+        : 'Gmail Web abierto y texto copiado al portapapeles', 'info');
     };
     window.mailOpenMailtoCompact = function() {
       triggerDownloadCurrentMailPdf();
@@ -11785,7 +11979,7 @@ function doPost(e) {
         monthTitle,
         colHeader: 'Sección TWSO',
         rows: twsoRows,
-        bars: twsoRows.map(r => ({ label: r.label, shortLabel: r.shortLabel, pct: r.pct })),
+        bars: twsoRows.map(r => ({ label: r.label, shortLabel: r.shortLabel, pct: r.pct, isTotal: !!r.isTotal })),
         chartTitle: 'Resultado general TWSO',
         chartFooter: `Total General (${formatPctComma(m.totalPct)})`,
         accentBg: '#C00000'
@@ -13279,7 +13473,7 @@ function doPost(e) {
         monthTitle,
         colHeader: 'Sector EM',
         rows: emRows,
-        bars: emRows.map(r => ({ label: r.shortLabel, shortLabel: r.shortLabel, pct: r.pct })),
+        bars: emRows.map(r => ({ label: r.shortLabel, shortLabel: r.shortLabel, pct: r.pct, isTotal: !!r.isTotal })),
         chartTitle: 'Resultado general EM',
         chartFooter: `Total General (${formatPctComma(m.totalPct)})`,
         accentBg: '#0284C7'
