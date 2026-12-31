@@ -9075,8 +9075,8 @@ function doPost(e) {
         ctx.fillStyle = '#FFFFFF';
         ctx.fillRect(0, 0, W, H);
 
-        // 1. Banner Superior Corporativo (Rojo o Azul EM)
-        ctx.fillStyle = summary.accentBg || '#C00000';
+        // 1. Banner Superior Corporativo (Rojo Toyota #EB0A1E)
+        ctx.fillStyle = summary.accentBg || '#EB0A1E';
         ctx.fillRect(0, 0, W, bannerH);
         ctx.fillStyle = '#FFFFFF';
         ctx.font = 'bold 18px Arial, Helvetica, sans-serif';
@@ -9117,10 +9117,10 @@ function doPost(e) {
         const col1W = 228;
         const col2W = tableW - col1W;
 
-        // Encabezado azul tabla
-        ctx.fillStyle = '#4472C4';
+        // Encabezado negro Toyota tabla
+        ctx.fillStyle = '#000000';
         ctx.fillRect(tx, ty, tableW, tableHdrH);
-        ctx.strokeStyle = '#2F5597';
+        ctx.strokeStyle = '#000000';
         ctx.lineWidth = 1;
         ctx.strokeRect(tx + 0.5, ty + 0.5, col1W, tableHdrH);
         ctx.strokeRect(tx + col1W + 0.5, ty + 0.5, col2W - 1, tableHdrH);
@@ -9133,7 +9133,7 @@ function doPost(e) {
         const resHeader = summary.monthTitle ? `Resultado ${summary.monthTitle}` : 'Resultado';
         ctx.fillText(fitCanvasText(ctx, resHeader, col2W - 10), tx + col1W + col2W / 2, ty + tableHdrH / 2);
 
-        // Filas tabla
+        // Filas tabla (concepto blanco, total gris, rojo/verde suaves)
         rows.forEach((r, idx) => {
           const ry = ty + tableHdrH + idx * tableRowH;
           const isTotal = !!r.isTotal;
@@ -9141,15 +9141,15 @@ function doPost(e) {
           const pctNum = hasPct ? Number(r.pct) : null;
           const pctStr = hasPct ? formatPctComma(pctNum) : 'N/A';
 
-          // Celda concepto
-          ctx.fillStyle = isTotal ? '#FFE699' : '#FFF2CC';
+          // Celda concepto: blanco para filas normales, gris para Total
+          ctx.fillStyle = isTotal ? '#D9DADB' : '#FFFFFF';
           ctx.fillRect(tx, ry, col1W, tableRowH);
-          // Celda resultado (verde >=90%, rojo <90%)
-          ctx.fillStyle = !hasPct ? '#E2E8F0' : (pctNum >= 90 ? '#70AD47' : '#E06666');
+          // Celda resultado (verde suave >=90%, rojo suave <90%)
+          ctx.fillStyle = !hasPct ? '#E5E7EB' : (pctNum >= 90 ? '#D4EDDA' : '#F8D7DA');
           ctx.fillRect(tx + col1W, ry, col2W, tableRowH);
 
           // Bordes de celda
-          ctx.strokeStyle = '#808080';
+          ctx.strokeStyle = '#BDBFC1';
           ctx.lineWidth = 1;
           ctx.strokeRect(tx + 0.5, ry + 0.5, col1W, tableRowH);
           ctx.strokeRect(tx + col1W + 0.5, ry + 0.5, col2W - 1, tableRowH);
@@ -9160,8 +9160,8 @@ function doPost(e) {
           ctx.textAlign = 'left';
           ctx.fillText(fitCanvasText(ctx, r.label, col1W - 18), tx + 10, ry + tableRowH / 2);
 
-          // Texto porcentaje
-          ctx.fillStyle = !hasPct ? '#475569' : '#111827';
+          // Texto porcentaje (alto contraste suave)
+          ctx.fillStyle = !hasPct ? '#58595B' : (pctNum >= 90 ? '#155724' : '#842029');
           ctx.font = 'bold 12.5px Arial, Helvetica, sans-serif';
           ctx.textAlign = 'center';
           ctx.fillText(pctStr, tx + col1W + col2W / 2, ry + tableRowH / 2);
@@ -9209,24 +9209,7 @@ function doPost(e) {
           ctx.fillText(`${val},00%`, plotX - 10, y);
         });
 
-        // Línea punteada Meta 90%
-        const yMeta = plotY + plotH * (1 - 0.9);
-        ctx.save();
-        ctx.strokeStyle = '#EB0A1E';
-        ctx.lineWidth = 1.4;
-        ctx.setLineDash([6, 4]);
-        ctx.beginPath();
-        ctx.moveTo(plotX, yMeta);
-        ctx.lineTo(plotX + plotW, yMeta);
-        ctx.stroke();
-        ctx.restore();
-        ctx.fillStyle = '#EB0A1E';
-        ctx.font = 'bold 10.5px Arial, Helvetica, sans-serif';
-        ctx.textAlign = 'right';
-        ctx.textBaseline = 'alphabetic';
-        ctx.fillText('Meta 90%', plotX + plotW - 2, yMeta - 5);
-
-        // Barras del gráfico
+        // Barras del gráfico (Negro corporativo Toyota)
         const count = bars.length;
         const slotW = plotW / count;
         const barW = Math.min(92, Math.max(30, slotW * 0.56));
@@ -9238,8 +9221,8 @@ function doPost(e) {
           const bx = centerX - barW / 2;
           const by = plotY + plotH - bh;
 
-          // Color barra: azul corporativo (#4472C4) y azul más fuerte para Total (#2F5597)
-          ctx.fillStyle = b.color || (b.isTotal ? '#2F5597' : '#4472C4');
+          // Color barra: negro Toyota (#111111 / #000000)
+          ctx.fillStyle = b.color || (b.isTotal ? '#000000' : '#111111');
           ctx.fillRect(bx, by, barW, bh);
 
           // Etiqueta de porcentaje
@@ -9252,18 +9235,44 @@ function doPost(e) {
             ctx.fillStyle = '#FFFFFF';
             ctx.fillText(pctLabel, centerX, by + 18);
           } else {
-            ctx.fillStyle = '#111827';
+            ctx.fillStyle = '#000000';
             ctx.fillText(pctLabel, centerX, Math.max(plotY - 4, by - 6));
           }
 
           // Etiqueta del eje X (envuelta en hasta 2 líneas sin chocar con vecinas)
-          ctx.fillStyle = b.isTotal ? '#000000' : '#334155';
+          ctx.fillStyle = b.isTotal ? '#000000' : '#333333';
           ctx.font = `${b.isTotal ? 'bold' : 'normal'} ${count > 6 ? 10.5 : 11.5}px Arial, Helvetica, sans-serif`;
           const wrapped = wrapCanvasLabel(ctx, b.shortLabel || b.label || '', Math.max(46, slotW - 8), 2);
           wrapped.forEach((ln, li) => {
             ctx.fillText(ln, centerX, plotY + plotH + 19 + li * 14);
           });
         });
+
+        // Línea punteada Meta 90% (dibujada sobre las barras con etiqueta legible)
+        const yMeta = plotY + plotH * (1 - 0.9);
+        ctx.save();
+        ctx.strokeStyle = '#EB0A1E';
+        ctx.lineWidth = 1.6;
+        ctx.setLineDash([6, 4]);
+        ctx.beginPath();
+        ctx.moveTo(plotX, yMeta);
+        ctx.lineTo(plotX + plotW, yMeta);
+        ctx.stroke();
+        ctx.restore();
+        const metaText = 'Meta 90%';
+        ctx.font = 'bold 10px Arial, Helvetica, sans-serif';
+        const metaW = ctx.measureText(metaText).width + 10;
+        const metaX = plotX + plotW - metaW;
+        const metaY = yMeta - 19;
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
+        ctx.fillRect(metaX, metaY, metaW, 15);
+        ctx.strokeStyle = '#EB0A1E';
+        ctx.lineWidth = 0.8;
+        ctx.strokeRect(metaX, metaY, metaW, 15);
+        ctx.fillStyle = '#EB0A1E';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(metaText, metaX + metaW / 2, metaY + 7.5);
 
         // Pie del eje X
         ctx.fillStyle = '#334155';
@@ -9286,16 +9295,17 @@ function doPost(e) {
 
     function buildMailSummaryTableHtml(summary) {
       if (!summary || !summary.rows || !summary.rows.length) return '';
-      const pctCellBg = pct => (Number(pct) >= 90 ? '#70AD47' : '#E06666');
+      const pctCellBg = pct => (Number(pct) >= 90 ? '#D4EDDA' : '#F8D7DA');
+      const pctCellTxt = pct => (Number(pct) >= 90 ? '#155724' : '#842029');
       const rowsHtml = summary.rows.map(r => {
         const isTotal = !!r.isTotal;
         const pctStr = r.pct === null || r.pct === undefined ? 'N/A' : formatPctComma(r.pct);
-        const bg = (r.pct === null || r.pct === undefined) ? '#E2E8F0' : pctCellBg(r.pct);
-        const txtCol = (r.pct === null || r.pct === undefined) ? '#475569' : '#111827';
+        const bg = (r.pct === null || r.pct === undefined) ? '#E5E7EB' : pctCellBg(r.pct);
+        const txtCol = (r.pct === null || r.pct === undefined) ? '#58595B' : pctCellTxt(r.pct);
         return `
           <tr>
-            <td style="border:1px solid #808080;padding:5px 9px;background:${isTotal ? '#FFE699' : '#FFF2CC'};font-weight:${isTotal ? 'bold' : 'normal'};color:#000000;font-size:12px;">${escapeHtml(r.label)}</td>
-            <td style="border:1px solid #808080;padding:5px 9px;background:${bg};color:${txtCol};font-weight:bold;text-align:center;font-size:12px;white-space:nowrap;">${pctStr}</td>
+            <td style="border:1px solid #BDBFC1;padding:5px 9px;background:${isTotal ? '#D9DADB' : '#FFFFFF'};font-weight:${isTotal ? 'bold' : 'normal'};color:#000000;font-size:12px;">${escapeHtml(r.label)}</td>
+            <td style="border:1px solid #BDBFC1;padding:5px 9px;background:${bg};color:${txtCol};font-weight:bold;text-align:center;font-size:12px;white-space:nowrap;">${pctStr}</td>
           </tr>`;
       }).join('');
 
@@ -9303,8 +9313,8 @@ function doPost(e) {
         <table cellpadding="0" cellspacing="0" style="border-collapse:collapse;width:100%;max-width:340px;font-family:Arial,sans-serif;">
           <thead>
             <tr>
-              <th style="border:1px solid #2F5597;padding:6px 9px;background:#4472C4;color:#FFFFFF;font-size:12px;text-align:left;">${escapeHtml(summary.colHeader || 'Concepto')}</th>
-              <th style="border:1px solid #2F5597;padding:6px 9px;background:#4472C4;color:#FFFFFF;font-size:12px;text-align:center;white-space:nowrap;">Resultado ${escapeHtml(summary.monthTitle || '')}</th>
+              <th style="border:1px solid #000000;padding:6px 9px;background:#000000;color:#FFFFFF;font-size:12px;text-align:left;">${escapeHtml(summary.colHeader || 'Concepto')}</th>
+              <th style="border:1px solid #000000;padding:6px 9px;background:#000000;color:#FFFFFF;font-size:12px;text-align:center;white-space:nowrap;">Resultado ${escapeHtml(summary.monthTitle || '')}</th>
             </tr>
           </thead>
           <tbody>${rowsHtml}</tbody>
@@ -9317,7 +9327,7 @@ function doPost(e) {
         return `<div style="margin:14px 0 16px 0;"><img src="${chartImgSrc}" alt="${escapeHtml(summary.bannerTitle || 'Resumen de Auditoría')}" style="display:block;width:100%;max-width:760px;height:auto;border:1px solid #D9DADB;" /></div>`;
       }
       const tblHtml = buildMailSummaryTableHtml(summary);
-      const headerBg = summary.accentBg || '#C00000';
+      const headerBg = summary.accentBg || '#EB0A1E';
       return `
         <table cellpadding="0" cellspacing="0" style="border-collapse:collapse;width:100%;max-width:680px;font-family:Arial,sans-serif;margin:14px 0 16px 0;border:1px solid #D9DADB;background:#FFFFFF;">
           <tr>
@@ -9489,7 +9499,7 @@ function doPost(e) {
         bars: summaryBars,
         chartTitle: 'Resultado general',
         chartFooter: `Total General (${formatPctComma(m.percent)})`,
-        accentBg: '#C00000'
+        accentBg: '#EB0A1E'
       });
 
       const hasScript = !!state.sheetsCfg.scriptUrl;
@@ -9628,7 +9638,7 @@ function doPost(e) {
         bars: barsList.length ? barsList : [{ label: areaLabel, shortLabel: areaLabel, pct: agg.avgPct }],
         chartTitle: 'Resultado general',
         chartFooter: `Promedio General (${formatPctComma(agg.avgPct)})`,
-        accentBg: '#C00000'
+        accentBg: '#EB0A1E'
       });
 
       const hasScript = !!state.sheetsCfg.scriptUrl;
@@ -13072,7 +13082,7 @@ function doPost(e) {
         bars: twsoRows.map(r => ({ label: r.label, shortLabel: r.shortLabel, pct: r.pct, isTotal: !!r.isTotal })),
         chartTitle: 'Resultado general TWSO',
         chartFooter: `Total General (${formatPctComma(m.totalPct)})`,
-        accentBg: '#C00000'
+        accentBg: '#EB0A1E'
       });
 
       const hasScript = !!state.sheetsCfg.scriptUrl;
@@ -14874,7 +14884,7 @@ function doPost(e) {
         bars: emRows.map(r => ({ label: r.shortLabel, shortLabel: r.shortLabel, pct: r.pct, isTotal: !!r.isTotal })),
         chartTitle: 'Resultado general EM',
         chartFooter: `Total General (${formatPctComma(m.totalPct)})`,
-        accentBg: '#0284C7'
+        accentBg: '#EB0A1E'
       });
 
       const hasScript = !!state.sheetsCfg.scriptUrl;
