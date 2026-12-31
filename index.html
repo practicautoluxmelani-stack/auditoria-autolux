@@ -43,16 +43,14 @@
   <!-- Font Awesome 6 -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
 
-  <!-- Chart.js 4 & Annotation Plugin -->
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-annotation@3.0.1/dist/chartjs-plugin-annotation.min.js"></script>
+  <!-- Preconnect CDNs -->
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin />
 
-  <!-- SheetJS (XLSX) -->
-  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-
-  <!-- jsPDF 2.5.1 & AutoTable 3.8.2 -->
-  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"></script>
+  <!-- Chart.js 4 & Annotation Plugin (defer para no bloquear el primer pintado) -->
+  <script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/chartjs-plugin-annotation@3.0.1/dist/chartjs-plugin-annotation.min.js"></script>
+  <!-- SheetJS (XLSX) y jsPDF + AutoTable se cargan bajo demanda al exportar Excel/PDF o enviar Mail -->
 
   <style>
     :root {
@@ -894,7 +892,7 @@
             <option value="Cerrado">Cerrado</option>
             <option value="Vencido">Vencido</option>
           </select>
-          <input id="pl-filter-search" type="text" oninput="renderPlansView()" placeholder="Buscar por criterio, auditado, obs., resp..."
+          <input id="pl-filter-search" type="text" oninput="debouncedRenderPlansView()" placeholder="Buscar por criterio, auditado, obs., resp..."
             class="px-3 py-2 text-xs border border-[#D9DADB] rounded-xl focus:border-[#EB0A1E] focus:outline-none" />
         </div>
 
@@ -2407,24 +2405,71 @@
 
   <!-- ==================== SCRIPT PRINCIPAL ==================== -->
   <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import { getFirestore, collection, doc, setDoc, deleteDoc, getDocs } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+    // ==================== CARGA BAJO DEMANDA DE LIBRERÍAS PESADAS (XLSX / jsPDF) ====================
+    const _lazyScriptCache = new Map();
+    function loadScriptOnce(src) {
+      if (_lazyScriptCache.has(src)) return _lazyScriptCache.get(src);
+      const p = new Promise((resolve, reject) => {
+        const s = document.createElement('script');
+        s.src = src;
+        s.async = true;
+        s.onload = () => resolve();
+        s.onerror = () => {
+          _lazyScriptCache.delete(src);
+          reject(new Error('No se pudo cargar librería externa: ' + src));
+        };
+        document.head.appendChild(s);
+      });
+      _lazyScriptCache.set(src, p);
+      return p;
+    }
 
-    // ==================== FIREBASE + PERSISTENCIA ====================
+    let _xlsxReadyPromise = null;
+    async function ensureXlsxLoaded() {
+      if (window.XLSX) return window.XLSX;
+      if (!_xlsxReadyPromise) {
+        _xlsxReadyPromise = loadScriptOnce('https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js')
+          .catch(err => { _xlsxReadyPromise = null; throw err; });
+      }
+      await _xlsxReadyPromise;
+      return window.XLSX;
+    }
+
+    let _jsPdfReadyPromise = null;
+    async function ensureJsPdfLoaded() {
+      if (window.jspdf && window.jspdf.jsPDF && window.jspdf.jsPDF.API && window.jspdf.jsPDF.API.autoTable) {
+        return window.jspdf;
+      }
+      if (!_jsPdfReadyPromise) {
+        _jsPdfReadyPromise = (async () => {
+          await loadScriptOnce('https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js');
+          await loadScriptOnce('https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js');
+        })().catch(err => { _jsPdfReadyPromise = null; throw err; });
+      }
+      await _jsPdfReadyPromise;
+      return window.jspdf;
+    }
+
+    // ==================== FIREBASE (IMPORTACIÓN DINÁMICA SOLO SI EXISTE CONFIG) ====================
     const appId = typeof __app_id !== 'undefined' ? __app_id : 'autolux-calidad-default';
-    let db = null, auth = null, fbUser = null;
+    let db = null, auth = null, fbUser = null, fbFns = null;
 
     async function initFirebase() {
       try {
         if (typeof __firebase_config !== 'undefined' && __firebase_config) {
-          const app = initializeApp(JSON.parse(__firebase_config));
-          auth = getAuth(app);
-          db = getFirestore(app);
+          const [appMod, authMod, fsMod] = await Promise.all([
+            import("https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js"),
+            import("https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js"),
+            import("https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js")
+          ]);
+          fbFns = fsMod;
+          const app = appMod.initializeApp(JSON.parse(__firebase_config));
+          auth = authMod.getAuth(app);
+          db = fsMod.getFirestore(app);
           if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-            await signInWithCustomToken(auth, __initial_auth_token);
+            await authMod.signInWithCustomToken(auth, __initial_auth_token);
           } else {
-            await signInAnonymously(auth);
+            await authMod.signInAnonymously(auth);
           }
           fbUser = auth.currentUser;
         }
@@ -2789,17 +2834,17 @@
     }
 
     async function fbSaveDoc(colName, docId, data) {
-      if (!db || !fbUser) return;
-      try { await setDoc(doc(db, 'artifacts', appId, 'public', 'data', colName, String(docId)), data); } catch {}
+      if (!db || !fbUser || !fbFns) return;
+      try { await fbFns.setDoc(fbFns.doc(db, 'artifacts', appId, 'public', 'data', colName, String(docId)), data); } catch {}
     }
     async function fbDeleteDoc(colName, docId) {
-      if (!db || !fbUser) return;
-      try { await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', colName, String(docId))); } catch {}
+      if (!db || !fbUser || !fbFns) return;
+      try { await fbFns.deleteDoc(fbFns.doc(db, 'artifacts', appId, 'public', 'data', colName, String(docId))); } catch {}
     }
     async function fbLoadCollection(colName) {
-      if (!db || !fbUser) return null;
+      if (!db || !fbUser || !fbFns) return null;
       try {
-        const snap = await getDocs(collection(db, 'artifacts', appId, 'public', 'data', colName));
+        const snap = await fbFns.getDocs(fbFns.collection(db, 'artifacts', appId, 'public', 'data', colName));
         const list = [];
         snap.forEach(d => list.push(d.data()));
         return list;
@@ -5951,8 +5996,10 @@ function doPost(e) {
         record: lightRecord
       };
       safeLSSet(LS_KEYS.ACTIVE_WORK, payload);
-      if ((activeObj.photos || []).some(p => p && p.dataUrl)) {
-        idbPutPhotos(activeObj.id, activeObj.photos);
+      // Solo escribir fotos en IndexedDB cuando se agregó, editó o eliminó una foto (evita trabar el teclado)
+      if (activeObj._photosDirty) {
+        activeObj._photosDirty = false;
+        idbPutPhotos(activeObj.id, activeObj.photos || []);
       }
 
       // También mantener actualizado el borrador local de TWSO/EM para que nunca se pierda
@@ -6144,9 +6191,9 @@ function doPost(e) {
             if (cur && cur.id === saved.record.id) {
               syncDraftToCloud(saved.type, cur, { keepalive: false, uploadPhotos: false });
             }
-          }, 3500);
+          }, 4000);
         }
-      }, 150);
+      }, 500);
     };
 
     function flushActiveWorkOnBackground() {
@@ -6620,7 +6667,6 @@ function doPost(e) {
         Chart.defaults.color = '#58595B';
       }
       initBrandLogo();
-      document.getElementById('apps-script-code').textContent = APPS_SCRIPT_CODE;
 
       state.users = safeLSGet(LS_KEYS.USERS, []);
       state.branches = safeLSGet(LS_KEYS.BRANCHES, [...DEFAULT_BRANCHES]);
@@ -6650,24 +6696,27 @@ function doPost(e) {
       state.audits.sort(compareRecordsNewestFirst);
       state.twsoAudits.sort(compareRecordsNewestFirst);
       state.emAudits.sort(compareRecordsNewestFirst);
-      const [migA, migT, migE, migD, migTD, migED] = await Promise.all([
-        hydrateRecordsPhotosFromIDB(state.audits),
-        hydrateRecordsPhotosFromIDB(state.twsoAudits),
-        hydrateRecordsPhotosFromIDB(state.emAudits),
-        hydrateRecordsPhotosFromIDB(state.drafts),
-        hydrateRecordsPhotosFromIDB(state.twsoDrafts),
-        hydrateRecordsPhotosFromIDB(state.emDrafts)
-      ]);
-      if (migA) saveAuditsToLS();
-      if (migT) saveTwsoToLS();
-      if (migE) saveEmToLS();
-      if (migD) saveDraftsToLS();
-      if (migTD) saveTwsoDraftsToLS();
-      if (migED) saveEmDraftsToLS();
+      // Hidratación de fotos locales en segundo plano para no retrasar el primer pintado
+      setTimeout(() => {
+        Promise.all([
+          hydrateRecordsPhotosFromIDB(state.audits),
+          hydrateRecordsPhotosFromIDB(state.twsoAudits),
+          hydrateRecordsPhotosFromIDB(state.emAudits),
+          hydrateRecordsPhotosFromIDB(state.drafts),
+          hydrateRecordsPhotosFromIDB(state.twsoDrafts),
+          hydrateRecordsPhotosFromIDB(state.emDrafts)
+        ]).then(([migA, migT, migE, migD, migTD, migED]) => {
+          if (migA) saveAuditsToLS();
+          if (migT) saveTwsoToLS();
+          if (migE) saveEmToLS();
+          if (migD) saveDraftsToLS();
+          if (migTD) saveTwsoDraftsToLS();
+          if (migED) saveEmDraftsToLS();
+        }).catch(() => {});
+      }, 0);
 
       populateUserDatalist();
       populateStaticSelectors();
-      populateSheetsConfigUI();
       updateNavBadges();
 
       const savedSession = safeLSGet(LS_KEYS.SESSION, null);
@@ -6977,11 +7026,11 @@ function doPost(e) {
       }
       updateNavBadges();
 
-      // Sincronizar automáticamente desde Google Sheets (sin interrumpir una auditoría en curso)
+      // Sincronizar automáticamente en paralelo sin duplicar llamadas ni bloquear la interfaz
       if (state.sheetsCfg.scriptUrl) {
-        await syncFromGoogleSheets(true);
-        await syncMyDraftsFromSheets(true);
-        if (admin) await loadAdminUsers(false);
+        const bgTasks = [syncFromGoogleSheets(true)];
+        if (admin) bgTasks.push(loadAdminUsers(false));
+        Promise.all(bgTasks).catch(() => {});
       }
     }
 
@@ -8131,6 +8180,7 @@ function doPost(e) {
         } catch { showToast('Error al procesar imagen', 'error'); }
       }
       e.target.value = '';
+      if (files.length && state.activeAudit) state.activeAudit._photosDirty = true;
       renderPhotosGallery();
       scheduleActiveWorkAutosave(false);
       if (files.length) showToast(`${files.length} foto(s) agregada(s) a ${tag}`, 'success');
@@ -8161,6 +8211,34 @@ function doPost(e) {
       });
     }
 
+    window.removeActivePhoto = function(type, idx) {
+      const obj = type === 'twso' ? state.activeTwso : (type === 'em' ? state.activeEm : state.activeAudit);
+      if (!obj || !Array.isArray(obj.photos)) return;
+      obj.photos.splice(idx, 1);
+      obj._photosDirty = true;
+      if (type === 'twso') { renderTwsoPhotosGallery(); scheduleActiveWorkAutosave(true); }
+      else if (type === 'em') { renderEmPhotosGallery(); scheduleActiveWorkAutosave(true); }
+      else { renderPhotosGallery(); scheduleActiveWorkAutosave(false); }
+    };
+
+    window.setActivePhotoTag = function(type, idx, val) {
+      const obj = type === 'twso' ? state.activeTwso : (type === 'em' ? state.activeEm : state.activeAudit);
+      if (!obj?.photos?.[idx]) return;
+      obj.photos[idx].tag = val;
+      obj._photosDirty = true;
+      if (type === 'twso') { updateTwsoPhotoBadges(); scheduleActiveWorkAutosave(true); }
+      else if (type === 'em') { updateEmPhotoBadges(); scheduleActiveWorkAutosave(true); }
+      else { updateItemPhotoBadges(); scheduleActiveWorkAutosave(false); }
+    };
+
+    window.setActivePhotoCaption = function(type, idx, val) {
+      const obj = type === 'twso' ? state.activeTwso : (type === 'em' ? state.activeEm : state.activeAudit);
+      if (!obj?.photos?.[idx]) return;
+      obj.photos[idx].caption = val;
+      obj._photosDirty = true;
+      scheduleActiveWorkAutosave(type !== 'audit');
+    };
+
     window.renderPhotosGallery = function() {
       const photos = state.activeAudit?.photos || [];
       document.getElementById('photos-empty-msg').classList.toggle('hidden', photos.length > 0);
@@ -8171,17 +8249,17 @@ function doPost(e) {
       document.getElementById('photos-gallery').innerHTML = photos.map((ph, idx) => `
         <div class="border border-[#D9DADB] rounded-xl overflow-hidden bg-slate-50 flex flex-col">
           <div class="relative h-40 bg-slate-200 cursor-pointer" onclick="openLightbox('${ph.id}')">
-            <img src="${ph.dataUrl}" class="w-full h-full object-cover" />
-            <button type="button" onclick="event.stopPropagation(); state.activeAudit.photos.splice(${idx},1); renderPhotosGallery();"
+            <img src="${ph.dataUrl}" loading="lazy" class="w-full h-full object-cover" />
+            <button type="button" onclick="event.stopPropagation(); removeActivePhoto('audit', ${idx});"
               class="absolute top-2 right-2 w-7 h-7 rounded-full bg-[#EB0A1E] text-white text-xs flex items-center justify-center shadow">
               <i class="fa-solid fa-trash"></i>
             </button>
           </div>
           <div class="p-2.5 space-y-2">
-            <select onchange="state.activeAudit.photos[${idx}].tag=this.value; updateItemPhotoBadges();" class="w-full px-2 py-1 text-[11px] font-semibold bg-white border rounded-lg">
+            <select onchange="setActivePhotoTag('audit', ${idx}, this.value);" class="w-full px-2 py-1 text-[11px] font-semibold bg-white border rounded-lg">
               ${opts.map(o => `<option value="${o}" ${ph.tag === o ? 'selected' : ''}>${o}</option>`).join('')}
             </select>
-            <input type="text" value="${ph.caption || ''}" oninput="state.activeAudit.photos[${idx}].caption=this.value" placeholder="Epígrafe..."
+            <input type="text" value="${escapeHtml(ph.caption || '')}" oninput="setActivePhotoCaption('audit', ${idx}, this.value)" placeholder="Epígrafe..."
               class="w-full px-2 py-1 text-[11px] bg-white border rounded-lg" />
           </div>
         </div>`).join('');
@@ -8303,6 +8381,7 @@ function doPost(e) {
         const shouldEmail = !!(state.sheetsCfg.autoEmail && a.respEmail);
         let pdfBase64 = '';
         if (shouldEmail) {
+          await ensureJsPdfLoaded();
           pdfBase64 = buildAuditPdfBase64(a);
         }
         const detailItems = a.isStockAudit
@@ -8672,15 +8751,16 @@ function doPost(e) {
       const expected = Math.max(Number(a.photoCount || 0), (a.photos || []).length);
       const loaded = (a.photos || []).filter(p => p && p.dataUrl).length;
       if (expected > loaded) showToast('Descargando evidencia fotográfica desde Google Drive...', 'info');
-      await ensurePhotosLoadedForRecord(a, 'audit');
+      await Promise.all([ensureJsPdfLoaded(), ensurePhotosLoadedForRecord(a, 'audit')]);
       buildAuditPDF(a).save(getPdfFileName(a));
       showToast('Reporte PDF descargado', 'success');
     };
 
     // ==================== EXPORTAR EXCEL AUDITORÍA ====================
-    window.exportAuditExcel = function(auditId) {
+    window.exportAuditExcel = async function(auditId) {
       const a = state.audits.find(x => x.id === auditId);
       if (!a) return;
+      await ensureXlsxLoaded();
       const m = a.metrics || calculateAuditMetrics(a);
       const wb = XLSX.utils.book_new();
       const summaryRows = [
@@ -8724,7 +8804,12 @@ function doPost(e) {
       return m ? m[1] : '';
     }
 
+    let _appsScriptCodeInjected = false;
     function populateSheetsConfigUI() {
+      if (!_appsScriptCodeInjected) {
+        const codeEl = document.getElementById('apps-script-code');
+        if (codeEl) { codeEl.textContent = APPS_SCRIPT_CODE; _appsScriptCodeInjected = true; }
+      }
       document.getElementById('cfg-sheet-url').value = state.sheetsCfg.sheetUrl || '';
       document.getElementById('cfg-script-url').value = state.sheetsCfg.scriptUrl || '';
       document.getElementById('cfg-auto-email').checked = !!state.sheetsCfg.autoEmail;
@@ -8847,6 +8932,14 @@ function doPost(e) {
 
         const remoteAuds = json.auditorias || json.audits || [];
         const remoteDets = json.detalles || json.details || [];
+        const detsByAuditId = new Map();
+        remoteDets.forEach(d => {
+          const did = String(d.Audit_ID || '').trim();
+          if (!did) return;
+          let arr = detsByAuditId.get(did);
+          if (!arr) { arr = []; detsByAuditId.set(did, arr); }
+          arr.push(d);
+        });
         const existingAudMap = new Map(state.audits.map(a => [String(a.id), a]));
         const mergedAudMap = new Map();
 
@@ -8864,7 +8957,7 @@ function doPost(e) {
           const prev = existingAudMap.get(id) || {};
           const branch = String(row.Sucursal || prev.branch || '').trim();
           const area = String(row.Area || prev.area || '').trim();
-          const dets = remoteDets.filter(d => String(d.Audit_ID || '').trim() === id);
+          const dets = detsByAuditId.get(id) || [];
 
           const pass = Number(row.Cumple_1 ?? row.Cumplidos ?? prev.metrics?.pass ?? 0) || 0;
           const fail = Number(row.Desvios_0 ?? row.Desvios ?? prev.metrics?.fail ?? 0) || 0;
@@ -9103,19 +9196,22 @@ function doPost(e) {
 
         safeLSSet(LS_KEYS.BRANCHES, state.branches);
         populateStaticSelectors({ preserveCurrent: true, fromSync: true });
-        populateDashboardFilterOptions();
-        populatePlansFilterOptions();
         updateNavBadges();
-        renderDashboard();
-        renderPlansView();
-        renderResponsablesView();
-        if (!document.getElementById('view-twso')?.classList.contains('hidden')) {
+        // Solo redibujar la pestaña visible (evita recrear gráficos y tablas ocultas)
+        if (!document.getElementById('view-dashboard')?.classList.contains('hidden')) {
+          populateDashboardFilterOptions();
+          renderDashboard();
+        } else if (!document.getElementById('view-planes')?.classList.contains('hidden')) {
+          populatePlansFilterOptions();
+          renderPlansView();
+        } else if (!document.getElementById('view-responsables')?.classList.contains('hidden')) {
+          renderResponsablesView();
+        } else if (!document.getElementById('view-twso')?.classList.contains('hidden')) {
           initTwsoTabView();
-        }
-        if (!document.getElementById('view-em')?.classList.contains('hidden')) {
+        } else if (!document.getElementById('view-em')?.classList.contains('hidden')) {
           initEmTabView();
         }
-        await syncMyDraftsFromSheets(true);
+        syncMyDraftsFromSheets(true).catch(() => {});
 
         if (!silent) {
           showToast(`Sincronización completa: ${state.audits.length} auditoría(s) y ${state.plans.length} plan(es)`, 'success');
@@ -9893,7 +9989,10 @@ function doPost(e) {
         await exportEmPDF(ctx.emId);
       } else if (ctx && ctx.type === 'areaPeriod') {
         const audits = getAreaPeriodAudits(ctx.period, ctx.branch, ctx.areaSel);
-        if (ctx.opts?.incPhotos) await ensurePhotosLoadedForRecords(audits, 'audit');
+        await Promise.all([
+          ensureJsPdfLoaded(),
+          ctx.opts?.incPhotos ? ensurePhotosLoadedForRecords(audits, 'audit') : Promise.resolve()
+        ]);
         const pdf = buildAreaPeriodPDF(ctx.period, ctx.branch, ctx.areaSel, ctx.opts);
         pdf.save(`${getAreaPeriodBaseFileName(ctx.period, ctx.branch, ctx.areaSel)}.pdf`);
         showToast('Reporte PDF por área descargado para adjuntar', 'success');
@@ -9914,6 +10013,7 @@ function doPost(e) {
       btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Enviando correo con PDF...';
 
       try {
+        await ensureJsPdfLoaded();
         const ctx = state.mailContext;
         let payload;
 
@@ -10137,6 +10237,12 @@ function doPost(e) {
       bSel.value = cb; aSel.value = ca;
     }
 
+    let _plansSearchTimer = null;
+    window.debouncedRenderPlansView = function() {
+      if (_plansSearchTimer) clearTimeout(_plansSearchTimer);
+      _plansSearchTimer = setTimeout(() => renderPlansView(), 200);
+    };
+
     window.renderPlansView = function() {
       const fp = document.getElementById('pl-filter-period')?.value || '';
       const fb = document.getElementById('pl-filter-branch').value;
@@ -10328,8 +10434,9 @@ function doPost(e) {
       }
     };
 
-    window.exportPlansExcel = function() {
+    window.exportPlansExcel = async function() {
       if (!state.plans.length) return showToast('No hay planes para exportar', 'warning');
+      await ensureXlsxLoaded();
       const rows = [["Periodo", "Cantidad_Desvios", "Plan_ID", "Fecha_Auditoria", "Sucursal", "Area", "Auditados", "Item_ID", "Referencia", "Criterio_Incumplido", "Observacion_Auditor", "Causa_Raiz", "Accion_Inmediata", "Accion_Correctiva", "Indicador_Eficiencia", "Objetivo_Indicador", "Responsable", "Fecha_Compromiso", "Estado_Plan", "Fecha_Cierre", "Evidencia"]];
       state.plans.forEach(p => {
         const period = p.periodo || extractMonthPeriod(p.fecha);
@@ -10710,9 +10817,10 @@ function doPost(e) {
       };
     };
 
-    window.exportDashboardExcel = function() {
+    window.exportDashboardExcel = async function() {
       const list = getFilteredAudits();
       if (!list.length) return showToast('No hay datos para exportar', 'warning');
+      await ensureXlsxLoaded();
       const rows = [["Fecha", "Sucursal", "Área", "Auditado", "Auditor", "Cumple", "Desvíos", "N/A", "% Cumpl."]];
       list.forEach(a => { const m = a.metrics || calculateAuditMetrics(a); rows.push([formatDateDDMMYYYY(a.date), a.branch, a.area, a.auditee, a.auditor, m.pass, m.fail, m.na, `${m.percent.toFixed(1)}%`]); });
       const wb = XLSX.utils.book_new();
@@ -11752,15 +11860,17 @@ function doPost(e) {
       btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Generando ${format.toUpperCase()}...`;
 
       try {
-        if (format === 'pdf' && opts.incPhotos) {
-          await ensurePhotosLoadedForRecords(audits, 'audit');
-        }
         if (format === 'pdf') {
+          await Promise.all([
+            ensureJsPdfLoaded(),
+            opts.incPhotos ? ensurePhotosLoadedForRecords(audits, 'audit') : Promise.resolve()
+          ]);
           const pdf = buildAreaPeriodPDF(period, branch, areaSel, opts);
           const fname = `${getAreaPeriodBaseFileName(period, branch, areaSel)}.pdf`;
           pdf.save(fname);
           showToast(`Reporte PDF descargado (${audits.length} auditoría/s)`, 'success');
         } else {
+          await ensureXlsxLoaded();
           exportAreaPeriodExcel(period, branch, areaSel, opts);
           showToast(`Reporte Excel descargado (${audits.length} auditoría/s)`, 'success');
         }
@@ -12631,18 +12741,24 @@ function doPost(e) {
         if (operSub) operSub.textContent = 'Ítems 35 al 39 (incluye Calidad OK/NG)';
         if (operBadge) operBadge.innerHTML = '';
       } else {
+        const twsoMetricsMap = new Map(list.map(t => [t.id, calculateTwsoMetrics(t)]));
         const latest = list[0];
-        const lm = calculateTwsoMetrics(latest);
+        const lm = twsoMetricsMap.get(latest.id);
         const lInfo = getScoreInfo(lm.totalPct);
         latestEl.textContent = `${lm.totalPct.toFixed(1)}%`;
         latestSub.textContent = `${latest.branch}${latest.dealerCode ? ' · ' + latest.dealerCode : ''} · ${formatDateDDMMYYYY(latest.date)}`;
         latestBadge.textContent = lInfo.label;
         latestBadge.className = `px-2 py-0.5 rounded-full text-[10px] font-bold border ${lInfo.badge}`;
 
-        const avgP = list.reduce((s, t) => s + calculateTwsoMetrics(t).puestoPct, 0) / list.length;
-        const avgE = list.reduce((s, t) => s + calculateTwsoMetrics(t).equipPct, 0) / list.length;
-        const avgOperTotal = list.reduce((s, t) => s + calculateTwsoMetrics(t).operTotalPct, 0) / list.length;
-        const avgQualRatio = list.reduce((s, t) => s + calculateTwsoMetrics(t).qualityRatioPct, 0) / list.length;
+        let sumP = 0, sumE = 0, sumOper = 0, sumQual = 0;
+        list.forEach(t => {
+          const mt = twsoMetricsMap.get(t.id);
+          sumP += mt.puestoPct; sumE += mt.equipPct; sumOper += mt.operTotalPct; sumQual += mt.qualityRatioPct;
+        });
+        const avgP = sumP / list.length;
+        const avgE = sumE / list.length;
+        const avgOperTotal = sumOper / list.length;
+        const avgQualRatio = sumQual / list.length;
         const calSym = avgQualRatio >= 90 ? 'O' : avgQualRatio >= 80 ? 'Δ' : 'X';
 
         puestoEl.textContent = `${avgP.toFixed(1)}% / 15%`;
@@ -13115,36 +13231,44 @@ function doPost(e) {
       updateTwsoPhotoBadges();
     }
 
+    function applyTwsoItemEvalUI(idx, val) {
+      const keyMap = { 'O': 'O', 'Δ': 'tri', 'X': 'X', 'N/A': 'NA' };
+      Object.entries(keyMap).forEach(([sym, suf]) => {
+        const b = document.getElementById(`twso-btn-${idx}-${suf}`);
+        if (!b) return;
+        b.classList.remove('twso-btn-O', 'twso-btn-tri', 'twso-btn-X', 'twso-btn-NA');
+        if (sym === val) b.classList.add(`twso-btn-${suf}`);
+      });
+      const oSpan = document.querySelector(`#twso-btn-${idx}-O span`);
+      if (oSpan) oSpan.className = `inline-block w-3.5 h-3.5 rounded-full border-2 ${val==='O'?'border-white bg-white/25':'border-emerald-600 bg-emerald-500'}`;
+      const tSpan = document.querySelector(`#twso-btn-${idx}-tri span`);
+      if (tSpan) tSpan.className = `${val==='Δ'?'text-white':'text-amber-500'} text-sm leading-none`;
+      const xIcon = document.querySelector(`#twso-btn-${idx}-X i`);
+      if (xIcon) xIcon.className = `fa-solid fa-xmark text-sm ${val==='X'?'text-white':'text-[#EB0A1E]'}`;
+    }
+
     window.setTwsoItemEval = function(idx, val) {
       if (!canEditTwso() || !state.activeTwso?.items?.[idx]) return;
-      syncTwsoDomInputs();
       const it = state.activeTwso.items[idx];
       const wasDone = isTwsoItemCompleted(it, state.activeTwso);
+      const prevKeep = state.twsoKeepInPendingNo;
       it.eval = val;
 
       const mode = state.twsoViewMode || 'completed_top';
       if (mode !== 'sections') {
-        // Si el usuario marca Δ o X sobre un ítem pendiente, lo dejamos visible en el bloque inferior para que pueda cargar obs/foto sin perderlo
-        if (!wasDone && (val === 'Δ' || val === 'X')) {
-          state.twsoKeepInPendingNo = it.no;
+        const nextKeep = (!wasDone && (val === 'Δ' || val === 'X'))
+          ? it.no
+          : ((prevKeep === it.no && (val === 'Δ' || val === 'X')) ? it.no : null);
+        const staysInPlace = (wasDone && prevKeep === nextKeep);
+        state.twsoKeepInPendingNo = nextKeep;
+        if (staysInPlace) {
+          applyTwsoItemEvalUI(idx, val);
         } else {
-          state.twsoKeepInPendingNo = null;
+          syncTwsoDomInputs();
+          renderTwsoEditorItems();
         }
-        renderTwsoEditorItems();
       } else {
-        const keyMap = { 'O': 'O', 'Δ': 'tri', 'X': 'X', 'N/A': 'NA' };
-        Object.entries(keyMap).forEach(([sym, suf]) => {
-          const b = document.getElementById(`twso-btn-${idx}-${suf}`);
-          if (!b) return;
-          b.classList.remove('twso-btn-O', 'twso-btn-tri', 'twso-btn-X', 'twso-btn-NA');
-          if (sym === val) b.classList.add(`twso-btn-${suf}`);
-        });
-        const oSpan = document.querySelector(`#twso-btn-${idx}-O span`);
-        if (oSpan) oSpan.className = `inline-block w-3.5 h-3.5 rounded-full border-2 ${val==='O'?'border-white bg-white/25':'border-emerald-600 bg-emerald-500'}`;
-        const tSpan = document.querySelector(`#twso-btn-${idx}-tri span`);
-        if (tSpan) tSpan.className = `${val==='Δ'?'text-white':'text-amber-500'} text-sm leading-none`;
-        const xIcon = document.querySelector(`#twso-btn-${idx}-X i`);
-        if (xIcon) xIcon.className = `fa-solid fa-xmark text-sm ${val==='X'?'text-white':'text-[#EB0A1E]'}`;
+        applyTwsoItemEvalUI(idx, val);
       }
       updateTwsoLiveMetrics();
       scheduleActiveWorkAutosave(true);
@@ -13349,6 +13473,7 @@ function doPost(e) {
         } catch { showToast('Error al procesar imagen', 'error'); }
       }
       e.target.value = '';
+      if (files.length && state.activeTwso) state.activeTwso._photosDirty = true;
       renderTwsoPhotosGallery();
       scheduleActiveWorkAutosave(true);
       if (files.length) showToast(`${files.length} foto(s) agregada(s) a ${tag}`, 'success');
@@ -13361,17 +13486,17 @@ function doPost(e) {
       document.getElementById('twso-photos-gallery').innerHTML = photos.map((ph, idx) => `
         <div class="border border-[#D9DADB] rounded-xl overflow-hidden bg-slate-50 flex flex-col">
           <div class="relative h-40 bg-slate-200 cursor-pointer" onclick="openLightbox('${ph.id}', null, 'twso')">
-            <img src="${ph.dataUrl}" class="w-full h-full object-cover" />
-            <button type="button" onclick="event.stopPropagation(); state.activeTwso.photos.splice(${idx},1); renderTwsoPhotosGallery();"
+            <img src="${ph.dataUrl}" loading="lazy" class="w-full h-full object-cover" />
+            <button type="button" onclick="event.stopPropagation(); removeActivePhoto('twso', ${idx});"
               class="absolute top-2 right-2 w-7 h-7 rounded-full bg-[#EB0A1E] text-white text-xs flex items-center justify-center shadow">
               <i class="fa-solid fa-trash"></i>
             </button>
           </div>
           <div class="p-2.5 space-y-2">
-            <select onchange="state.activeTwso.photos[${idx}].tag=this.value; updateTwsoPhotoBadges();" class="w-full px-2 py-1 text-[11px] font-semibold bg-white border rounded-lg">
+            <select onchange="setActivePhotoTag('twso', ${idx}, this.value);" class="w-full px-2 py-1 text-[11px] font-semibold bg-white border rounded-lg">
               ${opts.map(o => `<option value="${o}" ${ph.tag === o ? 'selected' : ''}>${o}</option>`).join('')}
             </select>
-            <input type="text" value="${escapeHtml(ph.caption || '')}" oninput="state.activeTwso.photos[${idx}].caption=this.value" placeholder="Epígrafe..."
+            <input type="text" value="${escapeHtml(ph.caption || '')}" oninput="setActivePhotoCaption('twso', ${idx}, this.value)" placeholder="Epígrafe..."
               class="w-full px-2 py-1 text-[11px] bg-white border rounded-lg" />
           </div>
         </div>`).join('');
@@ -13860,14 +13985,15 @@ function doPost(e) {
       const expected = Math.max(Number(t.photoCount || 0), (t.photos || []).length);
       const loaded = (t.photos || []).filter(p => p && p.dataUrl).length;
       if (expected > loaded) showToast('Descargando fotos TWSO desde Google Drive...', 'info');
-      await ensurePhotosLoadedForRecord(t, 'twso');
+      await Promise.all([ensureJsPdfLoaded(), ensurePhotosLoadedForRecord(t, 'twso')]);
       buildTwsoPDF(t).save(getTwsoPdfFileName(t));
       showToast('Informe TWSO PDF descargado', 'success');
     };
 
-    window.exportTwsoExcel = function(twsoId) {
+    window.exportTwsoExcel = async function(twsoId) {
       const t = state.twsoAudits.find(x => x.id === twsoId);
       if (!t) return;
+      await ensureXlsxLoaded();
       const m = calculateTwsoMetrics(t);
       const rows = [
         ['', '', '', '', '', '', 'Evaluación de Auditoría - programa TWSO'],
@@ -14221,8 +14347,9 @@ function doPost(e) {
         latestBadge.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-600';
         Object.values(kpiMap).forEach(el => { if (el) el.textContent = '—'; });
       } else {
+        const emMetricsList = list.map(e => calculateEmMetrics(e));
         const latest = list[0];
-        const lm = calculateEmMetrics(latest);
+        const lm = emMetricsList[0];
         const lInfo = getScoreInfo(lm.totalPct);
         latestEl.textContent = `${lm.totalPct.toFixed(1)}%`;
         latestSub.textContent = `${latest.branch}${latest.dealerCode ? ' · ' + latest.dealerCode : ''} · ${formatDateDDMMYYYY(latest.date)} (${lm.totalPts}/100 pts)`;
@@ -14231,7 +14358,7 @@ function doPost(e) {
 
         Object.entries(kpiMap).forEach(([secName, el]) => {
           if (!el) return;
-          const avgPct = list.reduce((s, e) => s + (calculateEmMetrics(e).sectors[secName]?.pct || 0), 0) / list.length;
+          const avgPct = emMetricsList.reduce((s, m) => s + (m.sectors[secName]?.pct || 0), 0) / emMetricsList.length;
           el.textContent = `${avgPct.toFixed(1)}%`;
         });
       }
@@ -14746,19 +14873,24 @@ function doPost(e) {
 
     window.setEmItemEval = function(idx, val) {
       if (!canEditEm() || !state.activeEm?.items?.[idx]) return;
-      syncEmDomInputs();
       const it = state.activeEm.items[idx];
       const wasDone = isEmItemCompleted(it);
+      const prevKeep = state.emKeepInPendingNo;
       it.eval = val;
 
       const mode = state.emViewMode || 'completed_top';
       if (mode !== 'sections') {
-        if (!wasDone && (val === 'Δ' || val === 'X')) {
-          state.emKeepInPendingNo = it.no;
+        const nextKeep = (!wasDone && (val === 'Δ' || val === 'X'))
+          ? it.no
+          : ((prevKeep === it.no && (val === 'Δ' || val === 'X')) ? it.no : null);
+        const staysInPlace = (wasDone && prevKeep === nextKeep);
+        state.emKeepInPendingNo = nextKeep;
+        if (staysInPlace) {
+          applyEmItemEvalUI(idx, val);
         } else {
-          state.emKeepInPendingNo = null;
+          syncEmDomInputs();
+          renderEmEditorItems();
         }
-        renderEmEditorItems();
       } else {
         applyEmItemEvalUI(idx, val);
       }
@@ -15035,6 +15167,7 @@ function doPost(e) {
         } catch { showToast('Error al procesar imagen', 'error'); }
       }
       e.target.value = '';
+      if (files.length && state.activeEm) state.activeEm._photosDirty = true;
       renderEmPhotosGallery();
       scheduleActiveWorkAutosave(true);
       if (files.length) showToast(`${files.length} foto(s) agregada(s) a ${tag}`, 'success');
@@ -15058,17 +15191,17 @@ function doPost(e) {
       document.getElementById('em-photos-gallery').innerHTML = photos.map((ph, idx) => `
         <div class="border border-[#D9DADB] rounded-xl overflow-hidden bg-slate-50 flex flex-col">
           <div class="relative h-40 bg-slate-200 cursor-pointer" onclick="openLightbox('${ph.id}', null, 'em')">
-            <img src="${ph.dataUrl}" class="w-full h-full object-cover" />
-            <button type="button" onclick="event.stopPropagation(); state.activeEm.photos.splice(${idx},1); renderEmPhotosGallery();"
+            <img src="${ph.dataUrl}" loading="lazy" class="w-full h-full object-cover" />
+            <button type="button" onclick="event.stopPropagation(); removeActivePhoto('em', ${idx});"
               class="absolute top-2 right-2 w-7 h-7 rounded-full bg-[#EB0A1E] text-white text-xs flex items-center justify-center shadow">
               <i class="fa-solid fa-trash"></i>
             </button>
           </div>
           <div class="p-2.5 space-y-2">
-            <select onchange="state.activeEm.photos[${idx}].tag=this.value; updateEmPhotoBadges();" class="w-full px-2 py-1 text-[11px] font-semibold bg-white border rounded-lg">
+            <select onchange="setActivePhotoTag('em', ${idx}, this.value);" class="w-full px-2 py-1 text-[11px] font-semibold bg-white border rounded-lg">
               ${opts.map(o => `<option value="${o}" ${ph.tag === o ? 'selected' : ''}>${o}</option>`).join('')}
             </select>
-            <input type="text" value="${escapeHtml(ph.caption || '')}" oninput="state.activeEm.photos[${idx}].caption=this.value" placeholder="Epígrafe..."
+            <input type="text" value="${escapeHtml(ph.caption || '')}" oninput="setActivePhotoCaption('em', ${idx}, this.value)" placeholder="Epígrafe..."
               class="w-full px-2 py-1 text-[11px] bg-white border rounded-lg" />
           </div>
         </div>`).join('');
@@ -15620,14 +15753,15 @@ function doPost(e) {
       const expected = Math.max(Number(em.photoCount || 0), (em.photos || []).length);
       const loaded = (em.photos || []).filter(p => p && p.dataUrl).length;
       if (expected > loaded) showToast('Descargando fotos EM desde Google Drive...', 'info');
-      await ensurePhotosLoadedForRecord(em, 'em');
+      await Promise.all([ensureJsPdfLoaded(), ensurePhotosLoadedForRecord(em, 'em')]);
       buildEmPDF(em).save(getEmPdfFileName(em));
       showToast('Informe EM PDF descargado', 'success');
     };
 
-    window.exportEmExcel = function(emId) {
+    window.exportEmExcel = async function(emId) {
       const em = state.emAudits.find(x => x.id === emId);
       if (!em) return;
+      await ensureXlsxLoaded();
       const m = calculateEmMetrics(em);
       const rows = [
         ['', '', '', '', '', '', 'Evaluación de Auditoría - programa EM'],
