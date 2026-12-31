@@ -1244,7 +1244,7 @@
             </div>
           </div>
 
-          <!-- Dashboard Bimestral TWSO (Paleta Corporativa Toyota: #EB0A1E, #000000, #58595B, #FFFFFF) -->
+          <!-- Dashboard por Períodos TWSO (Paleta Corporativa Toyota: #EB0A1E, #000000, #58595B, #FFFFFF) -->
           <div id="twso-bimonthly-card" class="bg-white rounded-2xl border border-[#D9DADB] shadow-sm overflow-hidden">
             <div class="bg-[#000000] text-white px-5 py-3.5 border-b-4 border-[#EB0A1E] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div class="flex items-center gap-3 min-w-0">
@@ -1253,15 +1253,15 @@
                 </div>
                 <div class="min-w-0">
                   <h3 class="text-sm sm:text-base font-extrabold tracking-tight text-white flex items-center gap-2 flex-wrap">
-                    <span>Dashboard Bimestral TWSO</span>
+                    <span>Dashboard por Períodos — TWSO</span>
                     <span id="twso-bim-branch-pill" class="px-2 py-0.5 rounded-md bg-[#58595B] text-white text-[10px] font-bold">Todas las sucursales</span>
                   </h3>
-                  <p class="text-[11px] text-[#D9DADB]">Evolución cada 2 meses (B1 a B6) para evaluar mejora o caída de desempeño · Meta 90%</p>
+                  <p class="text-[11px] text-[#D9DADB]">Comparativa directa entre períodos auditados (mensuales, bimestrales o periódicos) · Meta 90%</p>
                 </div>
               </div>
               <div class="flex flex-wrap items-center gap-2 shrink-0">
                 <span id="twso-bim-verdict-badge" class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-[#58595B] text-white border border-white/20">Sin datos</span>
-                <select id="twso-bim-year" onchange="renderTwsoBimonthlyDashboard()" class="px-2.5 py-1.5 rounded-lg bg-white text-[#000000] text-xs font-bold border border-[#D9DADB] focus:border-[#EB0A1E] focus:outline-none"></select>
+                <select id="twso-bim-year" onchange="renderTwsoBimonthlyDashboard(true)" class="px-2.5 py-1.5 rounded-lg bg-white text-[#000000] text-xs font-bold border border-[#D9DADB] focus:border-[#EB0A1E] focus:outline-none"></select>
                 <button type="button" id="btn-toggle-twso-bim" onclick="toggleTwsoBimonthlyPanel()" class="px-2.5 py-1.5 rounded-lg bg-[#1A1A1A] hover:bg-[#58595B] text-white text-[11px] font-bold border border-[#58595B] transition">
                   <i class="fa-solid fa-chevron-up mr-1"></i>Ocultar
                 </button>
@@ -1269,11 +1269,26 @@
             </div>
 
             <div id="twso-bimonthly-body" class="p-4 sm:p-5 space-y-4 bg-[#FFFFFF]">
-              <!-- 3 Tarjetas de Comparativa Bimestral -->
+              <!-- Barra de selección libre de períodos a comparar -->
+              <div class="bg-[#F5F5F5] rounded-xl border border-[#D9DADB] px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
+                <div class="flex items-center gap-2 text-[11px] font-extrabold uppercase tracking-wider text-[#000000]">
+                  <i class="fa-solid fa-scale-balanced text-[#EB0A1E]"></i>
+                  <span>Comparar Períodos</span>
+                </div>
+                <div class="flex flex-wrap items-center gap-2 text-xs">
+                  <label class="text-[11px] font-bold text-[#58595B]">Base:</label>
+                  <select id="twso-cmp-prev" onchange="renderTwsoBimonthlyDashboard(false)" class="px-2.5 py-1 rounded-lg bg-white text-[#000000] text-xs font-semibold border border-[#D9DADB] focus:border-[#EB0A1E] focus:outline-none"></select>
+                  <span class="text-[11px] font-extrabold text-[#EB0A1E]">VS</span>
+                  <label class="text-[11px] font-bold text-[#58595B]">Evaluado:</label>
+                  <select id="twso-cmp-cur" onchange="renderTwsoBimonthlyDashboard(false)" class="px-2.5 py-1 rounded-lg bg-white text-[#000000] text-xs font-bold border border-[#000000] focus:border-[#EB0A1E] focus:outline-none"></select>
+                </div>
+              </div>
+
+              <!-- 3 Tarjetas de Comparativa por Períodos -->
               <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
                 <div class="bg-[#FFFFFF] rounded-xl border border-[#D9DADB] border-t-4 border-t-[#000000] p-3.5">
                   <div class="flex items-center justify-between gap-2">
-                    <span class="text-[10px] font-extrabold uppercase tracking-wider text-[#58595B]">Último Bimestre Evaluado</span>
+                    <span class="text-[10px] font-extrabold uppercase tracking-wider text-[#58595B]">Período Evaluado</span>
                     <span id="twso-bim-cur-meta" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#F5F5F5] text-[#58595B] border border-[#D9DADB]">—</span>
                   </div>
                   <div id="twso-bim-cur-val" class="mt-1.5 text-2xl font-extrabold text-[#000000] tabular-nums">—</div>
@@ -1282,20 +1297,20 @@
 
                 <div class="bg-[#FFFFFF] rounded-xl border border-[#D9DADB] border-t-4 border-t-[#58595B] p-3.5">
                   <div class="flex items-center justify-between gap-2">
-                    <span class="text-[10px] font-extrabold uppercase tracking-wider text-[#58595B]">Bimestre Anterior</span>
+                    <span class="text-[10px] font-extrabold uppercase tracking-wider text-[#58595B]">Período Base (Anterior)</span>
                     <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#F5F5F5] text-[#58595B] border border-[#D9DADB]">Base</span>
                   </div>
                   <div id="twso-bim-prev-val" class="mt-1.5 text-2xl font-extrabold text-[#58595B] tabular-nums">—</div>
-                  <p id="twso-bim-prev-sub" class="text-[11px] text-[#58595B] mt-0.5">Sin bimestre previo para comparar</p>
+                  <p id="twso-bim-prev-sub" class="text-[11px] text-[#58595B] mt-0.5">Sin período previo para comparar</p>
                 </div>
 
                 <div class="bg-[#FFFFFF] rounded-xl border border-[#D9DADB] border-t-4 border-t-[#EB0A1E] p-3.5">
                   <div class="flex items-center justify-between gap-2">
-                    <span class="text-[10px] font-extrabold uppercase tracking-wider text-[#58595B]">Variación Bimestral</span>
+                    <span class="text-[10px] font-extrabold uppercase tracking-wider text-[#58595B]">Variación entre Períodos</span>
                     <span id="twso-bim-delta-pill" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#F5F5F5] text-[#58595B] border border-[#D9DADB]">—</span>
                   </div>
                   <div id="twso-bim-delta-val" class="mt-1.5 text-2xl font-extrabold text-[#000000] tabular-nums">—</div>
-                  <p id="twso-bim-delta-sub" class="text-[11px] text-[#58595B] mt-0.5">Requiere al menos 2 bimestres con datos</p>
+                  <p id="twso-bim-delta-sub" class="text-[11px] text-[#58595B] mt-0.5">Requiere al menos 2 períodos con datos</p>
                 </div>
               </div>
 
@@ -1304,7 +1319,7 @@
                 <div class="bg-[#FFFFFF] rounded-xl border border-[#D9DADB] p-4">
                   <div class="flex items-center justify-between gap-2 mb-2.5">
                     <div>
-                      <h4 class="text-xs font-extrabold uppercase tracking-wider text-[#000000]">Evolución Bimestral TWSO (%)</h4>
+                      <h4 class="text-xs font-extrabold uppercase tracking-wider text-[#000000]">Evolución por Períodos TWSO (%)</h4>
                       <p class="text-[10px] text-[#58595B]">Negro: en meta (&gt;=90%) · Rojo Toyota: bajo meta (&lt;90%) · Línea gris: tendencia</p>
                     </div>
                     <span class="px-2 py-0.5 rounded bg-[#EB0A1E] text-white text-[10px] font-bold whitespace-nowrap">Meta 90%</span>
@@ -1316,25 +1331,24 @@
                   <div class="flex items-center justify-between gap-2 mb-2.5">
                     <div>
                       <h4 class="text-xs font-extrabold uppercase tracking-wider text-[#000000]">Desempeño por Bloque (% de su Ponderación)</h4>
-                      <p id="twso-bim-blocks-sub" class="text-[10px] text-[#58595B]">Comparativa Bimestre Anterior (Gris) vs. Último Bimestre (Negro)</p>
+                      <p id="twso-bim-blocks-sub" class="text-[10px] text-[#58595B]">Puesto (15%) · Equipamiento (35%) · Operación de Lavado (50%, incluye Calidad)</p>
                     </div>
                   </div>
                   <div class="h-60 relative"><canvas id="chart-twso-bim-blocks"></canvas></div>
                 </div>
               </div>
 
-              <!-- Tabla Resumen Bimestral TWSO -->
+              <!-- Tabla Resumen por Períodos TWSO (3 bloques oficiales: Puesto 15%, Equip 35%, Operación 50% incl. Calidad) -->
               <div class="rounded-xl border border-[#D9DADB] overflow-hidden">
                 <div class="overflow-x-auto">
-                  <table class="w-full text-left border-collapse min-w-[760px] text-xs">
+                  <table class="w-full text-left border-collapse min-w-[700px] text-xs">
                     <thead>
                       <tr class="bg-[#000000] text-white text-[10px] font-bold uppercase tracking-wider">
-                        <th class="px-3.5 py-2.5">Bimestre</th>
+                        <th class="px-3.5 py-2.5">Período</th>
                         <th class="px-3 py-2.5 text-center">Aud.</th>
                         <th class="px-3 py-2.5 text-center">Puesto (15%)</th>
-                        <th class="px-3 py-2.5 text-center">Equip. (35%)</th>
-                        <th class="px-3 py-2.5 text-center">Operación (50%)</th>
-                        <th class="px-3 py-2.5 text-center">Calidad OK</th>
+                        <th class="px-3 py-2.5 text-center">Equipamiento (35%)</th>
+                        <th class="px-3 py-2.5 text-center">Operación de Lavado (50%)</th>
                         <th class="px-3 py-2.5 text-center">Resultado %</th>
                         <th class="px-3 py-2.5 text-center">Var. vs Ant.</th>
                         <th class="px-3 py-2.5 text-center">Desempeño</th>
@@ -1668,7 +1682,7 @@
             </div>
           </div>
 
-          <!-- Dashboard Bimestral EM (Paleta Corporativa Toyota: #EB0A1E, #000000, #58595B, #FFFFFF) -->
+          <!-- Dashboard por Períodos EM (Paleta Corporativa Toyota: #EB0A1E, #000000, #58595B, #FFFFFF) -->
           <div id="em-bimonthly-card" class="bg-white rounded-2xl border border-[#D9DADB] shadow-sm overflow-hidden">
             <div class="bg-[#000000] text-white px-5 py-3.5 border-b-4 border-[#EB0A1E] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div class="flex items-center gap-3 min-w-0">
@@ -1677,15 +1691,15 @@
                 </div>
                 <div class="min-w-0">
                   <h3 class="text-sm sm:text-base font-extrabold tracking-tight text-white flex items-center gap-2 flex-wrap">
-                    <span>Dashboard Bimestral Express Maintenance (EM)</span>
+                    <span>Dashboard por Períodos — Express Maintenance (EM)</span>
                     <span id="em-bim-branch-pill" class="px-2 py-0.5 rounded-md bg-[#58595B] text-white text-[10px] font-bold">Todas las sucursales</span>
                   </h3>
-                  <p class="text-[11px] text-[#D9DADB]">Evolución cada 2 meses (B1 a B6) por puntaje total y 6 sectores EM · Meta 90%</p>
+                  <p class="text-[11px] text-[#D9DADB]">Comparativa directa entre períodos auditados (mensuales, bimestrales o periódicos) · 6 sectores EM · Meta 90%</p>
                 </div>
               </div>
               <div class="flex flex-wrap items-center gap-2 shrink-0">
                 <span id="em-bim-verdict-badge" class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-[#58595B] text-white border border-white/20">Sin datos</span>
-                <select id="em-bim-year" onchange="renderEmBimonthlyDashboard()" class="px-2.5 py-1.5 rounded-lg bg-white text-[#000000] text-xs font-bold border border-[#D9DADB] focus:border-[#EB0A1E] focus:outline-none"></select>
+                <select id="em-bim-year" onchange="renderEmBimonthlyDashboard(true)" class="px-2.5 py-1.5 rounded-lg bg-white text-[#000000] text-xs font-bold border border-[#D9DADB] focus:border-[#EB0A1E] focus:outline-none"></select>
                 <button type="button" id="btn-toggle-em-bim" onclick="toggleEmBimonthlyPanel()" class="px-2.5 py-1.5 rounded-lg bg-[#1A1A1A] hover:bg-[#58595B] text-white text-[11px] font-bold border border-[#58595B] transition">
                   <i class="fa-solid fa-chevron-up mr-1"></i>Ocultar
                 </button>
@@ -1693,11 +1707,26 @@
             </div>
 
             <div id="em-bimonthly-body" class="p-4 sm:p-5 space-y-4 bg-[#FFFFFF]">
-              <!-- 3 Tarjetas de Comparativa Bimestral -->
+              <!-- Barra de selección libre de períodos a comparar -->
+              <div class="bg-[#F5F5F5] rounded-xl border border-[#D9DADB] px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
+                <div class="flex items-center gap-2 text-[11px] font-extrabold uppercase tracking-wider text-[#000000]">
+                  <i class="fa-solid fa-scale-balanced text-[#EB0A1E]"></i>
+                  <span>Comparar Períodos</span>
+                </div>
+                <div class="flex flex-wrap items-center gap-2 text-xs">
+                  <label class="text-[11px] font-bold text-[#58595B]">Base:</label>
+                  <select id="em-cmp-prev" onchange="renderEmBimonthlyDashboard(false)" class="px-2.5 py-1 rounded-lg bg-white text-[#000000] text-xs font-semibold border border-[#D9DADB] focus:border-[#EB0A1E] focus:outline-none"></select>
+                  <span class="text-[11px] font-extrabold text-[#EB0A1E]">VS</span>
+                  <label class="text-[11px] font-bold text-[#58595B]">Evaluado:</label>
+                  <select id="em-cmp-cur" onchange="renderEmBimonthlyDashboard(false)" class="px-2.5 py-1 rounded-lg bg-white text-[#000000] text-xs font-bold border border-[#000000] focus:border-[#EB0A1E] focus:outline-none"></select>
+                </div>
+              </div>
+
+              <!-- 3 Tarjetas de Comparativa por Períodos -->
               <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
                 <div class="bg-[#FFFFFF] rounded-xl border border-[#D9DADB] border-t-4 border-t-[#000000] p-3.5">
                   <div class="flex items-center justify-between gap-2">
-                    <span class="text-[10px] font-extrabold uppercase tracking-wider text-[#58595B]">Último Bimestre Evaluado</span>
+                    <span class="text-[10px] font-extrabold uppercase tracking-wider text-[#58595B]">Período Evaluado</span>
                     <span id="em-bim-cur-meta" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#F5F5F5] text-[#58595B] border border-[#D9DADB]">—</span>
                   </div>
                   <div id="em-bim-cur-val" class="mt-1.5 text-2xl font-extrabold text-[#000000] tabular-nums">—</div>
@@ -1706,20 +1735,20 @@
 
                 <div class="bg-[#FFFFFF] rounded-xl border border-[#D9DADB] border-t-4 border-t-[#58595B] p-3.5">
                   <div class="flex items-center justify-between gap-2">
-                    <span class="text-[10px] font-extrabold uppercase tracking-wider text-[#58595B]">Bimestre Anterior</span>
+                    <span class="text-[10px] font-extrabold uppercase tracking-wider text-[#58595B]">Período Base (Anterior)</span>
                     <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#F5F5F5] text-[#58595B] border border-[#D9DADB]">Base</span>
                   </div>
                   <div id="em-bim-prev-val" class="mt-1.5 text-2xl font-extrabold text-[#58595B] tabular-nums">—</div>
-                  <p id="em-bim-prev-sub" class="text-[11px] text-[#58595B] mt-0.5">Sin bimestre previo para comparar</p>
+                  <p id="em-bim-prev-sub" class="text-[11px] text-[#58595B] mt-0.5">Sin período previo para comparar</p>
                 </div>
 
                 <div class="bg-[#FFFFFF] rounded-xl border border-[#D9DADB] border-t-4 border-t-[#EB0A1E] p-3.5">
                   <div class="flex items-center justify-between gap-2">
-                    <span class="text-[10px] font-extrabold uppercase tracking-wider text-[#58595B]">Variación Bimestral</span>
+                    <span class="text-[10px] font-extrabold uppercase tracking-wider text-[#58595B]">Variación entre Períodos</span>
                     <span id="em-bim-delta-pill" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#F5F5F5] text-[#58595B] border border-[#D9DADB]">—</span>
                   </div>
                   <div id="em-bim-delta-val" class="mt-1.5 text-2xl font-extrabold text-[#000000] tabular-nums">—</div>
-                  <p id="em-bim-delta-sub" class="text-[11px] text-[#58595B] mt-0.5">Requiere al menos 2 bimestres con datos</p>
+                  <p id="em-bim-delta-sub" class="text-[11px] text-[#58595B] mt-0.5">Requiere al menos 2 períodos con datos</p>
                 </div>
               </div>
 
@@ -1728,7 +1757,7 @@
                 <div class="bg-[#FFFFFF] rounded-xl border border-[#D9DADB] p-4">
                   <div class="flex items-center justify-between gap-2 mb-2.5">
                     <div>
-                      <h4 class="text-xs font-extrabold uppercase tracking-wider text-[#000000]">Evolución Bimestral EM (%)</h4>
+                      <h4 class="text-xs font-extrabold uppercase tracking-wider text-[#000000]">Evolución por Períodos EM (%)</h4>
                       <p class="text-[10px] text-[#58595B]">Negro: en meta (&gt;=90%) · Rojo Toyota: bajo meta (&lt;90%) · Línea gris: tendencia</p>
                     </div>
                     <span class="px-2 py-0.5 rounded bg-[#EB0A1E] text-white text-[10px] font-bold whitespace-nowrap">Meta 90%</span>
@@ -1740,20 +1769,20 @@
                   <div class="flex items-center justify-between gap-2 mb-2.5">
                     <div>
                       <h4 class="text-xs font-extrabold uppercase tracking-wider text-[#000000]">Desempeño por Sector EM (%)</h4>
-                      <p id="em-bim-sectors-sub" class="text-[10px] text-[#58595B]">Comparativa Bimestre Anterior (Gris) vs. Último Bimestre (Negro)</p>
+                      <p id="em-bim-sectors-sub" class="text-[10px] text-[#58595B]">Comparativa Período Base (Gris) vs. Período Evaluado (Negro)</p>
                     </div>
                   </div>
                   <div class="h-60 relative"><canvas id="chart-em-bim-sectors"></canvas></div>
                 </div>
               </div>
 
-              <!-- Tabla Resumen Bimestral EM -->
+              <!-- Tabla Resumen por Períodos EM -->
               <div class="rounded-xl border border-[#D9DADB] overflow-hidden">
                 <div class="overflow-x-auto">
                   <table class="w-full text-left border-collapse min-w-[860px] text-xs">
                     <thead>
                       <tr class="bg-[#000000] text-white text-[10px] font-bold uppercase tracking-wider">
-                        <th class="px-3 py-2.5">Bimestre</th>
+                        <th class="px-3 py-2.5">Período</th>
                         <th class="px-2.5 py-2.5 text-center">Aud.</th>
                         <th class="px-2.5 py-2.5 text-center">Bahía</th>
                         <th class="px-2.5 py-2.5 text-center">Tablero</th>
@@ -11920,7 +11949,7 @@ function doPost(e) {
       renderTwsoList();
     }
 
-    // ==================== DASHBOARD BIMESTRAL TWSO Y EM (PALETA CORPORATIVA TOYOTA) ====================
+    // ==================== DASHBOARD POR PERÍODOS TWSO Y EM (PALETA CORPORATIVA TOYOTA) ====================
     const TOYOTA_COLORS = {
       RED: '#EB0A1E',
       BLACK: '#000000',
@@ -11929,51 +11958,95 @@ function doPost(e) {
       WHITE: '#FFFFFF'
     };
 
-    const BIMESTER_DEFS = [
-      { idx: 1, code: 'B1', label: 'B1 (Ene–Feb)', shortLabel: 'B1\nEne-Feb' },
-      { idx: 2, code: 'B2', label: 'B2 (Mar–Abr)', shortLabel: 'B2\nMar-Abr' },
-      { idx: 3, code: 'B3', label: 'B3 (May–Jun)', shortLabel: 'B3\nMay-Jun' },
-      { idx: 4, code: 'B4', label: 'B4 (Jul–Ago)', shortLabel: 'B4\nJul-Ago' },
-      { idx: 5, code: 'B5', label: 'B5 (Sep–Oct)', shortLabel: 'B5\nSep-Oct' },
-      { idx: 6, code: 'B6', label: 'B6 (Nov–Dic)', shortLabel: 'B6\nNov-Dic' }
-    ];
+    const SHORT_MONTHS_ES = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
 
-    function parseYearAndBimester(dateStr) {
-      const ym = extractMonthPeriod(dateStr);
+    function formatShortPeriodLabel(ym) {
       const m = String(ym || '').match(/^(\d{4})-(\d{2})$/);
-      if (!m) return null;
-      const year = parseInt(m[1], 10);
-      const month = parseInt(m[2], 10);
-      if (month < 1 || month > 12) return null;
-      const bim = Math.ceil(month / 2);
-      return { year, bim, sortVal: year * 10 + bim, key: `${year}-B${bim}` };
+      if (!m) return ym || 'Sin período';
+      const idx = parseInt(m[2], 10) - 1;
+      return `${SHORT_MONTHS_ES[idx] || m[2]} ${m[1]}`;
     }
 
-    function populateBimonthlyYearSelect(selectId, records) {
+    function formatTwoLinePeriodLabel(ym) {
+      const m = String(ym || '').match(/^(\d{4})-(\d{2})$/);
+      if (!m) return [ym || '—'];
+      const idx = parseInt(m[2], 10) - 1;
+      return [SHORT_MONTHS_ES[idx] || m[2], m[1]];
+    }
+
+    function populatePeriodYearSelect(selectId, records) {
       const sel = document.getElementById(selectId);
-      if (!sel) return new Date().getFullYear();
+      if (!sel) return '';
       const prevVal = sel.value;
       const yearsSet = new Set();
       (records || []).forEach(r => {
-        const info = parseYearAndBimester(r.date);
-        if (info) yearsSet.add(info.year);
+        const ym = extractMonthPeriod(r.date);
+        const m = String(ym || '').match(/^(\d{4})-(\d{2})$/);
+        if (m) yearsSet.add(m[1]);
       });
-      if (!yearsSet.size) yearsSet.add(new Date().getFullYear());
-      const years = Array.from(yearsSet).sort((a, b) => b - a);
-      sel.innerHTML = years.map(y => `<option value="${y}">Año ${y}</option>`).join('');
-      const chosen = (prevVal && years.includes(Number(prevVal))) ? Number(prevVal) : years[0];
-      sel.value = String(chosen);
+      const years = Array.from(yearsSet).sort((a, b) => b.localeCompare(a));
+      sel.innerHTML = `<option value="">Todos los años</option>` + years.map(y => `<option value="${y}">Año ${y}</option>`).join('');
+      const chosen = (prevVal && years.includes(prevVal)) ? prevVal : '';
+      sel.value = chosen;
       return chosen;
     }
 
-    // Plugin liviano para mostrar valores porcentuales sobre las barras en gráficos bimestrales
+    function syncPeriodCompareSelectors(prefix, periodsChrono, resetDefaults = false) {
+      const prevSel = document.getElementById(`${prefix}-cmp-prev`);
+      const curSel = document.getElementById(`${prefix}-cmp-cur`);
+      if (!prevSel || !curSel) return { prevPeriod: null, curPeriod: null };
+
+      if (!periodsChrono.length) {
+        prevSel.innerHTML = '<option value="">Sin datos</option>';
+        curSel.innerHTML = '<option value="">Sin datos</option>';
+        prevSel.disabled = true;
+        curSel.disabled = true;
+        return { prevPeriod: null, curPeriod: null };
+      }
+
+      prevSel.disabled = false;
+      curSel.disabled = false;
+      const validKeys = periodsChrono.map(p => p.ym);
+      const oldPrev = prevSel.value;
+      const oldCur = curSel.value;
+
+      const optionsHtml = periodsChrono.slice().reverse().map(p =>
+        `<option value="${escapeHtml(p.ym)}">${escapeHtml(p.shortLabel)} (${p.avgPct.toFixed(1)}%)</option>`
+      ).join('');
+
+      curSel.innerHTML = optionsHtml;
+      prevSel.innerHTML = `<option value="">Sin base (solo evaluado)</option>` + optionsHtml;
+
+      const defaultCurKey = periodsChrono[periodsChrono.length - 1].ym;
+      const defaultPrevKey = periodsChrono.length >= 2 ? periodsChrono[periodsChrono.length - 2].ym : '';
+
+      const chosenCurKey = (!resetDefaults && validKeys.includes(oldCur)) ? oldCur : defaultCurKey;
+      let chosenPrevKey = (!resetDefaults && (oldPrev === '' || validKeys.includes(oldPrev))) ? oldPrev : defaultPrevKey;
+      if (resetDefaults) {
+        chosenPrevKey = defaultPrevKey;
+      } else if (chosenPrevKey && chosenPrevKey === chosenCurKey) {
+        const idxCur = validKeys.indexOf(chosenCurKey);
+        chosenPrevKey = idxCur > 0 ? validKeys[idxCur - 1] : '';
+      }
+
+      curSel.value = chosenCurKey;
+      prevSel.value = chosenPrevKey;
+
+      return {
+        curPeriod: periodsChrono.find(p => p.ym === chosenCurKey) || null,
+        prevPeriod: chosenPrevKey ? (periodsChrono.find(p => p.ym === chosenPrevKey) || null) : null
+      };
+    }
+
+    // Plugin para mostrar valores porcentuales con fondo blanco sutil (sin chocarse con la línea punteada Meta 90%)
     const toyotaBarValueLabelPlugin = {
       id: 'toyotaBarValueLabel',
       afterDatasetsDraw(chart) {
         const { ctx } = chart;
         ctx.save();
         ctx.textAlign = 'center';
-        ctx.textBaseline = 'bottom';
+        ctx.textBaseline = 'middle';
+        const barDatasetsCount = chart.data.datasets.filter(d => d.type !== 'line').length;
         chart.data.datasets.forEach((ds, dsIdx) => {
           if (ds.type === 'line' || ds._hideValueLabels) return;
           const meta = chart.getDatasetMeta(dsIdx);
@@ -11982,9 +12055,15 @@ function doPost(e) {
             const val = ds.data[i];
             if (val === null || val === undefined || isNaN(Number(val))) return;
             const num = Number(val);
-            ctx.font = `700 ${chart.data.datasets.filter(d => d.type !== 'line').length > 1 ? 9.5 : 11}px "Toyota Type", "Plus Jakarta Sans", Arial, sans-serif`;
+            const txt = `${num.toFixed(1)}%`;
+            const fSize = barDatasetsCount > 1 ? 9.5 : 11;
+            ctx.font = `700 ${fSize}px "Toyota Type", "Plus Jakarta Sans", Arial, sans-serif`;
+            const tw = ctx.measureText(txt).width;
+            const ly = Math.max(12, bar.y - 10);
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.88)';
+            ctx.fillRect(bar.x - tw / 2 - 3, ly - fSize / 2 - 2, tw + 6, fSize + 4);
             ctx.fillStyle = ds._labelColor || TOYOTA_COLORS.BLACK;
-            ctx.fillText(`${num.toFixed(1)}%`, bar.x, Math.max(14, bar.y - 4));
+            ctx.fillText(txt, bar.x, ly);
           });
         });
         ctx.restore();
@@ -12021,7 +12100,7 @@ function doPost(e) {
       return metaTag;
     }
 
-    function updateBimonthlyHeaderAndCards(prefix, branchLabel, curBim, prevBim, unitSuffix = '%') {
+    function updatePeriodHeaderAndCards(prefix, branchLabel, curP, prevP) {
       const brPill = document.getElementById(`${prefix}-bim-branch-pill`);
       if (brPill) brPill.textContent = branchLabel || 'Todas las sucursales';
 
@@ -12035,28 +12114,28 @@ function doPost(e) {
       const deltaSubEl = document.getElementById(`${prefix}-bim-delta-sub`);
       const deltaPillEl = document.getElementById(`${prefix}-bim-delta-pill`);
 
-      if (!curBim) {
+      if (!curP) {
         if (verdictEl) {
-          verdictEl.textContent = 'Sin datos en el año';
+          verdictEl.textContent = 'Sin datos';
           verdictEl.className = 'px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-[#58595B] text-white border border-white/20';
         }
         if (curValEl) { curValEl.textContent = '—'; curValEl.className = 'mt-1.5 text-2xl font-extrabold text-[#000000] tabular-nums'; }
-        if (curSubEl) curSubEl.textContent = 'Sin auditorías registradas en este año';
+        if (curSubEl) curSubEl.textContent = 'Sin auditorías registradas para los filtros seleccionados';
         if (curMetaEl) { curMetaEl.textContent = '—'; curMetaEl.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#F5F5F5] text-[#58595B] border border-[#D9DADB]'; }
         if (prevValEl) prevValEl.textContent = '—';
-        if (prevSubEl) prevSubEl.textContent = 'Sin bimestre previo para comparar';
+        if (prevSubEl) prevSubEl.textContent = 'Sin período previo para comparar';
         if (deltaValEl) { deltaValEl.textContent = '—'; deltaValEl.className = 'mt-1.5 text-2xl font-extrabold text-[#000000] tabular-nums'; }
-        if (deltaSubEl) deltaSubEl.textContent = 'Cargá auditorías en 2 bimestres para evaluar mejora';
+        if (deltaSubEl) deltaSubEl.textContent = 'Cargá auditorías en 2 períodos para evaluar mejora';
         if (deltaPillEl) { deltaPillEl.textContent = '—'; deltaPillEl.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#F5F5F5] text-[#58595B] border border-[#D9DADB]'; }
         return;
       }
 
-      const curOnMeta = curBim.avgPct >= 90;
+      const curOnMeta = curP.avgPct >= 90;
       if (curValEl) {
-        curValEl.textContent = `${curBim.avgPct.toFixed(1)}%`;
+        curValEl.textContent = `${curP.avgPct.toFixed(1)}%`;
         curValEl.className = `mt-1.5 text-2xl font-extrabold tabular-nums ${curOnMeta ? 'text-[#000000]' : 'text-[#EB0A1E]'}`;
       }
-      if (curSubEl) curSubEl.textContent = `${curBim.label} ${curBim.year} · ${curBim.count} auditoría(s)`;
+      if (curSubEl) curSubEl.textContent = `${curP.fullLabel} · ${curP.count} auditoría(s)`;
       if (curMetaEl) {
         curMetaEl.textContent = curOnMeta ? 'En Meta (>=90%)' : 'Bajo Meta (<90%)';
         curMetaEl.className = curOnMeta
@@ -12064,51 +12143,51 @@ function doPost(e) {
           : 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#EB0A1E] text-white';
       }
 
-      if (!prevBim) {
+      if (!prevP) {
         if (prevValEl) prevValEl.textContent = '—';
-        if (prevSubEl) prevSubEl.textContent = 'Primer bimestre registrado (sin base previa)';
+        if (prevSubEl) prevSubEl.textContent = 'Sin período base seleccionado';
         if (deltaValEl) { deltaValEl.textContent = 'Base'; deltaValEl.className = 'mt-1.5 text-2xl font-extrabold text-[#58595B] tabular-nums'; }
-        if (deltaSubEl) deltaSubEl.textContent = 'Al cargar el próximo bimestre se medirá la evolución';
+        if (deltaSubEl) deltaSubEl.textContent = 'Al cargar otro período se medirá la evolución automáticamente';
         if (deltaPillEl) { deltaPillEl.textContent = 'Referencia'; deltaPillEl.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#58595B] text-white'; }
         if (verdictEl) {
-          verdictEl.innerHTML = `<i class="fa-solid fa-flag mr-1"></i>Base inicial (${curBim.code} ${curBim.year})`;
+          verdictEl.innerHTML = `<i class="fa-solid fa-flag mr-1"></i>Base inicial (${curP.shortLabel})`;
           verdictEl.className = 'px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-[#58595B] text-white border border-white/20';
         }
         return;
       }
 
-      if (prevValEl) prevValEl.textContent = `${prevBim.avgPct.toFixed(1)}%`;
-      if (prevSubEl) prevSubEl.textContent = `${prevBim.label} ${prevBim.year} · ${prevBim.count} auditoría(s)`;
+      if (prevValEl) prevValEl.textContent = `${prevP.avgPct.toFixed(1)}%`;
+      if (prevSubEl) prevSubEl.textContent = `${prevP.fullLabel} · ${prevP.count} auditoría(s)`;
 
-      const delta = Number((curBim.avgPct - prevBim.avgPct).toFixed(1));
+      const delta = Number((curP.avgPct - prevP.avgPct).toFixed(1));
       if (delta > 0) {
         if (deltaValEl) { deltaValEl.innerHTML = `<i class="fa-solid fa-arrow-trend-up mr-1.5 text-lg"></i>+${delta.toFixed(1)} pts`; deltaValEl.className = 'mt-1.5 text-2xl font-extrabold text-[#000000] tabular-nums'; }
-        if (deltaSubEl) deltaSubEl.textContent = `Mejoró respecto a ${prevBim.code} (${prevBim.year})`;
+        if (deltaSubEl) deltaSubEl.textContent = `Mejoró respecto a ${prevP.shortLabel}`;
         if (deltaPillEl) { deltaPillEl.textContent = 'MEJORÓ'; deltaPillEl.className = 'px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-[#000000] text-white'; }
         if (verdictEl) {
-          verdictEl.innerHTML = `<i class="fa-solid fa-arrow-trend-up mr-1"></i>Mejoró +${delta.toFixed(1)}% vs ${prevBim.code}`;
+          verdictEl.innerHTML = `<i class="fa-solid fa-arrow-trend-up mr-1"></i>Mejoró +${delta.toFixed(1)}% vs ${prevP.shortLabel}`;
           verdictEl.className = 'px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-white text-[#000000] border border-white shadow-sm';
         }
       } else if (delta < 0) {
         if (deltaValEl) { deltaValEl.innerHTML = `<i class="fa-solid fa-arrow-trend-down mr-1.5 text-lg"></i>${delta.toFixed(1)} pts`; deltaValEl.className = 'mt-1.5 text-2xl font-extrabold text-[#EB0A1E] tabular-nums'; }
-        if (deltaSubEl) deltaSubEl.textContent = `Bajó respecto a ${prevBim.code} (${prevBim.year})`;
+        if (deltaSubEl) deltaSubEl.textContent = `Bajó respecto a ${prevP.shortLabel}`;
         if (deltaPillEl) { deltaPillEl.textContent = 'BAJÓ'; deltaPillEl.className = 'px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-[#EB0A1E] text-white'; }
         if (verdictEl) {
-          verdictEl.innerHTML = `<i class="fa-solid fa-arrow-trend-down mr-1"></i>Bajó ${delta.toFixed(1)}% vs ${prevBim.code}`;
+          verdictEl.innerHTML = `<i class="fa-solid fa-arrow-trend-down mr-1"></i>Bajó ${delta.toFixed(1)}% vs ${prevP.shortLabel}`;
           verdictEl.className = 'px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-[#EB0A1E] text-white border border-[#EB0A1E] shadow-sm';
         }
       } else {
         if (deltaValEl) { deltaValEl.textContent = '0.0 pts'; deltaValEl.className = 'mt-1.5 text-2xl font-extrabold text-[#58595B] tabular-nums'; }
-        if (deltaSubEl) deltaSubEl.textContent = `Estable respecto a ${prevBim.code} (${prevBim.year})`;
+        if (deltaSubEl) deltaSubEl.textContent = `Estable respecto a ${prevP.shortLabel}`;
         if (deltaPillEl) { deltaPillEl.textContent = 'ESTABLE'; deltaPillEl.className = 'px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-[#58595B] text-white'; }
         if (verdictEl) {
-          verdictEl.innerHTML = `<i class="fa-solid fa-equals mr-1"></i>Estable (0.0%) vs ${prevBim.code}`;
+          verdictEl.innerHTML = `<i class="fa-solid fa-equals mr-1"></i>Estable (0.0%) vs ${prevP.shortLabel}`;
           verdictEl.className = 'px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-[#58595B] text-white border border-white/20';
         }
       }
     }
 
-    function renderToyotaBimonthlyTrendChart(chartKey, canvasId, slots) {
+    function renderToyotaPeriodTrendChart(chartKey, canvasId, periodsChrono) {
       if (state.charts[chartKey]) {
         state.charts[chartKey].destroy();
         state.charts[chartKey] = null;
@@ -12116,8 +12195,9 @@ function doPost(e) {
       const canvas = document.getElementById(canvasId);
       if (!canvas || !window.Chart) return;
 
-      const labels = slots.map(s => [s.code, s.label.replace(/^B\d\s*\((.*)\)$/, '$1')]);
-      const dataVals = slots.map(s => (s.count > 0 ? Number(s.avgPct.toFixed(1)) : null));
+      const hasData = periodsChrono.length > 0;
+      const labels = hasData ? periodsChrono.map(p => formatTwoLinePeriodLabel(p.ym)) : [['Sin datos']];
+      const dataVals = hasData ? periodsChrono.map(p => Number(p.avgPct.toFixed(1))) : [null];
       const barBg = dataVals.map(v => (v === null ? 'rgba(217,218,219,0.25)' : (v >= 90 ? TOYOTA_COLORS.BLACK : TOYOTA_COLORS.RED)));
 
       state.charts[chartKey] = new Chart(canvas, {
@@ -12128,11 +12208,11 @@ function doPost(e) {
           datasets: [
             {
               type: 'bar',
-              label: 'Cumplimiento Bimestral (%)',
+              label: 'Cumplimiento (%)',
               data: dataVals,
               backgroundColor: barBg,
               borderRadius: 6,
-              maxBarThickness: 46,
+              maxBarThickness: 50,
               order: 2
             },
             {
@@ -12161,9 +12241,9 @@ function doPost(e) {
               callbacks: {
                 label: (ctx) => {
                   if (ctx.parsed.y === null || ctx.parsed.y === undefined) return 'Sin auditorías';
-                  const s = slots[ctx.dataIndex];
+                  const p = periodsChrono[ctx.dataIndex];
                   if (ctx.dataset.type === 'line') return `Tendencia: ${ctx.parsed.y.toFixed(1)}%`;
-                  return `Promedio: ${ctx.parsed.y.toFixed(1)}% (${s.count} aud.)`;
+                  return `Promedio: ${ctx.parsed.y.toFixed(1)}% (${p?.count || 0} aud.)`;
                 }
               }
             },
@@ -12196,7 +12276,7 @@ function doPost(e) {
             },
             y: {
               min: 0,
-              max: 108,
+              max: 112,
               grid: { color: '#EAEBEC' },
               ticks: {
                 color: TOYOTA_COLORS.GREY,
@@ -12210,7 +12290,7 @@ function doPost(e) {
       });
     }
 
-    function renderToyotaBimonthlyComparisonChart(chartKey, canvasId, labels, prevData, curData, prevTitle, curTitle) {
+    function renderToyotaPeriodComparisonChart(chartKey, canvasId, labels, prevData, curData, prevTitle, curTitle) {
       if (state.charts[chartKey]) {
         state.charts[chartKey].destroy();
         state.charts[chartKey] = null;
@@ -12221,16 +12301,16 @@ function doPost(e) {
       const datasets = [];
       if (prevData) {
         datasets.push({
-          label: prevTitle || 'Bimestre Anterior',
+          label: prevTitle || 'Período Base',
           data: prevData,
           backgroundColor: TOYOTA_COLORS.GREY,
           borderRadius: 5,
-          maxBarThickness: 32,
+          maxBarThickness: 36,
           _labelColor: TOYOTA_COLORS.GREY
         });
       }
       datasets.push({
-        label: curTitle || 'Último Bimestre',
+        label: curTitle || 'Período Evaluado',
         data: curData || labels.map(() => null),
         backgroundColor: (curData || []).map((v, i) => {
           if (v === null || v === undefined) return TOYOTA_COLORS.LIGHT_GREY;
@@ -12240,7 +12320,7 @@ function doPost(e) {
           return TOYOTA_COLORS.BLACK;
         }),
         borderRadius: 5,
-        maxBarThickness: 32,
+        maxBarThickness: 36,
         _labelColor: TOYOTA_COLORS.BLACK
       });
 
@@ -12278,11 +12358,11 @@ function doPost(e) {
           scales: {
             x: {
               grid: { display: false },
-              ticks: { color: TOYOTA_COLORS.BLACK, font: { size: 10, weight: '600' } }
+              ticks: { color: TOYOTA_COLORS.BLACK, font: { size: 10.5, weight: '600' } }
             },
             y: {
               min: 0,
-              max: 108,
+              max: 112,
               grid: { color: '#EAEBEC' },
               ticks: {
                 color: TOYOTA_COLORS.GREY,
@@ -12302,7 +12382,7 @@ function doPost(e) {
       if (!body || !btn) return;
       const hidden = body.classList.toggle('hidden');
       btn.innerHTML = hidden ? '<i class="fa-solid fa-chevron-down mr-1"></i>Mostrar' : '<i class="fa-solid fa-chevron-up mr-1"></i>Ocultar';
-      if (!hidden) renderTwsoBimonthlyDashboard();
+      if (!hidden) renderTwsoBimonthlyDashboard(false);
     };
 
     window.toggleEmBimonthlyPanel = function() {
@@ -12311,138 +12391,109 @@ function doPost(e) {
       if (!body || !btn) return;
       const hidden = body.classList.toggle('hidden');
       btn.innerHTML = hidden ? '<i class="fa-solid fa-chevron-down mr-1"></i>Mostrar' : '<i class="fa-solid fa-chevron-up mr-1"></i>Ocultar';
-      if (!hidden) renderEmBimonthlyDashboard();
+      if (!hidden) renderEmBimonthlyDashboard(false);
     };
 
-    window.renderTwsoBimonthlyDashboard = function() {
+    window.renderTwsoBimonthlyDashboard = function(resetCompare = false) {
       const fb = document.getElementById('twso-filter-branch')?.value || '';
       const allBranchAudits = (state.twsoAudits || []).filter(t => !fb || t.branch === fb);
-      const selectedYear = populateBimonthlyYearSelect('twso-bim-year', allBranchAudits);
+      const selectedYear = populatePeriodYearSelect('twso-bim-year', allBranchAudits);
 
-      // Agrupar todos los bimestres con datos (de todos los años) para comparar incluso B1 vs B6 del año anterior
-      const allGroupsMap = new Map();
+      // Agrupar todas las auditorías por Período (YYYY-MM)
+      const periodMap = new Map();
       allBranchAudits.forEach(t => {
-        const bi = parseYearAndBimester(t.date);
-        if (!bi) return;
+        const ym = extractMonthPeriod(t.date);
+        if (!ym || ym === 'SIN-PERIODO') return;
+        if (selectedYear && !ym.startsWith(`${selectedYear}-`)) return;
         const m = calculateTwsoMetrics(t);
-        if (!allGroupsMap.has(bi.key)) {
-          const def = BIMESTER_DEFS[bi.bim - 1];
-          allGroupsMap.set(bi.key, {
-            ...def, year: bi.year, sortVal: bi.sortVal, key: bi.key,
-            count: 0, sumTotal: 0, sumPuesto: 0, sumEquip: 0, sumOper: 0, sumQual: 0
+        if (!periodMap.has(ym)) {
+          periodMap.set(ym, {
+            ym,
+            shortLabel: formatShortPeriodLabel(ym),
+            fullLabel: formatMonthPeriod(ym),
+            count: 0,
+            sumTotal: 0,
+            sumPuesto: 0,
+            sumEquip: 0,
+            sumOper: 0
           });
         }
-        const g = allGroupsMap.get(bi.key);
+        const g = periodMap.get(ym);
         g.count++;
         g.sumTotal += m.totalPct;
         g.sumPuesto += m.puestoPct;
         g.sumEquip += m.equipPct;
-        g.sumOper += m.operTotalPct;
-        g.sumQual += m.qualityRatioPct;
+        g.sumOper += m.operTotalPct; // Operación de Lavado (50%) ya incluye Calidad de Lavado (Ítem 39)
       });
 
-      const finalizeGroup = (g) => {
-        if (!g || g.count === 0) return null;
-        return {
+      const periodsChrono = Array.from(periodMap.values())
+        .sort((a, b) => a.ym.localeCompare(b.ym))
+        .map(g => ({
           ...g,
           avgPct: g.sumTotal / g.count,
           avgPuesto: g.sumPuesto / g.count,
           avgEquip: g.sumEquip / g.count,
           avgOper: g.sumOper / g.count,
-          avgQual: g.sumQual / g.count,
           puestoNorm: Math.min(100, ((g.sumPuesto / g.count) / 15) * 100),
           equipNorm: Math.min(100, ((g.sumEquip / g.count) / 35) * 100),
           operNorm: Math.min(100, ((g.sumOper / g.count) / 50) * 100)
-        };
-      };
+        }));
 
-      const sortedAllWithData = Array.from(allGroupsMap.values())
-        .map(finalizeGroup)
-        .filter(Boolean)
-        .sort((a, b) => a.sortVal - b.sortVal);
-
-      const slots = BIMESTER_DEFS.map(def => {
-        const key = `${selectedYear}-${def.code}`;
-        const found = finalizeGroup(allGroupsMap.get(key));
-        return found || {
-          ...def, year: selectedYear, sortVal: selectedYear * 10 + def.idx, key,
-          count: 0, avgPct: null, avgPuesto: null, avgEquip: null, avgOper: null, avgQual: null,
-          puestoNorm: null, equipNorm: null, operNorm: null
-        };
-      });
-
-      const yearWithData = slots.filter(s => s.count > 0);
-      const curBim = yearWithData.length ? yearWithData[yearWithData.length - 1] : null;
-      let prevBim = null;
-      if (curBim) {
-        const pos = sortedAllWithData.findIndex(x => x.key === curBim.key);
-        if (pos > 0) prevBim = sortedAllWithData[pos - 1];
-      }
-
-      updateBimonthlyHeaderAndCards('twso', fb || 'Todas las sucursales', curBim, prevBim);
+      const { curPeriod, prevPeriod } = syncPeriodCompareSelectors('twso', periodsChrono, resetCompare);
+      updatePeriodHeaderAndCards('twso', fb || 'Todas las sucursales', curPeriod, prevPeriod);
 
       const bodyEl = document.getElementById('twso-bimonthly-body');
       if (bodyEl && !bodyEl.classList.contains('hidden')) {
-        renderToyotaBimonthlyTrendChart('twsoBimTrend', 'chart-twso-bim-trend', slots);
+        renderToyotaPeriodTrendChart('twsoBimTrend', 'chart-twso-bim-trend', periodsChrono);
 
-        const blockLabels = ['Puesto (15%)', 'Equip. (35%)', 'Operación (50%)', 'Calidad OK/NG'];
-        const curBlocks = curBim ? [
-          Number(curBim.puestoNorm.toFixed(1)),
-          Number(curBim.equipNorm.toFixed(1)),
-          Number(curBim.operNorm.toFixed(1)),
-          Number(curBim.avgQual.toFixed(1))
+        // SOLO los 3 bloques oficiales de TWSO (Calidad está integrada dentro de Operación de Lavado 50%)
+        const blockLabels = ['Puesto (15%)', 'Equipamiento (35%)', 'Operación de Lavado (50%)'];
+        const curBlocks = curPeriod ? [
+          Number(curPeriod.puestoNorm.toFixed(1)),
+          Number(curPeriod.equipNorm.toFixed(1)),
+          Number(curPeriod.operNorm.toFixed(1))
         ] : null;
-        const prevBlocks = prevBim ? [
-          Number(prevBim.puestoNorm.toFixed(1)),
-          Number(prevBim.equipNorm.toFixed(1)),
-          Number(prevBim.operNorm.toFixed(1)),
-          Number(prevBim.avgQual.toFixed(1))
+        const prevBlocks = prevPeriod ? [
+          Number(prevPeriod.puestoNorm.toFixed(1)),
+          Number(prevPeriod.equipNorm.toFixed(1)),
+          Number(prevPeriod.operNorm.toFixed(1))
         ] : null;
 
         const subEl = document.getElementById('twso-bim-blocks-sub');
         if (subEl) {
-          subEl.textContent = (curBim && prevBim)
-            ? `Gris: ${prevBim.code} (${prevBim.year}) · Negro: ${curBim.code} (${curBim.year}) · Rojo: bloque que bajó`
-            : (curBim ? `Desempeño normalizado al 100% — ${curBim.label} ${curBim.year}` : 'Sin datos para comparar bloques');
+          subEl.textContent = (curPeriod && prevPeriod)
+            ? `Gris: ${prevPeriod.shortLabel} · Negro: ${curPeriod.shortLabel} · Rojo: bloque que bajó (Calidad incluida en Operación 50%)`
+            : (curPeriod ? `Desempeño normalizado al 100% — ${curPeriod.fullLabel} (Calidad incluida en Operación 50%)` : 'Puesto (15%) · Equipamiento (35%) · Operación de Lavado (50%, incluye Calidad)');
         }
-        renderToyotaBimonthlyComparisonChart(
+        renderToyotaPeriodComparisonChart(
           'twsoBimBlocks', 'chart-twso-bim-blocks', blockLabels,
           prevBlocks, curBlocks,
-          prevBim ? `${prevBim.code} ${prevBim.year}` : 'Anterior',
-          curBim ? `${curBim.code} ${curBim.year}` : 'Actual'
+          prevPeriod ? prevPeriod.shortLabel : 'Base',
+          curPeriod ? curPeriod.shortLabel : 'Evaluado'
         );
       }
 
       const tbody = document.getElementById('twso-bim-table-body');
       if (!tbody) return;
-      tbody.innerHTML = slots.map((s, idx) => {
+      if (!periodsChrono.length) {
+        tbody.innerHTML = `<tr><td colspan="8" class="px-4 py-6 text-center text-[#58595B]">No hay períodos con auditorías TWSO para mostrar.</td></tr>`;
+        return;
+      }
+
+      const rowsDesc = periodsChrono.slice().reverse();
+      tbody.innerHTML = rowsDesc.map((s, idx) => {
         const bgRow = idx % 2 === 0 ? 'bg-white' : 'bg-[#F5F5F5]';
-        if (s.count === 0) {
-          return `
-            <tr class="${bgRow} text-[#58595B]/65">
-              <td class="px-3.5 py-2 font-bold text-[#58595B]">${s.label}</td>
-              <td class="px-3 py-2 text-center tabular-nums">0</td>
-              <td class="px-3 py-2 text-center">—</td>
-              <td class="px-3 py-2 text-center">—</td>
-              <td class="px-3 py-2 text-center">—</td>
-              <td class="px-3 py-2 text-center">—</td>
-              <td class="px-3 py-2 text-center">—</td>
-              <td class="px-3 py-2 text-center">—</td>
-              <td class="px-3 py-2 text-center"><span class="text-[10px]">Sin auditorías</span></td>
-            </tr>`;
-        }
-        const pos = sortedAllWithData.findIndex(x => x.key === s.key);
-        const prevSlot = pos > 0 ? sortedAllWithData[pos - 1] : null;
+        const chronoIdx = periodsChrono.findIndex(x => x.ym === s.ym);
+        const prevSlot = chronoIdx > 0 ? periodsChrono[chronoIdx - 1] : null;
         const delta = prevSlot ? (s.avgPct - prevSlot.avgPct) : null;
         const resCls = s.avgPct >= 90 ? 'text-[#000000]' : 'text-[#EB0A1E]';
         return `
           <tr class="${bgRow} hover:bg-[#D9DADB]/35 transition">
-            <td class="px-3.5 py-2 font-extrabold text-[#000000] whitespace-nowrap">${s.label}</td>
+            <td class="px-3.5 py-2 font-extrabold text-[#000000] whitespace-nowrap">${escapeHtml(s.fullLabel)}</td>
             <td class="px-3 py-2 text-center font-bold text-[#58595B] tabular-nums">${s.count}</td>
             <td class="px-3 py-2 text-center tabular-nums font-semibold text-[#000000]">${s.avgPuesto.toFixed(1)}% <span class="text-[10px] text-[#58595B]">(${s.puestoNorm.toFixed(0)}%)</span></td>
             <td class="px-3 py-2 text-center tabular-nums font-semibold text-[#000000]">${s.avgEquip.toFixed(1)}% <span class="text-[10px] text-[#58595B]">(${s.equipNorm.toFixed(0)}%)</span></td>
             <td class="px-3 py-2 text-center tabular-nums font-semibold text-[#000000]">${s.avgOper.toFixed(1)}% <span class="text-[10px] text-[#58595B]">(${s.operNorm.toFixed(0)}%)</span></td>
-            <td class="px-3 py-2 text-center tabular-nums font-semibold text-[#58595B]">${s.avgQual.toFixed(1)}%</td>
             <td class="px-3 py-2 text-center tabular-nums font-extrabold ${resCls}">${s.avgPct.toFixed(1)}%</td>
             <td class="px-3 py-2 text-center whitespace-nowrap">${formatBimDeltaBadgeHtml(delta)}</td>
             <td class="px-3 py-2 text-center whitespace-nowrap">${formatBimStatusPillHtml(s.avgPct, delta)}</td>
@@ -12450,28 +12501,32 @@ function doPost(e) {
       }).join('');
     };
 
-    window.renderEmBimonthlyDashboard = function() {
+    window.renderEmBimonthlyDashboard = function(resetCompare = false) {
       const fb = document.getElementById('em-filter-branch')?.value || '';
       const allBranchAudits = (state.emAudits || []).filter(e => !fb || e.branch === fb);
-      const selectedYear = populateBimonthlyYearSelect('em-bim-year', allBranchAudits);
+      const selectedYear = populatePeriodYearSelect('em-bim-year', allBranchAudits);
       const sectorNames = ['Bahía EM', 'Tablero digital', 'Citas', 'Lay-out', 'Repuestos', 'Otros'];
       const sectorShortLabels = ['Bahía EM', 'Tablero', 'Citas', 'Lay-out', 'Repuestos', 'Otros'];
 
-      const allGroupsMap = new Map();
+      const periodMap = new Map();
       allBranchAudits.forEach(e => {
-        const bi = parseYearAndBimester(e.date);
-        if (!bi) return;
+        const ym = extractMonthPeriod(e.date);
+        if (!ym || ym === 'SIN-PERIODO') return;
+        if (selectedYear && !ym.startsWith(`${selectedYear}-`)) return;
         const m = calculateEmMetrics(e);
-        if (!allGroupsMap.has(bi.key)) {
-          const def = BIMESTER_DEFS[bi.bim - 1];
+        if (!periodMap.has(ym)) {
           const secSums = {};
           sectorNames.forEach(sn => { secSums[sn] = 0; });
-          allGroupsMap.set(bi.key, {
-            ...def, year: bi.year, sortVal: bi.sortVal, key: bi.key,
-            count: 0, sumTotal: 0, secSums
+          periodMap.set(ym, {
+            ym,
+            shortLabel: formatShortPeriodLabel(ym),
+            fullLabel: formatMonthPeriod(ym),
+            count: 0,
+            sumTotal: 0,
+            secSums
           });
         }
-        const g = allGroupsMap.get(bi.key);
+        const g = periodMap.get(ym);
         g.count++;
         g.sumTotal += m.totalPct;
         sectorNames.forEach(sn => {
@@ -12479,80 +12534,50 @@ function doPost(e) {
         });
       });
 
-      const finalizeGroup = (g) => {
-        if (!g || g.count === 0) return null;
-        const secAvg = {};
-        sectorNames.forEach(sn => { secAvg[sn] = g.secSums[sn] / g.count; });
-        return { ...g, avgPct: g.sumTotal / g.count, secAvg };
-      };
+      const periodsChrono = Array.from(periodMap.values())
+        .sort((a, b) => a.ym.localeCompare(b.ym))
+        .map(g => {
+          const secAvg = {};
+          sectorNames.forEach(sn => { secAvg[sn] = g.secSums[sn] / g.count; });
+          return { ...g, avgPct: g.sumTotal / g.count, secAvg };
+        });
 
-      const sortedAllWithData = Array.from(allGroupsMap.values())
-        .map(finalizeGroup)
-        .filter(Boolean)
-        .sort((a, b) => a.sortVal - b.sortVal);
-
-      const slots = BIMESTER_DEFS.map(def => {
-        const key = `${selectedYear}-${def.code}`;
-        const found = finalizeGroup(allGroupsMap.get(key));
-        return found || {
-          ...def, year: selectedYear, sortVal: selectedYear * 10 + def.idx, key,
-          count: 0, avgPct: null, secAvg: null
-        };
-      });
-
-      const yearWithData = slots.filter(s => s.count > 0);
-      const curBim = yearWithData.length ? yearWithData[yearWithData.length - 1] : null;
-      let prevBim = null;
-      if (curBim) {
-        const pos = sortedAllWithData.findIndex(x => x.key === curBim.key);
-        if (pos > 0) prevBim = sortedAllWithData[pos - 1];
-      }
-
-      updateBimonthlyHeaderAndCards('em', fb || 'Todas las sucursales', curBim, prevBim);
+      const { curPeriod, prevPeriod } = syncPeriodCompareSelectors('em', periodsChrono, resetCompare);
+      updatePeriodHeaderAndCards('em', fb || 'Todas las sucursales', curPeriod, prevPeriod);
 
       const bodyEl = document.getElementById('em-bimonthly-body');
       if (bodyEl && !bodyEl.classList.contains('hidden')) {
-        renderToyotaBimonthlyTrendChart('emBimTrend', 'chart-em-bim-trend', slots);
+        renderToyotaPeriodTrendChart('emBimTrend', 'chart-em-bim-trend', periodsChrono);
 
-        const curSecs = curBim ? sectorNames.map(sn => Number((curBim.secAvg[sn] || 0).toFixed(1))) : null;
-        const prevSecs = prevBim ? sectorNames.map(sn => Number((prevBim.secAvg[sn] || 0).toFixed(1))) : null;
+        const curSecs = curPeriod ? sectorNames.map(sn => Number((curPeriod.secAvg[sn] || 0).toFixed(1))) : null;
+        const prevSecs = prevPeriod ? sectorNames.map(sn => Number((prevPeriod.secAvg[sn] || 0).toFixed(1))) : null;
 
         const subEl = document.getElementById('em-bim-sectors-sub');
         if (subEl) {
-          subEl.textContent = (curBim && prevBim)
-            ? `Gris: ${prevBim.code} (${prevBim.year}) · Negro: ${curBim.code} (${curBim.year}) · Rojo: sector que bajó`
-            : (curBim ? `Desempeño por sector — ${curBim.label} ${curBim.year}` : 'Sin datos para comparar sectores');
+          subEl.textContent = (curPeriod && prevPeriod)
+            ? `Gris: ${prevPeriod.shortLabel} · Negro: ${curPeriod.shortLabel} · Rojo: sector que bajó`
+            : (curPeriod ? `Desempeño por sector — ${curPeriod.fullLabel}` : 'Sin datos para comparar sectores');
         }
-        renderToyotaBimonthlyComparisonChart(
+        renderToyotaPeriodComparisonChart(
           'emBimSectors', 'chart-em-bim-sectors', sectorShortLabels,
           prevSecs, curSecs,
-          prevBim ? `${prevBim.code} ${prevBim.year}` : 'Anterior',
-          curBim ? `${curBim.code} ${curBim.year}` : 'Actual'
+          prevPeriod ? prevPeriod.shortLabel : 'Base',
+          curPeriod ? curPeriod.shortLabel : 'Evaluado'
         );
       }
 
       const tbody = document.getElementById('em-bim-table-body');
       if (!tbody) return;
-      tbody.innerHTML = slots.map((s, idx) => {
+      if (!periodsChrono.length) {
+        tbody.innerHTML = `<tr><td colspan="11" class="px-4 py-6 text-center text-[#58595B]">No hay períodos con auditorías EM para mostrar.</td></tr>`;
+        return;
+      }
+
+      const rowsDesc = periodsChrono.slice().reverse();
+      tbody.innerHTML = rowsDesc.map((s, idx) => {
         const bgRow = idx % 2 === 0 ? 'bg-white' : 'bg-[#F5F5F5]';
-        if (s.count === 0) {
-          return `
-            <tr class="${bgRow} text-[#58595B]/65">
-              <td class="px-3 py-2 font-bold text-[#58595B]">${s.label}</td>
-              <td class="px-2.5 py-2 text-center tabular-nums">0</td>
-              <td class="px-2.5 py-2 text-center">—</td>
-              <td class="px-2.5 py-2 text-center">—</td>
-              <td class="px-2.5 py-2 text-center">—</td>
-              <td class="px-2.5 py-2 text-center">—</td>
-              <td class="px-2.5 py-2 text-center">—</td>
-              <td class="px-2.5 py-2 text-center">—</td>
-              <td class="px-2.5 py-2 text-center">—</td>
-              <td class="px-2.5 py-2 text-center">—</td>
-              <td class="px-2.5 py-2 text-center"><span class="text-[10px]">Sin auditorías</span></td>
-            </tr>`;
-        }
-        const pos = sortedAllWithData.findIndex(x => x.key === s.key);
-        const prevSlot = pos > 0 ? sortedAllWithData[pos - 1] : null;
+        const chronoIdx = periodsChrono.findIndex(x => x.ym === s.ym);
+        const prevSlot = chronoIdx > 0 ? periodsChrono[chronoIdx - 1] : null;
         const delta = prevSlot ? (s.avgPct - prevSlot.avgPct) : null;
         const resCls = s.avgPct >= 90 ? 'text-[#000000]' : 'text-[#EB0A1E]';
         const secCells = sectorNames.map(sn => {
@@ -12562,7 +12587,7 @@ function doPost(e) {
         }).join('');
         return `
           <tr class="${bgRow} hover:bg-[#D9DADB]/35 transition">
-            <td class="px-3 py-2 font-extrabold text-[#000000] whitespace-nowrap">${s.label}</td>
+            <td class="px-3 py-2 font-extrabold text-[#000000] whitespace-nowrap">${escapeHtml(s.fullLabel)}</td>
             <td class="px-2.5 py-2 text-center font-bold text-[#58595B] tabular-nums">${s.count}</td>
             ${secCells}
             <td class="px-2.5 py-2 text-center tabular-nums font-extrabold ${resCls}">${s.avgPct.toFixed(1)}%</td>
@@ -12584,7 +12609,7 @@ function doPost(e) {
       }).sort(compareRecordsNewestFirst);
 
       document.getElementById('twso-count-badge').textContent = `${list.length} registro(s)`;
-      renderTwsoBimonthlyDashboard();
+      renderTwsoBimonthlyDashboard(true);
 
       const latestEl = document.getElementById('twso-kpi-latest');
       const latestSub = document.getElementById('twso-kpi-latest-sub');
@@ -14175,7 +14200,7 @@ function doPost(e) {
       }).sort(compareRecordsNewestFirst);
 
       document.getElementById('em-count-badge').textContent = `${list.length} registro(s)`;
-      renderEmBimonthlyDashboard();
+      renderEmBimonthlyDashboard(true);
 
       const latestEl = document.getElementById('em-kpi-latest');
       const latestSub = document.getElementById('em-kpi-latest-sub');
